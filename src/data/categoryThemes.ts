@@ -1,0 +1,58 @@
+import { CategoryTheme } from '../types/models';
+
+export const CATEGORY_THEMES: CategoryTheme[] = [
+  {
+    id: 'pharmaceutical',
+    nameEn: 'Pharmaceutical Analysis',
+    nameAr: 'التحاليل الصيدلانية (Pharmaceutical)',
+    primary: '#355C9A',
+    accent: '#617BC4',
+    softBg: '#EEF2FB',
+    glow: 'rgba(97, 123, 196, 0.4)',
+  },
+  {
+    id: 'genetic_molecular',
+    nameEn: 'Genetic / Molecular Analysis',
+    nameAr: 'البيولوجيا الجزيئية والتحليل الوراثي',
+    primary: '#4F46A5',
+    accent: '#6D5BD0',
+    softBg: '#EEEAFE',
+    glow: 'rgba(109, 91, 208, 0.4)',
+  },
+  {
+    id: 'medical_clinical',
+    nameEn: 'Medical / Clinical Laboratory',
+    nameAr: 'المختبرات الطبية والسريرية',
+    primary: '#087F8C',
+    accent: '#18A6A8',
+    softBg: '#E5F7F7',
+    glow: 'rgba(24, 166, 168, 0.4)',
+  },
+  {
+    id: 'food_analysis',
+    nameEn: 'Food Analysis',
+    nameAr: 'مختبرات تحليل الأغذية',
+    primary: '#3F7D3A',
+    accent: '#76A84A',
+    softBg: '#EDF6E9',
+    glow: 'rgba(118, 168, 74, 0.4)',
+  },
+  {
+    id: 'petrochemical',
+    nameEn: 'Petrochemical Testing',
+    nameAr: 'مختبرات البتروكيماويات والزيوت',
+    primary: '#174A6E',
+    accent: '#D69E2E',
+    softBg: '#F8F1DE',
+    glow: 'rgba(214, 158, 46, 0.4)',
+  },
+  {
+    id: 'environmental',
+    nameEn: 'Environment & Water',
+    nameAr: 'البيئة وتحاليل المياه',
+    primary: '#087F8C',
+    accent: '#4DAA7D',
+    softBg: '#E7F6F1',
+    glow: 'rgba(77, 170, 125, 0.4)',
+  },
+];

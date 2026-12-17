@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+*.pem
+*.key
+.env*
+!.env.example
+.complaints_store.json
+uploads/
+.qc_lab_data/
+*.backup.*
+

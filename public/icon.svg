@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1526" />
+      <stop offset="100%" stop-color="#090D16" />
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+    <linearGradient id="flaskLiquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#0F766E" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#14B8A6" stroke-opacity="0.22" stroke-width="4" />
+  <!-- Subtle technical blueprint axes -->
+  <line x1="96" y1="256" x2="416" y2="256" stroke="#14B8A6" stroke-opacity="0.14" stroke-width="2" />
+  <line x1="256" y1="96" x2="256" y2="416" stroke="#14B8A6" stroke-opacity="0.14" stroke-width="2" />
+  <!-- Outer precision ring -->
+  <circle cx="256" cy="256" r="158" fill="none" stroke="#14B8A6" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="14 10" />
+  <!-- Precision Laboratory Erlenmeyer Flask + Analytical Peak -->
+  <path d="M214 132 H298 M228 132 V206 L154 344 C146 359 157 378 174 378 H338 C355 378 366 359 358 344 L284 206 V132" fill="none" stroke="url(#tealGrad)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Liquid volume -->
+  <path d="M188 294 L164 338 C159 348 166 360 177 360 H335 C346 360 353 348 348 338 L324 294 Z" fill="url(#flaskLiquid)" />
+  <!-- Analytical chromatogram peak inside liquid -->
+  <path d="M186 336 H220 L236 306 L252 336 H266 L278 278 L292 336 H326" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Precision indicator nodes -->
+  <circle cx="244" cy="242" r="9" fill="#2DD4BF" />
+  <circle cx="274" cy="222" r="6" fill="#CCFBF1" />
+</svg>

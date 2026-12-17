@@ -1,0 +1,8 @@
+{
+  "name": "Remix QC Lab Guide - Interactive Laboratory Equipment Encyclopedia",
+  "description": "تطبيق تعليمي تفاعلي للمخابر والاجهزة المخبرية، يتيح استكشاف مبدأ عمل الاجهزة ومكونات الأجهزة، مع عرض المخططات التفصيلية للمكونات والبيانات الفنية الرسمية.\n\nInteractive educational application for laboratories and laboratory equipment, allowing exploration of the operating principle of the equipment and its components, with detailed component diagrams and official technical data displayed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

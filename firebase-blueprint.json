@@ -1,0 +1,81 @@
+{
+  "firestore": {
+    "collections": {
+      "instruments": {
+        "description": "Laboratory instruments catalog and specifications",
+        "fields": {
+          "id": "string (unique identifier, e.g., 'shimadzu_lc_2030c')",
+          "name": "string ('LC-2030C / LC-2030C 3D')",
+          "manufacturer": "string ('Shimadzu')",
+          "model": "string ('LC-2030C / LC-2030C 3D (i-Series)')",
+          "category": "string ('QC Laboratory Instruments')",
+          "industries": "array of strings",
+          "laboratories": "array of strings",
+          "mainImage": "string (storage URL or asset path)",
+          "description": "string",
+          "specifications": "map of string -> any",
+          "references": "array of maps (source, title, url, citation)",
+          "componentIds": "array of strings",
+          "createdAt": "timestamp",
+          "updatedAt": "timestamp"
+        }
+      },
+      "components": {
+        "description": "Modular instrument components with normalized hotspot coordinates and engineering metadata",
+        "fields": {
+          "id": "string (unique identifier, e.g., 'solvent_delivery_pump')",
+          "instrumentId": "string",
+          "componentType": "string (reusable taxonomy, e.g., 'solvent_delivery_pump')",
+          "name": "string",
+          "category": "string",
+          "image": "string",
+          "position": "map {x: number (0.0-1.0), y: number (0.0-1.0)}",
+          "description": "string",
+          "function": "string",
+          "importance": "string",
+          "types": "array of strings",
+          "materials": "array of maps {material: string, verified: boolean, notes: string}",
+          "operation": "string",
+          "installation": "string",
+          "removal": "string",
+          "maintenance": "map {daily: string[], routine: string[], preventive: string[], serviceLevel: string[]}",
+          "troubleshooting": "array of maps {problem: string, causes: string[], consequences: string[], remedy: string}",
+          "specifications": "map of string -> any",
+          "subcomponentIds": "array of strings",
+          "references": "array of maps",
+          "isConfigurationDependent": "boolean",
+          "mechanicalAnimation": "boolean (whether the 2.5D kinetic motion animation layer is rendered for this component)",
+          "disableMechanicalAnimation": "boolean (admin override to suppress 2.5D mechanical motion animation)"
+        }
+      },
+      "subcomponents": {
+        "description": "Internal parts and sub-assemblies reached via deep zoom exploration",
+        "fields": {
+          "id": "string",
+          "parentComponentId": "string",
+          "name": "string",
+          "position": "map {x: number (0.0-1.0), y: number (0.0-1.0)}",
+          "image": "string",
+          "description": "string",
+          "function": "string",
+          "materials": "array of strings",
+          "failureModes": "array of strings",
+          "maintenance": "string",
+          "replacement": "string",
+          "references": "array of maps"
+        }
+      },
+      "categories": {
+        "description": "Laboratory taxonomy and future instrument families",
+        "fields": {
+          "id": "string",
+          "name": "string",
+          "description": "string",
+          "icon": "string",
+          "instrumentTypes": "array of strings",
+          "industry": "string"
+        }
+      }
+    }
+  }
+}

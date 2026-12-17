@@ -1,0 +1,485 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-main: #F4F7F9;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #E2E8F0;
+  --color-brand: #0D9488;
+  --color-brand-hover: #0F766E;
+  --color-brand-light: #CCFBF1;
+  --color-diagnostic: #D97706;
+  --color-diagnostic-light: #FEF3C7;
+  --color-navy: #0F172A;
+  --color-lab-blue: #0D9488;
+  --color-cyan: #14B8A6;
+  --color-soft-blue: #F0FDFA;
+  --color-dark-text: #0F172A;
+}
+
+.dark {
+  --bg-main: #090D16;
+  --bg-surface: #131B2E;
+  --border-subtle: #1E293B;
+  --color-brand: #14B8A6;
+  --color-brand-hover: #2DD4BF;
+  --color-brand-light: rgba(20, 184, 166, 0.15);
+  --color-diagnostic: #F59E0B;
+  --color-diagnostic-light: rgba(245, 158, 11, 0.15);
+  --color-navy: #090D16;
+  --color-lab-blue: #131B2E;
+  --color-cyan: #14B8A6;
+  --color-soft-blue: #0F172A;
+  --color-dark-text: #F8FAFC;
+  color-scheme: dark;
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    touch-action: manipulation;
+    -webkit-overflow-scrolling: touch;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Allow smooth vertical touch panning inside all scrollable containers */
+  .overflow-y-auto,
+  .overflow-auto,
+  [data-scrollable="true"] {
+    touch-action: pan-y !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Allow crisp horizontal touch swiping inside tab/breadcrumb strips */
+  .overflow-x-auto {
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* WebGL canvases capture touch gestures for 3D rotation/orbit */
+  canvas {
+    touch-action: none;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #0F172A;
+    background-color: #F4F7F9;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+  
+  .dark body {
+    background-color: #090D16;
+    color: #F8FAFC;
+  }
+
+  /* General Arabic prose uses IBM Plex Sans Arabic */
+  [dir="rtl"], [dir="rtl"] *:not(code):not(pre):not(kbd):not(samp):not(.font-mono):not([data-spec="mono"]) {
+    font-family: 'IBM Plex Sans Arabic', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    letter-spacing: normal !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  
+  /* Monospace strictly reserved for Room numbers, compendial codes, engineering materials & numerical telemetry */
+  .font-mono, [dir="rtl"] .font-mono, [data-spec="mono"], code, kbd, samp, pre {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [dir="rtl"] code, [dir="rtl"] kbd, [dir="rtl"] samp, [dir="rtl"] pre {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+/* Blueprint Engineering Grid Pattern (Subtle 4% opacity) */
+.bg-blueprint-grid {
+  background-image: 
+    linear-gradient(to right, rgba(13, 148, 136, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 148, 136, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-blueprint-grid {
+  background-image: 
+    linear-gradient(to right, rgba(20, 184, 166, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 184, 166, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Blueprint Engineering Dot Matrix Pattern (Subtle 4% opacity) */
+.bg-blueprint-dots {
+  background-image: radial-gradient(rgba(13, 148, 136, 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .bg-blueprint-dots {
+  background-image: radial-gradient(rgba(20, 184, 166, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Technical Spec Stamp / Badge (Clinical Precision Tag with subtle shimmer) */
+.tech-spec-tag {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(13, 148, 136, 0.25);
+  background: rgba(13, 148, 136, 0.06);
+  color: #0D9488;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .tech-spec-tag {
+  background: rgba(20, 184, 166, 0.10);
+  color: #2DD4BF;
+  border-color: rgba(20, 184, 166, 0.25);
+}
+
+/* Diagnostic Fault Spec Tag (Telemetry Amber) */
+.tech-spec-tag-diagnostic {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  background: rgba(217, 119, 6, 0.08);
+  color: #D97706;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .tech-spec-tag-diagnostic {
+  background: rgba(245, 158, 11, 0.12);
+  color: #FBBF24;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+/* Custom scrollbars for technical popups */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #F4F7F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0D9488;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #090D16;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 2px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #14B8A6;
+}
+
+/* Hide scrollbar utility for clean horizontal tab strips and chips */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.hotspot-pulse::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-cyan);
+  animation: pulse-ring 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  pointer-events: none;
+}
+
+/* =========================================================================
+   CLINICAL PRECISION MOTION SYSTEM (GPU-Only transform & opacity, 60fps)
+   ========================================================================= */
+
+@keyframes clinicalStaggerIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.clinical-stagger-item {
+  animation: clinicalStaggerIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 10) * 32ms);
+}
+
+.shiny-spec-badge {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.shiny-spec-badge-pulse {
+  box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.22);
+}
+
+/* React-Bits Inspired Spotlight & Glow Border Card (GPU radial mask) */
+.clinical-spotlight-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  --spotlight-opacity: 0;
+  --spotlight-color: rgba(20, 184, 166, 0.14);
+  --spotlight-border: rgba(20, 184, 166, 0.42);
+}
+
+.clinical-spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx) var(--my),
+    var(--spotlight-color),
+    transparent 70%
+  );
+  opacity: var(--spotlight-opacity);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.clinical-spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    var(--spotlight-border),
+    transparent 65%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--spotlight-opacity);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes svgDashFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.svg-flow-animate {
+  animation: svgDashFlow 1.2s linear infinite;
+}
+
+/* Respect accessibility reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .clinical-stagger-item,
+  .shiny-spec-badge::after,
+  .shiny-spec-badge-pulse,
+  .tech-spec-tag::after,
+  .svg-flow-animate,
+  .hotspot-pulse::before {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* =========================================================================
+   UNIFIED RESPONSIVE ARCHITECTURE (Desktop > 768px vs Mobile <= 768px)
+   Single SPA codebase: Glassmorphism + Hover on Desktop,
+   Solid Surfaces + Zero Blur Overhead + Touch Ergonomics on Mobile.
+   ========================================================================= */
+
+.glass-adaptive {
+  background-color: #FFFFFF;
+}
+
+.dark .glass-adaptive {
+  background-color: #131B2E;
+}
+
+/* Desktop Mode (> 768px): Enable Glassmorphism (backdrop-filter: blur) & Hover FX */
+@media (min-width: 769px) {
+  .glass-adaptive {
+    background-color: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .dark .glass-adaptive {
+    background-color: rgba(11, 19, 32, 0.84);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .glass-hud-dark {
+    background-color: rgba(15, 23, 42, 0.86);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .adaptive-hover-card {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.22s ease;
+  }
+
+  .adaptive-hover-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -8px rgba(13, 148, 136, 0.18);
+  }
+
+  .adaptive-hover-btn {
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .adaptive-hover-btn:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Mobile Mode (<= 768px): Disable Transparency Blur & Use Solid High-Contrast Colors */
+@media (max-width: 768px) {
+  .glass-adaptive {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #FFFFFF !important;
+  }
+
+  .dark .glass-adaptive {
+    background-color: #131B2E !important;
+  }
+
+  .glass-hud-dark {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #0F172A !important;
+  }
+
+  .backdrop-blur-xs,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg,
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .adaptive-hover-btn:active,
+  .adaptive-hover-card:active {
+    transform: scale(0.985);
+  }
+
+  .hotspot-pulse::before,
+  .svg-flow-animate {
+    animation: none !important;
+  }
+
+  .clinical-spotlight-card::before,
+  .clinical-spotlight-card::after {
+    display: none !important;
+  }
+}
+
+/* Clean Isometric 3D Vector Blueprint Interactive Highlighting (Zero SVG Filters) */
+.iso-module-group:hover polygon,
+.iso-module-group:hover path,
+.iso-module-group:hover ellipse,
+.iso-module-group:focus-visible polygon,
+.iso-module-group:focus-visible path,
+.iso-module-group:focus-visible ellipse {
+  stroke: #0D9488;
+}
+
+.iso-module-selected polygon,
+.iso-module-selected path,
+.iso-module-selected ellipse {
+  stroke: #0D9488 !important;
+  stroke-width: 2.1px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-module-group {
+    transition: none !important;
+  }
+}
+
+
