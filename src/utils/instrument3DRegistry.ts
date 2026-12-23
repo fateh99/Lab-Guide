@@ -101,6 +101,61 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'Moisture Analyzer',
     labelEn: 'Moisture Analyzer',
   },
+  generic_calibration_weights: {
+    loadProcedural: () => import('./models3d/genericCalibrationWeightsModel'),
+    labelAr: 'OIML E1/E2 Weights',
+    labelEn: 'OIML E1/E2 Weights',
+  },
+  generic_gravimetric_diluter: {
+    loadProcedural: () => import('./models3d/genericGravimetricDiluterModel'),
+    labelAr: 'Gravimetric Diluter',
+    labelEn: 'Gravimetric Diluter',
+  },
+  generic_antistatic_ionizer: {
+    loadProcedural: () => import('./models3d/genericAntistaticIonizerModel'),
+    labelAr: 'Anti-Static Ionizer',
+    labelEn: 'Anti-Static Ionizer',
+  },
+  generic_potentiometric_titrator: {
+    loadProcedural: () => import('./models3d/genericPotentiometricTitratorModel'),
+    labelAr: 'Potentiometric Titrator',
+    labelEn: 'Potentiometric Titrator',
+  },
+  generic_conductometric_titrator: {
+    loadProcedural: () => import('./models3d/genericConductometricTitratorModel'),
+    labelAr: 'Conductometric Titrator',
+    labelEn: 'Conductometric Titrator',
+  },
+  generic_photometric_titrator: {
+    loadProcedural: () => import('./models3d/genericPhotometricTitratorModel'),
+    labelAr: 'Photometric Titrator',
+    labelEn: 'Photometric Titrator',
+  },
+  generic_digital_burette: {
+    loadProcedural: () => import('./models3d/genericDigitalBuretteModel'),
+    labelAr: 'Digital Burette',
+    labelEn: 'Digital Burette',
+  },
+  generic_karl_fischer_titrator: {
+    loadProcedural: () => import('./models3d/genericKarlFischerTitratorModel'),
+    labelAr: 'Karl Fischer',
+    labelEn: 'Karl Fischer',
+  },
+  generic_kf_oven: {
+    loadProcedural: () => import('./models3d/genericKfOvenModel'),
+    labelAr: 'KF Oven',
+    labelEn: 'KF Oven',
+  },
+  generic_dumas_analyzer: {
+    loadProcedural: () => import('./models3d/genericDumasAnalyzerModel'),
+    labelAr: 'Dumas Analyzer',
+    labelEn: 'Dumas Analyzer',
+  },
+  generic_kjeldahl_system: {
+    loadProcedural: () => import('./models3d/genericKjeldahlSystemModel'),
+    labelAr: 'Kjeldahl System',
+    labelEn: 'Kjeldahl System',
+  },
 };
 
 /**
