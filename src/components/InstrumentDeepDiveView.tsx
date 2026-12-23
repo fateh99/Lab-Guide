@@ -33,6 +33,7 @@ import { getCentralInstrument } from '../data/labDatabase';
 import { useHorizontalSmoothScroll } from '../hooks/useMotionPrimitives';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { instrumentSupportsFaultCurve } from '../utils/faultCurveSupport';
+import { hasInteractive3DModel } from '../utils/instrument3DRegistry';
 import { LaboratoryRoom } from '../types/laboratoryModels';
 import { Modal3DSkeleton, PanelSkeleton } from './SuspenseFallback';
 
@@ -90,12 +91,12 @@ const ViewportDeferredPanel: React.FC<{
   );
 };
 
-// Lightweight Isometric 3D Vector SVG Blueprint viewer, pilot 3D WebGL viewer (generic_hplc ONLY), curve simulator, dossier, equation suite, and structural maps loaded strictly on demand
+// Lightweight Isometric 3D Vector SVG Blueprint viewer, shared Three.js 3D viewer (registry-driven, lazy-loaded), curve simulator, dossier, equation suite, and structural maps loaded strictly on demand
 const IsometricInstrumentViewer = lazy(() =>
   import('./IsometricInstrumentViewer').then((m) => ({ default: m.IsometricInstrumentViewer }))
 );
-const Pilot3DInstrumentViewer = lazy(() =>
-  import('./Pilot3DInstrumentViewer').then((m) => ({ default: m.Pilot3DInstrumentViewer }))
+const InteractiveInstrument3DViewer = lazy(() =>
+  import('./InteractiveInstrument3DViewer').then((m) => ({ default: m.InteractiveInstrument3DViewer }))
 );
 const FaultCurveSimulator = lazy(() =>
   import('./FaultCurveSimulator').then((m) => ({ default: m.FaultCurveSimulator }))
@@ -956,10 +957,10 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
         >
           <Box className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-400" />
           <span>
-            {instrument.id === 'generic_hplc'
+            {hasInteractive3DModel(instrument.id)
               ? isAr
-                ? 'المجسم 3D التفاعلي (تجريبي)'
-                : 'Interactive 3D (Pilot)'
+                ? 'المجسم 3D التفاعلي'
+                : 'Interactive 3D View'
               : isAr
                 ? 'المجسم الهندسي 3D'
                 : '3D Isometric Blueprint'}
@@ -1502,19 +1503,19 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
       )}
 
       {/* ========================================================
-          TAB 3: 3D PILOT (generic_hplc ONLY via Three.js) OR ISOMETRIC 3D SVG BLUEPRINT (all other instruments)
+          TAB 3: SHARED THREE.JS 3D VIEWER (registered instruments) OR ISOMETRIC 2D SVG BLUEPRINT (fallback)
           ======================================================== */}
       {activeTab === '3d_model' && (
         <div
           className={`w-full rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg relative bg-[#F4F7F9] dark:bg-[#090D16] ${
-            instrument.id === 'generic_hplc'
+            hasInteractive3DModel(instrument.id)
               ? 'h-[540px] sm:h-[600px] lg:h-[72dvh] lg:min-h-[580px]'
               : 'min-h-[580px] lg:h-[72dvh]'
           }`}
         >
           <Suspense fallback={<Modal3DSkeleton isAr={isAr} />}>
-            {instrument.id === 'generic_hplc' ? (
-              <Pilot3DInstrumentViewer
+            {hasInteractive3DModel(instrument.id) ? (
+              <InteractiveInstrument3DViewer
                 key={instrument.id}
                 instrumentId={instrument.id}
                 instrumentNameAr={instrument.nameAr}

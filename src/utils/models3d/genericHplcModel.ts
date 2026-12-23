@@ -1,40 +1,16 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import type {
+  Instrument3DAssembly,
+  Instrument3DCameraPreset,
+  Instrument3DPartHandle,
+  Instrument3DPartMetadata,
+} from '../../types/instrument3DModel';
+import { countObjectTriangles, registerInstrumentPart } from '../instrument3DGlbLoader';
 
-export const PILOT_DEFAULT_GLB_PATH = '/models/pilot-instrument.glb';
-export const PILOT_DEFAULT_DRACO_PATH = 'https://www.gstatic.com/draco/versioned/decoders/1.5.7/';
-
-export interface PilotPartMetadata {
-  id: string;
-  nameAr: string;
-  nameEn: string;
-  roleAr: string;
-  roleEn: string;
-  specsAr: string;
-  specsEn: string;
-  accentHex: string;
-  explodeOffset: [number, number, number];
-}
-
-export interface PilotPartHandle {
-  id: string;
-  object: THREE.Object3D;
-  meta: PilotPartMetadata;
-  restPosition: THREE.Vector3;
-  explodeVector: THREE.Vector3;
-  meshes: THREE.Mesh[];
-}
-
-export interface PilotLoadedAssembly {
-  root: THREE.Group;
-  parts: PilotPartHandle[];
-  source: 'glb' | 'procedural';
-  triangleCount: number;
-  boundingBox: THREE.Box3;
-}
-
-const PILOT_PARTS_META: Record<string, PilotPartMetadata> = {
+/**
+ * Standard bilingual metadata for the 7 modular sub-assemblies of `generic_hplc`.
+ */
+export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   base_chassis: {
     id: 'base_chassis',
     nameAr: 'الهيكل الأساسي وحوض الصرف',
@@ -128,25 +104,14 @@ const PILOT_PARTS_META: Record<string, PilotPartMetadata> = {
   },
 };
 
-function countSceneTriangles(root: THREE.Object3D): number {
-  let tris = 0;
-  root.traverse((obj) => {
-    const mesh = obj as THREE.Mesh;
-    if (!mesh.isMesh || !mesh.geometry) return;
-    const geom = mesh.geometry;
-    if (geom.index) {
-      tris += geom.index.count / 3;
-    } else {
-      const pos = geom.getAttribute('position');
-      if (pos) tris += pos.count / 3;
-    }
-  });
-  return Math.round(tris);
-}
+export const cameraPreset: Instrument3DCameraPreset = {
+  viewDirection: [2.35, 0.92, 2.72],
+  fovDeg: 36,
+  targetHeightFill: 0.70,
+  usableHeightMarginFactor: 0.96,
+  targetWidthFill: 0.86,
+};
 
-/**
- * Generates a crisp OLED front-panel CanvasTexture for modular HPLC units.
- */
 function createModuleScreenTexture(
   title: string,
   primaryReadout: string,
@@ -161,26 +126,21 @@ function createModuleScreenTexture(
     ctx.fillStyle = '#07111d';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle scanline frame
     ctx.strokeStyle = 'rgba(20, 184, 166, 0.35)';
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
 
-    // Accent strip
     ctx.fillStyle = accentColor;
     ctx.fillRect(20, 22, 10, canvas.height - 44);
 
-    // Module title
     ctx.fillStyle = '#94a3b8';
     ctx.font = 'bold 24px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText(title, 46, 52);
 
-    // Primary readout
     ctx.fillStyle = '#f8fafc';
     ctx.font = 'bold 46px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText(primaryReadout, 46, 104);
 
-    // Secondary status text
     ctx.fillStyle = accentColor;
     ctx.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText(secondaryLine, 46, 138);
@@ -192,9 +152,6 @@ function createModuleScreenTexture(
   return tex;
 }
 
-/**
- * Generates a tiny crisp label sticker texture for solvent bottles.
- */
 function createBottleLabelTexture(code: string, name: string, color: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -221,70 +178,6 @@ function createBottleLabelTexture(code: string, name: string, color: string): TH
   return tex;
 }
 
-/**
- * Creates a soft baked radial contact shadow texture on the ground plane
- * (avoids dynamic shadow maps completely for low GPU cost on mobile).
- */
-export function createSoftContactShadowPlane(isDarkMode: boolean): THREE.Mesh {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const grad = ctx.createRadialGradient(128, 128, 18, 128, 128, 124);
-    const alphaCore = isDarkMode ? 0.58 : 0.28;
-    const alphaMid = isDarkMode ? 0.26 : 0.12;
-    grad.addColorStop(0, `rgba(2, 6, 23, ${alphaCore})`);
-    grad.addColorStop(0.55, `rgba(2, 6, 23, ${alphaMid})`);
-    grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const geo = new THREE.PlaneGeometry(2.65, 2.25);
-  geo.rotateX(-Math.PI / 2);
-  const mat = new THREE.MeshBasicMaterial({
-    map: texture,
-    transparent: true,
-    depthWrite: false,
-  });
-  const plane = new THREE.Mesh(geo, mat);
-  plane.position.set(0, 0.002, 0);
-  plane.name = '__contact_shadow__';
-  plane.userData.ignoreRaycast = true;
-  return plane;
-}
-
-function registerPart(
-  root: THREE.Group,
-  group: THREE.Group,
-  meta: PilotPartMetadata,
-  handles: PilotPartHandle[]
-) {
-  group.name = meta.id;
-  group.userData.pilotPartId = meta.id;
-  const meshes: THREE.Mesh[] = [];
-  group.traverse((obj) => {
-    if ((obj as THREE.Mesh).isMesh) {
-      const mesh = obj as THREE.Mesh;
-      mesh.castShadow = false;
-      mesh.receiveShadow = false;
-      mesh.userData.pilotPartId = meta.id;
-      meshes.push(mesh);
-    }
-  });
-  root.add(group);
-  handles.push({
-    id: meta.id,
-    object: group,
-    meta,
-    restPosition: group.position.clone(),
-    explodeVector: new THREE.Vector3(...meta.explodeOffset),
-    meshes,
-  });
-}
-
 function addRoundedCabinet(
   parent: THREE.Group,
   width: number,
@@ -301,7 +194,6 @@ function addRoundedCabinet(
   body.name = `${namePrefix}_body`;
   parent.add(body);
 
-  // Subtle recessed dark bezel framing the front face
   const bezel = new THREE.Mesh(
     new THREE.BoxGeometry(width - 0.04, height - 0.032, 0.032),
     bezelMat
@@ -310,7 +202,6 @@ function addRoundedCabinet(
   bezel.name = `${namePrefix}_bezel`;
   parent.add(bezel);
 
-  // Side accent trim strips (left + right)
   const trimGeo = new THREE.BoxGeometry(0.022, height - 0.02, depth - 0.08);
   const leftTrim = new THREE.Mesh(trimGeo, trimMat);
   leftTrim.position.set(-width / 2 - 0.004, yCenter, 0);
@@ -319,9 +210,6 @@ function addRoundedCabinet(
   parent.add(leftTrim, rightTrim);
 }
 
-/**
- * Adds a sleek front status LED indicator bar to a module.
- */
 function addStatusLed(parent: THREE.Group, x: number, y: number, z: number, colorHex: string) {
   const led = new THREE.Mesh(
     new THREE.BoxGeometry(0.065, 0.014, 0.012),
@@ -338,15 +226,14 @@ function addStatusLed(parent: THREE.Group, x: number, y: number, z: number, colo
 }
 
 /**
- * Builds a lightweight, crisp Low-Poly composite procedural 3D HPLC 1260 stack.
- * Total geometry budget: ~1.5k–2.5k triangles — instantaneous on mobile WebGL.
+ * First standalone registered procedural 3D model (`generic_hplc`).
+ * Exact preserved geometry, colors, PBR materials, and 7 modular sub-assemblies.
  */
-export function buildProceduralPilotHplc(): PilotLoadedAssembly {
+export function build(): Instrument3DAssembly {
   const root = new THREE.Group();
-  root.name = 'pilot_hplc_procedural';
-  const handles: PilotPartHandle[] = [];
+  root.name = 'generic_hplc_procedural';
+  const handles: Instrument3DPartHandle[] = [];
 
-  // Shared core PBR materials (varied roughness & metalness for authentic instrument contrast)
   const makeChassisMat = () =>
     new THREE.MeshStandardMaterial({
       color: 0xe6ecf2,
@@ -384,16 +271,11 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
       metalness: 0.04,
     });
 
-  // Note: Clone per-part primary materials slightly so highlighting one part does NOT tint sibling parts.
   const cabinetW = 1.18;
   const cabinetD = 0.88;
-
-  // Stack vertical cursor (grounded strictly on y = 0)
   let curY = 0;
 
-  // -------------------------------------------------------
   // 1. BASE CHASSIS & WASTE MANIFOLD
-  // -------------------------------------------------------
   const baseGroup = new THREE.Group();
   const baseRubber = makeDarkRubberMat();
   const footGeo = new THREE.CylinderGeometry(0.068, 0.075, 0.045, 16);
@@ -423,7 +305,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   baseDeck.position.set(0, curY + baseH / 2, 0);
   baseGroup.add(baseDeck);
 
-  // Integrated front drain lip + waste port
   const dripTray = new THREE.Mesh(
     new THREE.BoxGeometry(0.76, 0.032, 0.08),
     makeBezelMat()
@@ -450,12 +331,10 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   );
   baseGroup.add(wasteTube);
 
-  registerPart(root, baseGroup, PILOT_PARTS_META.base_chassis, handles);
+  registerInstrumentPart(root, baseGroup, partsMeta.base_chassis, handles);
   curY += baseH + 0.012;
 
-  // -------------------------------------------------------
   // 2. UV-DAD PHOTODIODE DETECTOR
-  // -------------------------------------------------------
   const detH = 0.28;
   const detY = curY + detH / 2;
   const detGroup = new THREE.Group();
@@ -470,7 +349,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     makeTrimMat(0x0d9488),
     'dad'
   );
-  // Front OLED display
   const detScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.46, 0.14),
     new THREE.MeshBasicMaterial({
@@ -480,7 +358,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   detScreen.position.set(-0.26, detY + 0.006, cabinetD / 2 + 0.027);
   detGroup.add(detScreen);
 
-  // Recessed quartz flow-cell optical housing door
   const flowDoor = new THREE.Mesh(
     new THREE.BoxGeometry(0.36, 0.16, 0.025),
     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.55 })
@@ -504,12 +381,10 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   detGroup.add(flowLens);
 
   addStatusLed(detGroup, 0.49, detY + 0.095, cabinetD / 2 + 0.027, '#14b8a6');
-  registerPart(root, detGroup, PILOT_PARTS_META.uv_dad_detector, handles);
+  registerInstrumentPart(root, detGroup, partsMeta.uv_dad_detector, handles);
   curY += detH + 0.014;
 
-  // -------------------------------------------------------
   // 3. COLUMN COMPARTMENT & C18 ANALYTICAL COLUMN
-  // -------------------------------------------------------
   const ovenH = 0.28;
   const ovenY = curY + ovenH / 2;
   const ovenGroup = new THREE.Group();
@@ -525,7 +400,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     'oven'
   );
 
-  // Recessed interior cavity behind tinted window
   const ovenCavity = new THREE.Mesh(
     new THREE.BoxGeometry(0.68, 0.17, 0.03),
     new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.85, metalness: 0.1 })
@@ -533,7 +407,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   ovenCavity.position.set(0.14, ovenY, cabinetD / 2 + 0.016);
   ovenGroup.add(ovenCavity);
 
-  // Stainless steel C18 Analytical Column visible inside the oven
   const columnBody = new THREE.Mesh(
     new THREE.CylinderGeometry(0.026, 0.026, 0.44, 16),
     makeSteelMat()
@@ -550,7 +423,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   nutRight.position.set(0.36, ovenY + 0.018, cabinetD / 2 + 0.034);
   ovenGroup.add(nutLeft, nutRight);
 
-  // Color-coded column band (C18 amber collar)
   const colBand = new THREE.Mesh(
     new THREE.CylinderGeometry(0.0285, 0.0285, 0.075, 16),
     new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.32, metalness: 0.35 })
@@ -559,7 +431,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   colBand.position.set(0.14, ovenY + 0.018, cabinetD / 2 + 0.034);
   ovenGroup.add(colBand);
 
-  // Tinted protective polycarbonate door pane (NO transmission pass for mobile speed)
   const ovenWindow = new THREE.Mesh(
     new THREE.BoxGeometry(0.68, 0.175, 0.012),
     new THREE.MeshPhysicalMaterial({
@@ -574,7 +445,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   ovenWindow.position.set(0.14, ovenY, cabinetD / 2 + 0.052);
   ovenGroup.add(ovenWindow);
 
-  // Temperature OLED readout on left
   const ovenScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.31, 0.125),
     new THREE.MeshBasicMaterial({
@@ -585,12 +455,10 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   ovenGroup.add(ovenScreen);
 
   addStatusLed(ovenGroup, 0.51, ovenY + 0.095, cabinetD / 2 + 0.027, '#f59e0b');
-  registerPart(root, ovenGroup, PILOT_PARTS_META.column_oven, handles);
+  registerInstrumentPart(root, ovenGroup, partsMeta.column_oven, handles);
   curY += ovenH + 0.014;
 
-  // -------------------------------------------------------
   // 4. AUTOSAMPLER & VIAL TRAY
-  // -------------------------------------------------------
   const samH = 0.36;
   const samY = curY + samH / 2;
   const samGroup = new THREE.Group();
@@ -606,7 +474,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     'autosampler'
   );
 
-  // Dark sample bay cavity
   const bay = new THREE.Mesh(
     new THREE.BoxGeometry(0.76, 0.23, 0.06),
     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.78, metalness: 0.15 })
@@ -614,7 +481,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   bay.position.set(-0.12, samY - 0.015, cabinetD / 2 + 0.015);
   samGroup.add(bay);
 
-  // Sample vial tray base
   const trayBase = new THREE.Mesh(
     new THREE.BoxGeometry(0.66, 0.028, 0.065),
     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.55 })
@@ -622,7 +488,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   trayBase.position.set(-0.12, samY - 0.1, cabinetD / 2 + 0.04);
   samGroup.add(trayBase);
 
-  // Row of 8 miniature glass autosampler vials with colored crimp caps
   const vialGlassMat = new THREE.MeshPhysicalMaterial({
     color: 0xe0f2fe,
     roughness: 0.12,
@@ -645,14 +510,12 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     samGroup.add(vial, cap);
   }
 
-  // Stainless injection gantry rail + vertical needle tower
   const rail = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.022, 0.026), makeSteelMat());
   rail.position.set(-0.12, samY + 0.058, cabinetD / 2 + 0.042);
   const needleArm = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.12, 0.038), makeSteelMat());
   needleArm.position.set(-0.08, samY + 0.02, cabinetD / 2 + 0.048);
   samGroup.add(rail, needleArm);
 
-  // Tinted front door shield
   const samDoor = new THREE.Mesh(
     new THREE.BoxGeometry(0.75, 0.225, 0.012),
     new THREE.MeshPhysicalMaterial({
@@ -667,7 +530,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   samDoor.position.set(-0.12, samY - 0.015, cabinetD / 2 + 0.076);
   samGroup.add(samDoor);
 
-  // Side control display
   const samScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.24, 0.11),
     new THREE.MeshBasicMaterial({
@@ -678,12 +540,10 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   samGroup.add(samScreen);
 
   addStatusLed(samGroup, 0.49, samY + 0.12, cabinetD / 2 + 0.027, '#38bdf8');
-  registerPart(root, samGroup, PILOT_PARTS_META.autosampler, handles);
+  registerInstrumentPart(root, samGroup, partsMeta.autosampler, handles);
   curY += samH + 0.014;
 
-  // -------------------------------------------------------
   // 5. QUATERNARY HIGH-PRESSURE PUMP
-  // -------------------------------------------------------
   const pumpH = 0.30;
   const pumpY = curY + pumpH / 2;
   const pumpGroup = new THREE.Group();
@@ -699,7 +559,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     'pump'
   );
 
-  // Pump OLED screen
   const pumpScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.46, 0.145),
     new THREE.MeshBasicMaterial({
@@ -709,7 +568,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   pumpScreen.position.set(-0.27, pumpY, cabinetD / 2 + 0.027);
   pumpGroup.add(pumpScreen);
 
-  // Dual high-pressure stainless steel pump heads + check valves + purge knob
   const headGeo = new THREE.CylinderGeometry(0.058, 0.058, 0.075, 18);
   headGeo.rotateX(Math.PI / 2);
   const headL = new THREE.Mesh(headGeo, makeSteelMat());
@@ -725,7 +583,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   vTopR.position.set(0.32, pumpY + 0.088, cabinetD / 2 + 0.048);
   pumpGroup.add(vTopL, vTopR);
 
-  // Connecting stainless steel capillary bridge
   const bridge = new THREE.Mesh(
     new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8),
     makeSteelMat()
@@ -734,7 +591,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   bridge.position.set(0.24, pumpY + 0.095, cabinetD / 2 + 0.048);
   pumpGroup.add(bridge);
 
-  // Black purge valve knob
   const purgeKnob = new THREE.Mesh(
     new THREE.CylinderGeometry(0.028, 0.026, 0.045, 14),
     makeDarkRubberMat()
@@ -744,12 +600,10 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   pumpGroup.add(purgeKnob);
 
   addStatusLed(pumpGroup, 0.49, pumpY + 0.1, cabinetD / 2 + 0.027, '#14b8a6');
-  registerPart(root, pumpGroup, PILOT_PARTS_META.quaternary_pump, handles);
+  registerInstrumentPart(root, pumpGroup, partsMeta.quaternary_pump, handles);
   curY += pumpH + 0.014;
 
-  // -------------------------------------------------------
   // 6. VACUUM DEGASSER MODULE
-  // -------------------------------------------------------
   const degH = 0.17;
   const degY = curY + degH / 2;
   const degGroup = new THREE.Group();
@@ -765,7 +619,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     'degasser'
   );
 
-  // 4 PTFE inlet port fittings (A, B, C, D)
   const portColors = [0x0d9488, 0x0284c7, 0xf59e0b, 0x64748b];
   for (let i = 0; i < 4; i++) {
     const px = -0.34 + i * 0.22;
@@ -779,12 +632,10 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   }
 
   addStatusLed(degGroup, 0.49, degY + 0.035, cabinetD / 2 + 0.027, '#818cf8');
-  registerPart(root, degGroup, PILOT_PARTS_META.vacuum_degasser, handles);
+  registerInstrumentPart(root, degGroup, partsMeta.vacuum_degasser, handles);
   curY += degH + 0.014;
 
-  // -------------------------------------------------------
   // 7. SOLVENT RESERVOIR TRAY & 4 BOROSILICATE BOTTLES
-  // -------------------------------------------------------
   const solGroup = new THREE.Group();
   const trayH = 0.055;
   const trayMat = new THREE.MeshStandardMaterial({
@@ -799,7 +650,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
   solTray.position.set(0, curY + trayH / 2, -0.02);
   solGroup.add(solTray);
 
-  // 4 HPLC Solvent Bottles
   const bottles = [
     { code: 'A', label: 'H2O', color: 0x0d9488, liquidColor: 0x2dd4bf, level: 0.78, capHex: '#0d9488' },
     { code: 'B', label: 'ACN', color: 0x0284c7, liquidColor: 0x38bdf8, level: 0.64, capHex: '#0284c7' },
@@ -814,7 +664,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     const bH = 0.34;
     const r = 0.092;
 
-    // Outer borosilicate bottle shell
     const glass = new THREE.Mesh(
       new THREE.CylinderGeometry(r, r, bH, 18),
       new THREE.MeshPhysicalMaterial({
@@ -830,7 +679,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     glass.position.set(bx, bottleTopY + bH / 2, bz);
     solGroup.add(glass);
 
-    // Liquid inside bottle
     const liqH = bH * 0.8 * b.level;
     const liquid = new THREE.Mesh(
       new THREE.CylinderGeometry(r - 0.011, r - 0.011, liqH, 16),
@@ -845,7 +693,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     liquid.position.set(bx, bottleTopY + 0.01 + liqH / 2, bz);
     solGroup.add(liquid);
 
-    // Shoulder neck + GL45 colored screw cap
     const shoulder = new THREE.Mesh(
       new THREE.CylinderGeometry(0.042, r, 0.065, 16),
       new THREE.MeshPhysicalMaterial({
@@ -866,7 +713,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     cap.position.set(bx, bottleTopY + bH + 0.085, bz);
     solGroup.add(cap);
 
-    // Curved PTFE suction line toward front degasser edge
     const tubeCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(bx, bottleTopY + bH + 0.11, bz),
       new THREE.Vector3(bx, bottleTopY + bH + 0.18, bz + 0.12),
@@ -879,7 +725,6 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     );
     solGroup.add(tube);
 
-    // Front sticker label (curved/flat badge)
     const labelTex = createBottleLabelTexture(b.code, b.label, b.capHex);
     const labelMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(0.115, 0.058),
@@ -889,12 +734,11 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     solGroup.add(labelMesh);
   });
 
-  registerPart(root, solGroup, PILOT_PARTS_META.solvent_reservoir, handles);
+  registerInstrumentPart(root, solGroup, partsMeta.solvent_reservoir, handles);
 
-  // Measure final bounding box
   root.updateMatrixWorld(true);
   const boundingBox = new THREE.Box3().setFromObject(root);
-  const triangleCount = countSceneTriangles(root);
+  const triangleCount = countObjectTriangles(root);
 
   return {
     root,
@@ -903,173 +747,4 @@ export function buildProceduralPilotHplc(): PilotLoadedAssembly {
     triangleCount,
     boundingBox,
   };
-}
-
-function matchGlbNameToMeta(rawName: string, index: number, offset: [number, number, number]): PilotPartMetadata {
-  const n = rawName.toLowerCase();
-  if (n.includes('solvent') || n.includes('bottle') || n.includes('reservoir')) {
-    return { ...PILOT_PARTS_META.solvent_reservoir, id: rawName, explodeOffset: offset };
-  }
-  if (n.includes('degas')) {
-    return { ...PILOT_PARTS_META.vacuum_degasser, id: rawName, explodeOffset: offset };
-  }
-  if (n.includes('pump')) {
-    return { ...PILOT_PARTS_META.quaternary_pump, id: rawName, explodeOffset: offset };
-  }
-  if (n.includes('sample') || n.includes('inject') || n.includes('vial')) {
-    return { ...PILOT_PARTS_META.autosampler, id: rawName, explodeOffset: offset };
-  }
-  if (n.includes('column') || n.includes('oven') || n.includes('thermo')) {
-    return { ...PILOT_PARTS_META.column_oven, id: rawName, explodeOffset: offset };
-  }
-  if (n.includes('detect') || n.includes('dad') || n.includes('uv')) {
-    return { ...PILOT_PARTS_META.uv_dad_detector, id: rawName, explodeOffset: offset };
-  }
-  if (n.includes('base') || n.includes('chassis') || n.includes('tray') || n.includes('waste')) {
-    return { ...PILOT_PARTS_META.base_chassis, id: rawName, explodeOffset: offset };
-  }
-
-  const cleanLabel = rawName.replace(/[_-]+/g, ' ').trim() || `Sub-Assembly ${index + 1}`;
-  return {
-    id: rawName || `part_${index}`,
-    nameAr: `الوحدة الفرعية: ${cleanLabel}`,
-    nameEn: cleanLabel,
-    roleAr: 'جزء فرعي مستقل من المجسم ثلاثي الأبعاد المستورد (GLB). يمكنك فحصه وتفكيكه عبر الشريط أدناه.',
-    roleEn: 'Independent sub-assembly from the imported GLB model. Inspect and explode it using the slider below.',
-    specsAr: 'مجسم GLB خارجي منخفض المضلعات',
-    specsEn: 'External Low-Poly GLB Sub-Mesh',
-    accentHex: '#0D9488',
-    explodeOffset: offset,
-  };
-}
-
-/**
- * Loads an optional external Low-Poly GLB/GLTF model with DRACOLoader support.
- * Normalizes scale (~2.1m max dimension), grounds min.y to y=0, and builds
- * programmatic radial/vertical explode offsets from each named child mesh/group.
- */
-export function loadExternalPilotGlb(
-  url: string,
-  dracoDecoderPath: string = PILOT_DEFAULT_DRACO_PATH,
-  signal?: AbortSignal
-): Promise<PilotLoadedAssembly> {
-  return new Promise((resolve, reject) => {
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath(dracoDecoderPath);
-
-    const loader = new GLTFLoader();
-    loader.setDRACOLoader(dracoLoader);
-
-    const cleanupLoader = () => {
-      dracoLoader.dispose();
-    };
-
-    if (signal?.aborted) {
-      cleanupLoader();
-      reject(new DOMException('Aborted', 'AbortError'));
-      return;
-    }
-
-    const onAbort = () => {
-      cleanupLoader();
-      reject(new DOMException('Aborted', 'AbortError'));
-    };
-    signal?.addEventListener('abort', onAbort, { once: true });
-
-    loader.load(
-      url,
-      (gltf) => {
-        signal?.removeEventListener('abort', onAbort);
-        cleanupLoader();
-
-        const root = gltf.scene;
-        root.name = 'pilot_hplc_glb';
-
-        // Normalize scale & ground min.y at y = 0
-        root.updateMatrixWorld(true);
-        const rawBox = new THREE.Box3().setFromObject(root);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        rawBox.getSize(size);
-        rawBox.getCenter(center);
-        const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-        const targetDim = 2.15;
-        const scale = targetDim / maxDim;
-
-        root.scale.setScalar(scale);
-        root.position.set(-center.x * scale, -rawBox.min.y * scale, -center.z * scale);
-        root.updateMatrixWorld(true);
-
-        const normBox = new THREE.Box3().setFromObject(root);
-        const normCenter = new THREE.Vector3();
-        normBox.getCenter(normCenter);
-
-        // Identify separable sub-assemblies (prefer direct named children)
-        const candidates: THREE.Object3D[] =
-          root.children.length > 1
-            ? root.children
-            : root.children.length === 1 && root.children[0].children.length > 1
-              ? root.children[0].children
-              : [];
-
-        const partsToUse: THREE.Object3D[] = [];
-        if (candidates.length > 0) {
-          candidates.forEach((c) => partsToUse.push(c));
-        } else {
-          root.traverse((obj) => {
-            if ((obj as THREE.Mesh).isMesh) partsToUse.push(obj);
-          });
-        }
-
-        const handles: PilotPartHandle[] = [];
-        partsToUse.forEach((obj, idx) => {
-          const partBox = new THREE.Box3().setFromObject(obj);
-          const partCenter = new THREE.Vector3();
-          partBox.getCenter(partCenter);
-          const dir = partCenter.sub(normCenter);
-          if (dir.lengthSq() < 1e-5) {
-            dir.set((idx % 2 === 0 ? -1 : 1) * 0.4, 0.35 + idx * 0.12, 0);
-          } else {
-            dir.normalize().multiplyScalar(0.75);
-            dir.y = Math.max(-0.35, dir.y * 1.15);
-          }
-          const offset: [number, number, number] = [dir.x, dir.y, dir.z];
-          const meta = matchGlbNameToMeta(obj.name || `part_${idx + 1}`, idx, offset);
-          obj.userData.pilotPartId = meta.id;
-          const meshes: THREE.Mesh[] = [];
-          obj.traverse((child) => {
-            if ((child as THREE.Mesh).isMesh) {
-              const m = child as THREE.Mesh;
-              m.castShadow = false;
-              m.receiveShadow = false;
-              m.userData.pilotPartId = meta.id;
-              meshes.push(m);
-            }
-          });
-          handles.push({
-            id: meta.id,
-            object: obj,
-            meta,
-            restPosition: obj.position.clone(),
-            explodeVector: new THREE.Vector3(...offset),
-            meshes,
-          });
-        });
-
-        resolve({
-          root,
-          parts: handles,
-          source: 'glb',
-          triangleCount: countSceneTriangles(root),
-          boundingBox: normBox,
-        });
-      },
-      undefined,
-      (error) => {
-        signal?.removeEventListener('abort', onAbort);
-        cleanupLoader();
-        reject(error);
-      }
-    );
-  });
 }

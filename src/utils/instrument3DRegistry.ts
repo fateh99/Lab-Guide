@@ -1,0 +1,44 @@
+import type { Instrument3DRegistryEntry } from '../types/instrument3DModel';
+
+const PILOT_HPLC_GLB_URL =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_PILOT_HPLC_GLB_URL
+    ? String(import.meta.env.VITE_PILOT_HPLC_GLB_URL).trim()
+    : '';
+
+/**
+ * Dynamic Lazy Model Registry.
+ * - Zero eager Three.js imports: every procedural model is loaded strictly via `() => import(...)`.
+ * - Ready to add more instruments one by one without changing the shared viewer or entry bundle.
+ * - Optional `glbUrl` activates GLTF/GLB + Draco loading with seamless procedural fallback.
+ */
+export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistryEntry>> = {
+  generic_hplc: {
+    loadProcedural: () => import('./models3d/genericHplcModel'),
+    glbUrl: PILOT_HPLC_GLB_URL || undefined,
+    labelAr: 'HPLC',
+    labelEn: 'HPLC',
+  },
+  generic_gc: {
+    loadProcedural: () => import('./models3d/genericGcModel'),
+    labelAr: 'GC',
+    labelEn: 'GC',
+  },
+};
+
+/**
+ * Checks in O(1) whether an instrument currently has an interactive Three.js 3D model registered.
+ * Safe to call from catalog lists and detail views with zero Three.js bundle cost.
+ */
+export function hasInteractive3DModel(instrumentId: string): boolean {
+  return Object.prototype.hasOwnProperty.call(INSTRUMENT_3D_REGISTRY, instrumentId);
+}
+
+/**
+ * Returns the lazy registry entry for an instrument, or `null` if it uses the 2D blueprint fallback.
+ */
+export function getInstrument3DRegistryEntry(
+  instrumentId: string
+): Instrument3DRegistryEntry | null {
+  if (!hasInteractive3DModel(instrumentId)) return null;
+  return INSTRUMENT_3D_REGISTRY[instrumentId];
+}

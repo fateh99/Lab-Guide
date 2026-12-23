@@ -12,36 +12,42 @@ import {
   Box,
   Cpu,
 } from 'lucide-react';
+import type {
+  Instrument3DAssembly,
+  Instrument3DCameraPreset,
+  Instrument3DPartHandle,
+  Instrument3DPartMetadata,
+} from '../types/instrument3DModel';
 import {
-  buildProceduralPilotHplc,
   createSoftContactShadowPlane,
-  loadExternalPilotGlb,
-  PilotLoadedAssembly,
-  PilotPartHandle,
-  PilotPartMetadata,
-} from '../utils/pilotHplcProceduralBuilder';
+  loadInstrumentGlb,
+} from '../utils/instrument3DGlbLoader';
+import { getInstrument3DRegistryEntry } from '../utils/instrument3DRegistry';
+import {
+  computeAutoFitCameraFrame,
+  computeExplodedBox,
+  computeRecommendedZoomLimits,
+  DEFAULT_HERO_VIEW_DIRECTION,
+  ExplodablePartBounds,
+} from '../utils/cameraAutoFit';
 
-export interface Pilot3DInstrumentViewerProps {
+export interface InteractiveInstrument3DViewerProps {
   instrumentId: string;
   instrumentNameAr: string;
   instrumentNameEn: string;
   isArabic: boolean;
   isDarkMode: boolean;
-  /** Optional external Low-Poly GLB URL (e.g. '/models/pilot-instrument.glb'). */
-  modelUrl?: string;
   onEnterStructuralView?: () => void;
 }
-
-const DEFAULT_MODEL_URL =
-  typeof import.meta !== 'undefined' && import.meta.env?.VITE_PILOT_HPLC_GLB_URL
-    ? String(import.meta.env.VITE_PILOT_HPLC_GLB_URL)
-    : '';
 
 const HIGHLIGHT_EMISSIVE = new THREE.Color(0x0d9488);
 const HIGHLIGHT_INTENSITY = 0.48;
 
-const HERO_CAMERA_POS = new THREE.Vector3(2.35, 1.82, 2.72);
-const HERO_TARGET_POS = new THREE.Vector3(0, 1.02, 0);
+const DEFAULT_CAMERA_FOV_DEG = 36;
+const TOP_BAR_INSET_PX = 62;
+const BOTTOM_DOCK_EXPANDED_INSET_PX = 116;
+const BOTTOM_DOCK_COLLAPSED_INSET_PX = 68;
+const SIDE_MARGIN_INSET_PX = 20;
 
 function detectSoftwareRenderer(): boolean {
   if (typeof document === 'undefined') return false;
@@ -93,50 +99,58 @@ function disposeObjectTree(root: THREE.Object3D) {
 }
 
 /**
- * Lightweight, On-Demand Three.js 3D Pilot Viewer (Scoped to `generic_hplc` ONLY).
- * - Single WebGL canvas, dynamic shadows disabled, DPR capped at 1.5
- * - Frameloop strictly on-demand (zero idle GPU/CPU drain)
- * - Programmatic 0%–100% exploded view with per-part touch/click selection
- * - Optional GLTF/GLB + Draco loader with procedural 3D HPLC fallback
- * - Strict unmount disposal (geometries, materials, textures, PMREM, controls, WebGL context)
+ * Shared, Reusable, On-Demand Three.js 3D Viewer for all registered Lab Guide instruments.
+ * - Single WebGL canvas, dynamic shadows disabled, DPR capped at 1.5 (1.0 on software GL)
+ * - Demand rendering only (zero idle RAF loop)
+ * - Dynamic Box3/FOV/aspect Auto-Fit Framing & UI-inset centering
+ * - Safe dynamic OrbitControls min/max zoom limits + Reset View + 0%–100% Exploded View
+ * - Loads models strictly from `INSTRUMENT_3D_REGISTRY` (GLB/Draco with lazy procedural fallback)
+ * - Strict unmount cleanup (`dispose` geometries/materials/textures/PMREM + `WEBGL_lose_context`)
  */
-export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = ({
+export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DViewerProps> = ({
   instrumentId,
   instrumentNameAr,
   instrumentNameEn,
   isArabic,
   isDarkMode,
-  modelUrl = DEFAULT_MODEL_URL,
   onEnterStructuralView,
 }) => {
+  const registryEntry = getInstrument3DRegistryEntry(instrumentId);
+
   const mountRef = useRef<HTMLDivElement | null>(null);
   const requestRenderRef = useRef<(() => void) | null>(null);
   const applyThemeRef = useRef<((dark: boolean) => void) | null>(null);
   const resetViewRef = useRef<(() => void) | null>(null);
   const explodeTargetRef = useRef<number>(0);
+  const onExplodeChangedRef = useRef<((factor: number) => void) | null>(null);
+  const dockCollapsedRef = useRef<boolean>(false);
   const selectedIdRef = useRef<string | null>(null);
   const applyHighlightRef = useRef<((id: string | null) => void) | null>(null);
 
   const [explodePercent, setExplodePercent] = useState<number>(0);
-  const [selectedPart, setSelectedPart] = useState<PilotPartMetadata | null>(null);
+  const [selectedPart, setSelectedPart] = useState<Instrument3DPartMetadata | null>(null);
   const [isDockCollapsed, setIsDockCollapsed] = useState<boolean>(false);
   const [sourceKind, setSourceKind] = useState<'procedural' | 'glb' | 'loading'>('loading');
   const [partCount, setPartCount] = useState<number>(0);
   const [triCount, setTriCount] = useState<number>(0);
-  const [webglError, setWebglError] = useState<string | null>(null);
+  const [viewerError, setViewerError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState<number>(0);
 
-  // Sync explode target smoothly into the on-demand render loop
+  useEffect(() => {
+    dockCollapsedRef.current = isDockCollapsed;
+  }, [isDockCollapsed]);
+
   const handleExplodeChange = useCallback((nextVal: number) => {
     const clamped = Math.max(0, Math.min(100, Math.round(nextVal)));
-    explodeTargetRef.current = clamped / 100;
+    const factor = clamped / 100;
+    explodeTargetRef.current = factor;
     setExplodePercent(clamped);
+    onExplodeChangedRef.current?.(factor);
     requestRenderRef.current?.();
   }, []);
 
   const handleToggleExplode = useCallback(() => {
-    const next = explodePercent >= 50 ? 0 : 100;
-    handleExplodeChange(next);
+    handleExplodeChange(explodePercent >= 50 ? 0 : 100);
   }, [explodePercent, handleExplodeChange]);
 
   const handleResetView = useCallback(() => {
@@ -150,15 +164,32 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     requestRenderRef.current?.();
   }, []);
 
-  // Update scene colors when Dark/Light mode toggles without rebuilding WebGL
   useEffect(() => {
     applyThemeRef.current?.(isDarkMode);
   }, [isDarkMode]);
 
-  // Core Three.js lifecycle — mounted once per viewer instance
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
+
+    const entry = getInstrument3DRegistryEntry(instrumentId);
+    if (!entry) {
+      setViewerError(
+        isArabic
+          ? 'لا يوجد مجسم ثلاثي الأبعاد مسجّل لهذا الجهاز بعد.'
+          : 'No interactive 3D model is registered for this instrument yet.'
+      );
+      setSourceKind('procedural');
+      return;
+    }
+
+    // Reset per-instrument UI state cleanly when switching instruments
+    explodeTargetRef.current = 0;
+    selectedIdRef.current = null;
+    setExplodePercent(0);
+    setSelectedPart(null);
+    setViewerError(null);
+    setSourceKind('loading');
 
     let disposed = false;
     let rafId: number | null = null;
@@ -180,7 +211,7 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         preserveDrawingBuffer: false,
       });
     } catch {
-      setWebglError(
+      setViewerError(
         isArabic
           ? 'تعذّر تهيئة محرك WebGL على هذا الجهاز.'
           : 'Unable to initialize WebGL on this device.'
@@ -205,12 +236,23 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     container.innerHTML = '';
     container.appendChild(canvas);
 
-    // Scene & Camera
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, initialW / initialH, 0.1, 40);
-    camera.position.copy(HERO_CAMERA_POS);
+    // Camera preset resolved dynamically from registry or lazy model module
+    let activePreset: Instrument3DCameraPreset = entry.cameraPreset ?? {};
+    const getHeroDirection = () =>
+      activePreset.viewDirection
+        ? new THREE.Vector3(...activePreset.viewDirection).normalize()
+        : DEFAULT_HERO_VIEW_DIRECTION;
 
-    // Subtle procedural IBL reflections (RoomEnvironment) disposed on unmount
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      activePreset.fovDeg ?? DEFAULT_CAMERA_FOV_DEG,
+      initialW / initialH,
+      0.1,
+      60
+    );
+    camera.position.copy(getHeroDirection()).multiplyScalar(7.0);
+
+    // Subtle procedural IBL reflections (RoomEnvironment) disposed strictly on unmount
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     pmremGenerator.compileEquirectangularShader();
     const roomEnv = new RoomEnvironment();
@@ -237,7 +279,6 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     rimLight.castShadow = false;
     scene.add(rimLight);
 
-    // Ground plane elements: soft radial contact shadow + subtle precision grid
     let contactShadow = createSoftContactShadowPlane(isDarkMode);
     scene.add(contactShadow);
 
@@ -269,7 +310,6 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
       keyLight.intensity = dark ? 1.55 : 1.75;
       scene.environmentIntensity = dark ? 0.68 : 0.8;
 
-      // Replace contact shadow & grid cleanly so theme matches crisply
       scene.remove(contactShadow);
       disposeObjectTree(contactShadow);
       contactShadow = createSoftContactShadowPlane(dark);
@@ -284,14 +324,13 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     };
     scene.background = new THREE.Color(isDarkMode ? 0x0b1220 : 0xf1f5f9);
 
-    // OrbitControls tuned for smooth touch orbit + desktop mouse
     const controls = new OrbitControls(camera, canvas);
-    controls.target.copy(HERO_TARGET_POS);
+    controls.target.set(0, 1.0, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.085;
     controls.enablePan = false;
-    controls.minDistance = 1.65;
-    controls.maxDistance = 5.8;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 16.5;
     controls.maxPolarAngle = Math.PI * 0.495;
     controls.minPolarAngle = 0.14;
     controls.touches = {
@@ -300,21 +339,76 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     };
     controls.update();
 
-    // State tracked inside imperative loop
-    let assembly: PilotLoadedAssembly | null = null;
-    let partsById = new Map<string, PilotPartHandle>();
+    let assembly: Instrument3DAssembly | null = null;
+    let partsById = new Map<string, Instrument3DPartHandle>();
+    let partBounds: ExplodablePartBounds[] = [];
+    const assembledBox = new THREE.Box3();
+    const tempExplodeBox = new THREE.Box3();
+    const tempViewDir = new THREE.Vector3();
+    const tempParentScale = new THREE.Vector3();
     let interactableMeshes: THREE.Mesh[] = [];
     const originalEmissiveMap = new Map<
       THREE.Material,
       { color: number; intensity: number }
     >();
-    let currentExplode = explodeTargetRef.current;
-    let resetAnimating = false;
+    let currentExplode = 0;
+    let cameraAnimating = false;
+    let userHasManuallyMovedCamera = false;
+    const cameraGoalPos = new THREE.Vector3();
+    const cameraGoalTarget = new THREE.Vector3();
     let lastTimestamp = performance.now();
     let renderScheduled = false;
 
+    const getViewportSize = () => ({
+      width: Math.max(container.clientWidth || initialW, 1),
+      height: Math.max(container.clientHeight || initialH, 1),
+    });
+
+    const getOverlayInsets = () => ({
+      topPx: TOP_BAR_INSET_PX,
+      bottomPx: dockCollapsedRef.current
+        ? BOTTOM_DOCK_COLLAPSED_INSET_PX
+        : BOTTOM_DOCK_EXPANDED_INSET_PX,
+      sidePx: SIDE_MARGIN_INSET_PX,
+    });
+
+    const computeFrameFor = (explodeFactor: number, viewDir?: THREE.Vector3) => {
+      const { width, height } = getViewportSize();
+      const box = computeExplodedBox(partBounds, explodeFactor, tempExplodeBox);
+      return computeAutoFitCameraFrame(box, {
+        fovDeg: camera.fov,
+        aspect: width / height,
+        viewportHeightPx: height,
+        viewportWidthPx: width,
+        insets: getOverlayInsets(),
+        viewDirection: viewDir ?? getHeroDirection(),
+        targetHeightFill: activePreset.targetHeightFill ?? 0.70,
+        usableHeightMarginFactor: activePreset.usableHeightMarginFactor ?? 0.96,
+        targetWidthFill: activePreset.targetWidthFill ?? 0.86,
+      });
+    };
+
+    const syncZoomLimits = () => {
+      if (partBounds.length === 0) return;
+      const explodedHeroFrame = computeFrameFor(1, getHeroDirection());
+      const limits = computeRecommendedZoomLimits(assembledBox, explodedHeroFrame.distance);
+      controls.minDistance = limits.minDistance;
+      controls.maxDistance = limits.maxDistance;
+      camera.far = Math.max(60, limits.maxDistance * 3.5);
+      camera.updateProjectionMatrix();
+
+      container.parentElement?.setAttribute('data-3d-min-dist', String(limits.minDistance));
+      container.parentElement?.setAttribute('data-3d-max-dist', String(limits.maxDistance));
+    };
+
+    const publishCameraMetrics = (distance: number, target: THREE.Vector3) => {
+      const host = container.parentElement;
+      if (!host) return;
+      host.setAttribute('data-3d-distance', distance.toFixed(2));
+      host.setAttribute('data-3d-target-y', target.y.toFixed(2));
+    };
+
     const applyHighlight = (partId: string | null) => {
-      // Restore previously highlighted emissive colors
       originalEmissiveMap.forEach((saved, mat) => {
         const std = mat as THREE.MeshStandardMaterial;
         if (std.emissive) {
@@ -338,7 +432,6 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
               intensity: std.emissiveIntensity ?? 0,
             });
           }
-          // Skip tiny emissive status LEDs (already bright)
           if (std.emissiveIntensity > 0.75) return;
           std.emissive.copy(HIGHLIGHT_EMISSIVE);
           std.emissiveIntensity = HIGHLIGHT_INTENSITY;
@@ -384,23 +477,24 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
           updateExplodePositions(currentExplode);
         }
 
-        // 2. Smooth Reset View camera transition
-        if (resetAnimating) {
-          camera.position.lerp(HERO_CAMERA_POS, Math.min(1, dt * 8));
-          controls.target.lerp(HERO_TARGET_POS, Math.min(1, dt * 8));
+        // 2. Smooth Reset View / Explode auto-fit camera transition
+        if (cameraAnimating) {
+          const alpha = 1 - Math.exp(-8 * dt);
+          camera.position.lerp(cameraGoalPos, alpha);
+          controls.target.lerp(cameraGoalTarget, alpha);
           if (
-            camera.position.distanceTo(HERO_CAMERA_POS) < 0.012 &&
-            controls.target.distanceTo(HERO_TARGET_POS) < 0.012
+            camera.position.distanceTo(cameraGoalPos) < 0.015 &&
+            controls.target.distanceTo(cameraGoalTarget) < 0.015
           ) {
-            camera.position.copy(HERO_CAMERA_POS);
-            controls.target.copy(HERO_TARGET_POS);
-            resetAnimating = false;
+            camera.position.copy(cameraGoalPos);
+            controls.target.copy(cameraGoalTarget);
+            cameraAnimating = false;
           } else {
             needsMore = true;
           }
         }
 
-        // 3. OrbitControls damping (returns true when camera still moving)
+        // 3. OrbitControls damping
         const controlsChanged = controls.update();
         if (controlsChanged) needsMore = true;
 
@@ -421,13 +515,34 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     requestRenderRef.current = scheduleRender;
     applyThemeRef.current = syncThemeVisuals;
     resetViewRef.current = () => {
-      resetAnimating = true;
+      if (partBounds.length === 0) return;
+      syncZoomLimits();
+      const frame = computeFrameFor(explodeTargetRef.current, getHeroDirection());
+      cameraGoalPos.copy(frame.position);
+      cameraGoalTarget.copy(frame.target);
+      cameraAnimating = true;
+      userHasManuallyMovedCamera = false;
+      publishCameraMetrics(frame.distance, frame.target);
       scheduleRender();
     };
+    onExplodeChangedRef.current = (factor: number) => {
+      if (partBounds.length === 0) return;
+      tempViewDir.subVectors(camera.position, controls.target);
+      if (tempViewDir.lengthSq() < 1e-4) {
+        tempViewDir.copy(getHeroDirection());
+      } else {
+        tempViewDir.normalize();
+      }
+      const frame = computeFrameFor(factor, tempViewDir);
+      cameraGoalPos.copy(frame.position);
+      cameraGoalTarget.copy(frame.target);
+      cameraAnimating = true;
+      publishCameraMetrics(frame.distance, frame.target);
+    };
 
-    // Cancel camera reset animation immediately on user interaction
     const onControlsStart = () => {
-      resetAnimating = false;
+      cameraAnimating = false;
+      userHasManuallyMovedCamera = true;
     };
     const onControlsChange = () => {
       scheduleRender();
@@ -435,8 +550,7 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     controls.addEventListener('start', onControlsStart);
     controls.addEventListener('change', onControlsChange);
 
-    // Mount assembled geometry (external GLB if provided, else instant procedural fallback)
-    const attachAssembly = (loaded: PilotLoadedAssembly) => {
+    const attachAssembly = (loaded: Instrument3DAssembly, modulePreset?: Instrument3DCameraPreset) => {
       if (disposed) {
         disposeObjectTree(loaded.root);
         return;
@@ -445,24 +559,50 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         scene.remove(assembly.root);
         disposeObjectTree(assembly.root);
       }
+
+      if (modulePreset || entry.cameraPreset) {
+        activePreset = { ...modulePreset, ...entry.cameraPreset };
+        if (activePreset.fovDeg) {
+          camera.fov = activePreset.fovDeg;
+          camera.updateProjectionMatrix();
+        }
+      }
+
       assembly = loaded;
       scene.add(loaded.root);
 
       partsById = new Map();
       interactableMeshes = [];
+      partBounds = [];
+
+      loaded.parts.forEach((p) => {
+        p.object.position.copy(p.restPosition);
+      });
+      loaded.root.updateMatrixWorld(true);
+
       loaded.parts.forEach((p) => {
         partsById.set(p.id, p);
         p.meshes.forEach((m) => interactableMeshes.push(m));
+
+        const restBox = new THREE.Box3().setFromObject(p.object);
+        const worldExplodeOffset = p.explodeVector.clone();
+        if (p.object.parent) {
+          tempParentScale.setFromMatrixScale(p.object.parent.matrixWorld);
+          worldExplodeOffset.multiply(tempParentScale);
+        }
+        partBounds.push({ restBox, worldExplodeOffset });
       });
 
-      // Center framing target nicely on the vertical midpoint
-      const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
-      loaded.boundingBox.getSize(size);
-      loaded.boundingBox.getCenter(center);
-      HERO_TARGET_POS.set(center.x, Math.max(center.y * 0.94, 0.65), center.z);
-      controls.target.copy(HERO_TARGET_POS);
+      computeExplodedBox(partBounds, 0, assembledBox);
+      syncZoomLimits();
+
+      const initialFrame = computeFrameFor(currentExplode, getHeroDirection());
+      camera.position.copy(initialFrame.position);
+      controls.target.copy(initialFrame.target);
+      cameraGoalPos.copy(initialFrame.position);
+      cameraGoalTarget.copy(initialFrame.target);
       controls.update();
+      publishCameraMetrics(initialFrame.distance, initialFrame.target);
 
       updateExplodePositions(currentExplode);
       if (selectedIdRef.current) {
@@ -475,22 +615,45 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
       scheduleRender();
     };
 
-    if (modelUrl && modelUrl.trim().length > 0) {
-      setSourceKind('loading');
-      loadExternalPilotGlb(modelUrl.trim(), undefined, abortController.signal)
-        .then((loaded) => {
-          if (!disposed) attachAssembly(loaded);
-        })
-        .catch(() => {
-          if (!disposed && !abortController.signal.aborted) {
-            attachAssembly(buildProceduralPilotHplc());
+    // Load registered model dynamically (optional GLB first, then lazy procedural fallback)
+    const loadRegisteredModel = async () => {
+      try {
+        if (entry.glbUrl && entry.glbUrl.trim().length > 0) {
+          try {
+            const glbAssembly = await loadInstrumentGlb(entry.glbUrl.trim(), {
+              dracoDecoderPath: entry.dracoDecoderPath,
+              partsMeta: entry.partsMeta,
+              signal: abortController.signal,
+            });
+            if (!disposed) {
+              attachAssembly(glbAssembly, entry.cameraPreset);
+              return;
+            }
+          } catch {
+            if (abortController.signal.aborted || disposed) return;
+            // Seamlessly fall back to procedural model if GLB is unavailable
           }
-        });
-    } else {
-      attachAssembly(buildProceduralPilotHplc());
-    }
+        }
 
-    // Raycasting tap/click handler (distinguishes quick tap from drag orbit)
+        const mod = await entry.loadProcedural();
+        if (disposed || abortController.signal.aborted) return;
+        const proceduralAssembly = mod.build();
+        attachAssembly(proceduralAssembly, mod.cameraPreset);
+      } catch {
+        if (!disposed && !abortController.signal.aborted) {
+          setViewerError(
+            isArabic
+              ? 'تعذّر تحميل ملف المجسم ثلاثي الأبعاد.'
+              : 'Failed to load the 3D instrument model.'
+          );
+          setSourceKind('procedural');
+        }
+      }
+    };
+
+    void loadRegisteredModel();
+
+    // Tap/click raycasting (distinguishes quick tap from orbit drag)
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     let downX = 0;
@@ -507,7 +670,6 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
       if (disposed || !assembly) return;
       const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
       const elapsed = performance.now() - downTime;
-      // Ignore drags / long holds used for OrbitControls rotation
       if (moveDist > 6 || elapsed > 450) return;
 
       const rect = canvas.getBoundingClientRect();
@@ -539,7 +701,6 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         }
       }
 
-      // Clicking empty canvas clears selection
       if (selectedIdRef.current !== null) {
         selectedIdRef.current = null;
         setSelectedPart(null);
@@ -551,33 +712,55 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     canvas.addEventListener('pointerdown', onPointerDown, { passive: true });
     canvas.addEventListener('pointerup', onPointerUp, { passive: true });
 
-    // ResizeObserver for crisp responsive sizing
     const resizeObserver = new ResizeObserver((entries) => {
       if (disposed) return;
-      for (const entry of entries) {
-        const w = Math.max(Math.round(entry.contentRect.width), 1);
-        const h = Math.max(Math.round(entry.contentRect.height), 1);
+      for (const resizeEntry of entries) {
+        const w = Math.max(Math.round(resizeEntry.contentRect.width), 1);
+        const h = Math.max(Math.round(resizeEntry.contentRect.height), 1);
         const dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         renderer.setPixelRatio(dpr);
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+
+        if (partBounds.length > 0) {
+          syncZoomLimits();
+          if (!userHasManuallyMovedCamera && !cameraAnimating) {
+            const fit = computeFrameFor(explodeTargetRef.current, getHeroDirection());
+            camera.position.copy(fit.position);
+            controls.target.copy(fit.target);
+            cameraGoalPos.copy(fit.position);
+            cameraGoalTarget.copy(fit.target);
+            controls.update();
+            publishCameraMetrics(fit.distance, fit.target);
+          } else {
+            const curDist = camera.position.distanceTo(controls.target);
+            if (curDist < controls.minDistance || curDist > controls.maxDistance) {
+              const clamped = THREE.MathUtils.clamp(
+                curDist,
+                controls.minDistance,
+                controls.maxDistance
+              );
+              tempViewDir.subVectors(camera.position, controls.target).normalize();
+              camera.position.copy(controls.target).addScaledVector(tempViewDir, clamped);
+              controls.update();
+            }
+          }
+        }
         scheduleRender();
       }
     });
     resizeObserver.observe(container);
 
-    // Visibility pause/resume safety
     const onVisibilityChange = () => {
       if (!document.hidden) scheduleRender();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    // WebGL context lost / restored handling
     const onContextLost = (e: Event) => {
       e.preventDefault();
       contextLost = true;
-      setWebglError(
+      setViewerError(
         isArabic
           ? 'تم فقدان سياق الرسوميات WebGL مؤقتاً.'
           : 'WebGL graphics context was temporarily lost.'
@@ -585,16 +768,15 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
     };
     const onContextRestored = () => {
       contextLost = false;
-      setWebglError(null);
+      setViewerError(null);
       scheduleRender();
     };
     canvas.addEventListener('webglcontextlost', onContextLost, false);
     canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
-    // Initial render kick
     scheduleRender();
 
-    // STRICT UNMOUNT CLEANUP — prevents WebGL leaks across repeated open/close cycles
+    // STRICT UNMOUNT CLEANUP — zero WebGL or memory leaks across repeated open/close cycles
     return () => {
       disposed = true;
       abortController.abort();
@@ -605,6 +787,7 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
       requestRenderRef.current = null;
       applyThemeRef.current = null;
       resetViewRef.current = null;
+      onExplodeChangedRef.current = null;
       applyHighlightRef.current = null;
 
       resizeObserver.disconnect();
@@ -655,9 +838,13 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         container.removeChild(canvas);
       }
     };
-    // Intentionally keyed only by retryKey/instrumentId/modelUrl so UI toggles never recreate WebGL
+    // Intentionally keyed only by instrumentId & retryKey so UI toggles never recreate WebGL
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [instrumentId, modelUrl, retryKey]);
+  }, [instrumentId, retryKey]);
+
+  const badgeTitle = isArabic
+    ? `عارض 3D تفاعلي — ${registryEntry?.labelAr ?? instrumentNameAr}`
+    : `Interactive 3D — ${registryEntry?.labelEn ?? instrumentNameEn}`;
 
   const partName = selectedPart
     ? isArabic
@@ -678,12 +865,12 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
   return (
     <div
       dir={isArabic ? 'rtl' : 'ltr'}
-      data-pilot-viewer="true"
-      data-pilot-instrument={instrumentId}
-      data-pilot-source={sourceKind}
-      data-pilot-parts={partCount}
-      data-pilot-triangles={triCount}
-      data-pilot-exploded={explodePercent}
+      data-3d-viewer="true"
+      data-3d-instrument={instrumentId}
+      data-3d-source={sourceKind}
+      data-3d-parts={partCount}
+      data-3d-triangles={triCount}
+      data-3d-exploded={explodePercent}
       className="relative w-full h-full min-h-[480px] overflow-hidden select-none bg-[#F1F5F9] dark:bg-[#0B1220]"
     >
       {/* Dedicated empty mount point for the single Three.js WebGL <canvas> */}
@@ -694,7 +881,7 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-sm">
           <Box className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
           <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[180px] sm:max-w-xs">
-            {isArabic ? 'عارض 3D تجريبي — HPLC' : '3D Pilot Viewer — HPLC'}
+            {badgeTitle}
           </span>
           <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-teal-500/12 text-teal-700 dark:text-teal-300 border border-teal-500/25 shrink-0">
             {sourceKind === 'glb'
@@ -774,8 +961,8 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         </div>
       )}
 
-      {/* Subtle tap hint above dock only when no part selected and dock expanded */}
-      {!selectedPart && !webglError && (
+      {/* Subtle tap hint above dock on larger screens */}
+      {!selectedPart && !viewerError && (
         <div className="pointer-events-none hidden sm:flex absolute bottom-[92px] start-3 z-10 items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] text-[11px] text-slate-600 dark:text-slate-300 font-medium shadow-xs">
           <Info className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
           <span>
@@ -786,7 +973,7 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         </div>
       )}
 
-      {/* Consolidated Collapsible Bottom Control Dock (solid surface, zero backdrop-filter) */}
+      {/* Consolidated Collapsible Bottom Control Dock (zero backdrop-filter) */}
       <div className="absolute bottom-3 inset-x-3 z-10 flex justify-center pointer-events-none">
         <div className="pointer-events-auto w-full max-w-xl rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg overflow-hidden">
           <div className="px-3.5 py-2 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80">
@@ -862,17 +1049,29 @@ export const Pilot3DInstrumentViewer: React.FC<Pilot3DInstrumentViewerProps> = (
         </div>
       </div>
 
-      {/* Graceful WebGL initialization / context-lost error state */}
-      {webglError && (
+      {/* Graceful loading indicator while lazy model chunk imports */}
+      {sourceKind === 'loading' && !viewerError && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-md flex items-center gap-2.5">
+            <div className="w-4 h-4 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+              {isArabic ? 'جاري تحميل المجسم 3D...' : 'Loading 3D model...'}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Graceful WebGL / load error fallback */}
+      {viewerError && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#F1F5F9] dark:bg-[#0B1220] p-6 text-center">
           <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-            {webglError}
+            {viewerError}
           </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => {
-                setWebglError(null);
+                setViewerError(null);
                 setRetryKey((k) => k + 1);
               }}
               className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition cursor-pointer"
