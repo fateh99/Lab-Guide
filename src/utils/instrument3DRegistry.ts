@@ -356,6 +356,61 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'Pharma Refrigerator (2–8 °C)',
     labelEn: 'Pharma Refrigerator (2–8 °C)',
   },
+  generic_density_refractometer: {
+    loadProcedural: () => import('./models3d/genericDensityRefractometerModel'),
+    labelAr: 'Density & Refractometer',
+    labelEn: 'Density & Refractometer',
+  },
+  generic_ich_climatic_chamber: {
+    loadProcedural: () => import('./models3d/genericIchClimaticChamberModel'),
+    labelAr: 'ICH Q1A Climatic Chamber',
+    labelEn: 'ICH Q1A Climatic Chamber',
+  },
+  generic_photostability_chamber: {
+    loadProcedural: () => import('./models3d/genericPhotostabilityChamberModel'),
+    labelAr: 'ICH Q1B Photostability',
+    labelEn: 'ICH Q1B Photostability',
+  },
+  generic_thermal_cycling_chamber: {
+    loadProcedural: () => import('./models3d/genericThermalCyclingChamberModel'),
+    labelAr: 'Thermal Cycling Chamber',
+    labelEn: 'Thermal Cycling Chamber',
+  },
+  generic_hardness: {
+    loadProcedural: () => import('./models3d/genericHardnessModel'),
+    labelAr: 'Tablet Hardness Tester',
+    labelEn: 'Tablet Hardness Tester',
+  },
+  generic_friability: {
+    loadProcedural: () => import('./models3d/genericFriabilityModel'),
+    labelAr: 'Friability Tester',
+    labelEn: 'Friability Tester',
+  },
+  generic_disintegration: {
+    loadProcedural: () => import('./models3d/genericDisintegrationModel'),
+    labelAr: 'Disintegration Tester',
+    labelEn: 'Disintegration Tester',
+  },
+  generic_weight_variation_balance: {
+    loadProcedural: () => import('./models3d/genericWeightVariationBalanceModel'),
+    labelAr: 'IPC Weight Balance',
+    labelEn: 'IPC Weight Balance',
+  },
+  generic_dissolution: {
+    loadProcedural: () => import('./models3d/genericDissolutionModel'),
+    labelAr: 'USP Dissolution (1 & 2)',
+    labelEn: 'USP Dissolution (1 & 2)',
+  },
+  generic_franz_diffusion_tester: {
+    loadProcedural: () => import('./models3d/genericFranzDiffusionTesterModel'),
+    labelAr: 'Franz Diffusion (IVRT/IVPT)',
+    labelEn: 'Franz Diffusion (IVRT/IVPT)',
+  },
+  generic_media_degasser: {
+    loadProcedural: () => import('./models3d/genericMediaDegasserModel'),
+    labelAr: 'Media Degasser & Dispenser',
+    labelEn: 'Media Degasser & Dispenser',
+  },
 };
 
 /**
