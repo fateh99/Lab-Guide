@@ -411,6 +411,61 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'Media Degasser & Dispenser',
     labelEn: 'Media Degasser & Dispenser',
   },
+  generic_viscometer: {
+    loadProcedural: () => import('./models3d/genericViscometerModel'),
+    labelAr: 'Rotational Viscometer & Rheometer',
+    labelEn: 'Rotational Viscometer & Rheometer',
+  },
+  generic_capillary_viscometer: {
+    loadProcedural: () => import('./models3d/genericCapillaryViscometerModel'),
+    labelAr: 'Ubbelohde Capillary Viscometer',
+    labelEn: 'Ubbelohde Capillary Viscometer',
+  },
+  generic_polarimeter: {
+    loadProcedural: () => import('./models3d/genericPolarimeterModel'),
+    labelAr: 'Digital Polarimeter (USP <781>)',
+    labelEn: 'Digital Polarimeter (USP <781>)',
+  },
+  generic_water_activity_meter: {
+    loadProcedural: () => import('./models3d/genericWaterActivityMeterModel'),
+    labelAr: 'Water Activity Meter (aw)',
+    labelEn: 'Water Activity Meter (aw)',
+  },
+  generic_osmometer: {
+    loadProcedural: () => import('./models3d/genericOsmometerModel'),
+    labelAr: 'Micro-Osmometer (FP)',
+    labelEn: 'Micro-Osmometer (FP)',
+  },
+  generic_melting_point: {
+    loadProcedural: () => import('./models3d/genericMeltingPointModel'),
+    labelAr: 'Melting Point Apparatus',
+    labelEn: 'Melting Point Apparatus',
+  },
+  generic_dsc_thermal_analyzer: {
+    loadProcedural: () => import('./models3d/genericDscThermalAnalyzerModel'),
+    labelAr: 'Modulated DSC (USP <891>)',
+    labelEn: 'Modulated DSC (USP <891>)',
+  },
+  generic_particle_size: {
+    loadProcedural: () => import('./models3d/genericParticleSizeModel'),
+    labelAr: 'Laser Diffraction Particle Size',
+    labelEn: 'Laser Diffraction Particle Size',
+  },
+  generic_tapped_density_sieve: {
+    loadProcedural: () => import('./models3d/genericTappedDensitySieveModel'),
+    labelAr: 'Tapped Density & Sieve Shaker',
+    labelEn: 'Tapped Density & Sieve Shaker',
+  },
+  generic_powder_flow_tester: {
+    loadProcedural: () => import('./models3d/genericPowderFlowTesterModel'),
+    labelAr: 'Powder Flow & Angle of Repose',
+    labelEn: 'Powder Flow & Angle of Repose',
+  },
+  generic_helium_pycnometer: {
+    loadProcedural: () => import('./models3d/genericHeliumPycnometerModel'),
+    labelAr: 'Helium Pycnometer (USP <699>)',
+    labelEn: 'Helium Pycnometer (USP <699>)',
+  },
 };
 
 /**
