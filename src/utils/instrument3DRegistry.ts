@@ -23,6 +23,21 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'GC',
     labelEn: 'GC',
   },
+  generic_uhplc: {
+    loadProcedural: () => import('./models3d/genericUhplcModel'),
+    labelAr: 'UHPLC',
+    labelEn: 'UHPLC',
+  },
+  generic_ic: {
+    loadProcedural: () => import('./models3d/genericIcModel'),
+    labelAr: 'IC',
+    labelEn: 'IC',
+  },
+  generic_uv_vis: {
+    loadProcedural: () => import('./models3d/genericUvVisModel'),
+    labelAr: 'UV-Vis',
+    labelEn: 'UV-Vis',
+  },
 };
 
 /**
