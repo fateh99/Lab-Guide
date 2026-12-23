@@ -466,6 +466,151 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'Helium Pycnometer (USP <699>)',
     labelEn: 'Helium Pycnometer (USP <699>)',
   },
+  generic_subvisible_particle_counter: {
+    loadProcedural: () => import('./models3d/genericSubvisibleParticleCounterModel'),
+    labelAr: 'Subvisible Particle Counter',
+    labelEn: 'Subvisible Particle Counter',
+  },
+  generic_dls_zeta_analyzer: {
+    loadProcedural: () => import('./models3d/genericDlsZetaAnalyzerModel'),
+    labelAr: 'DLS & Zeta Potential Analyzer',
+    labelEn: 'DLS & Zeta Potential Analyzer',
+  },
+  generic_vacuum_leak_tester: {
+    loadProcedural: () => import('./models3d/genericVacuumLeakTesterModel'),
+    labelAr: 'Vacuum Leak Tester (USP <1207>)',
+    labelEn: 'Vacuum Leak Tester (USP <1207>)',
+  },
+  generic_torque_seal_tester: {
+    loadProcedural: () => import('./models3d/genericTorqueSealTesterModel'),
+    labelAr: 'Torque & Seal Tester (USP <671>)',
+    labelEn: 'Torque & Seal Tester (USP <671>)',
+  },
+  generic_steam_autoclave: {
+    loadProcedural: () => import('./models3d/genericSteamAutoclaveModel'),
+    labelAr: 'Dual Steam Autoclave (121 °C)',
+    labelEn: 'Dual Steam Autoclave (121 °C)',
+  },
+  generic_dry_heat_oven: {
+    loadProcedural: () => import('./models3d/genericDryHeatOvenModel'),
+    labelAr: 'Dry Heat Oven (180–250 °C)',
+    labelEn: 'Dry Heat Oven (180–250 °C)',
+  },
+  generic_bi_auto_reader: {
+    loadProcedural: () => import('./models3d/genericBiAutoReaderModel'),
+    labelAr: 'BI Auto-Reader (USP <1229.5>)',
+    labelEn: 'BI Auto-Reader (USP <1229.5>)',
+  },
+  generic_vhp_biodecontamination_unit: {
+    loadProcedural: () => import('./models3d/genericVhpBiodecontaminationUnitModel'),
+    labelAr: 'VHP Biodecontamination Unit',
+    labelEn: 'VHP Biodecontamination Unit',
+  },
+  generic_laminar_flow_cabinet: {
+    loadProcedural: () => import('./models3d/genericLaminarFlowCabinetModel'),
+    labelAr: 'LAF / BSC Class II A2 Cabinet',
+    labelEn: 'LAF / BSC Class II A2 Cabinet',
+  },
+  generic_airborne_particle_counter: {
+    loadProcedural: () => import('./models3d/genericAirborneParticleCounterModel'),
+    labelAr: 'Airborne Particle Counter',
+    labelEn: 'Airborne Particle Counter',
+  },
+  generic_microbial_air_sampler: {
+    loadProcedural: () => import('./models3d/genericMicrobialAirSamplerModel'),
+    labelAr: 'Microbial Air Sampler',
+    labelEn: 'Microbial Air Sampler',
+  },
+  generic_atp_bioluminometer: {
+    loadProcedural: () => import('./models3d/genericAtpBioluminometerModel'),
+    labelAr: 'ATP Bioluminometer',
+    labelEn: 'ATP Bioluminometer',
+  },
+  generic_microbial_incubator: {
+    loadProcedural: () => import('./models3d/genericMicrobialIncubatorModel'),
+    labelAr: 'Cooled Microbial Incubator',
+    labelEn: 'Cooled Microbial Incubator',
+  },
+  generic_anaerobic_chamber: {
+    loadProcedural: () => import('./models3d/genericAnaerobicChamberModel'),
+    labelAr: 'Anaerobic Chamber & GasPak',
+    labelEn: 'Anaerobic Chamber & GasPak',
+  },
+  generic_colony_counter: {
+    loadProcedural: () => import('./models3d/genericColonyCounterModel'),
+    labelAr: 'Digital Colony Counter',
+    labelEn: 'Digital Colony Counter',
+  },
+  generic_biological_microscope: {
+    loadProcedural: () => import('./models3d/genericBiologicalMicroscopeModel'),
+    labelAr: 'Phase-Contrast Microscope 1000×',
+    labelEn: 'Phase-Contrast Microscope 1000×',
+  },
+  generic_media_preparator_pourer: {
+    loadProcedural: () => import('./models3d/genericMediaPreparatorPourerModel'),
+    labelAr: 'Media Preparator & Pourer',
+    labelEn: 'Media Preparator & Pourer',
+  },
+  generic_orbital_shaker: {
+    loadProcedural: () => import('./models3d/genericOrbitalShakerModel'),
+    labelAr: 'Orbital Platform Shaker',
+    labelEn: 'Orbital Platform Shaker',
+  },
+  generic_stomacher_homogenizer: {
+    loadProcedural: () => import('./models3d/genericStomacherHomogenizerModel'),
+    labelAr: 'Stomacher Paddle Blender',
+    labelEn: 'Stomacher Paddle Blender',
+  },
+  generic_membrane_filtration_manifold: {
+    loadProcedural: () => import('./models3d/genericMembraneFiltrationManifoldModel'),
+    labelAr: '3-Branch Membrane Manifold',
+    labelEn: '3-Branch Membrane Manifold',
+  },
+  generic_steritest_pump: {
+    loadProcedural: () => import('./models3d/genericSteritestPumpModel'),
+    labelAr: 'Steritest Closed Pump',
+    labelEn: 'Steritest Closed Pump',
+  },
+  generic_filter_integrity_tester: {
+    loadProcedural: () => import('./models3d/genericFilterIntegrityTesterModel'),
+    labelAr: 'Filter Integrity Tester 0.22 µm',
+    labelEn: 'Filter Integrity Tester 0.22 µm',
+  },
+  generic_antibiotic_zone_reader: {
+    loadProcedural: () => import('./models3d/genericAntibioticZoneReaderModel'),
+    labelAr: 'Antibiotic Zone Reader',
+    labelEn: 'Antibiotic Zone Reader',
+  },
+  generic_lal_endotoxin_reader: {
+    loadProcedural: () => import('./models3d/genericLalEndotoxinReaderModel'),
+    labelAr: 'LAL / rFC Endotoxin Reader',
+    labelEn: 'LAL / rFC Endotoxin Reader',
+  },
+  generic_microbial_id_system: {
+    loadProcedural: () => import('./models3d/genericMicrobialIdSystemModel'),
+    labelAr: 'Automated Microbial ID / McFarland',
+    labelEn: 'Automated Microbial ID / McFarland',
+  },
+  generic_cbc_hematology: {
+    loadProcedural: () => import('./models3d/genericCbcHematologyModel'),
+    labelAr: '5-Part Diff CBC Analyzer',
+    labelEn: '5-Part Diff CBC Analyzer',
+  },
+  generic_blood_bank_analyzer: {
+    loadProcedural: () => import('./models3d/genericBloodBankAnalyzerModel'),
+    labelAr: 'Gel-Card Blood Bank Analyzer',
+    labelEn: 'Gel-Card Blood Bank Analyzer',
+  },
+  generic_coagulation_analyzer: {
+    loadProcedural: () => import('./models3d/genericCoagulationAnalyzerModel'),
+    labelAr: 'Coagulation Analyzer (PT/aPTT)',
+    labelEn: 'Coagulation Analyzer (PT/aPTT)',
+  },
+  generic_abg_ise_analyzer: {
+    loadProcedural: () => import('./models3d/genericAbgIseAnalyzerModel'),
+    labelAr: 'ABG / CO-Ox / ISE Analyzer',
+    labelEn: 'ABG / CO-Ox / ISE Analyzer',
+  },
 };
 
 /**
