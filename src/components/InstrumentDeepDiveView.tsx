@@ -90,9 +90,12 @@ const ViewportDeferredPanel: React.FC<{
   );
 };
 
-// Lightweight Isometric 3D Vector SVG Blueprint viewer, curve simulator, dossier, equation suite, and structural maps loaded strictly on demand
+// Lightweight Isometric 3D Vector SVG Blueprint viewer, pilot 3D WebGL viewer (generic_hplc ONLY), curve simulator, dossier, equation suite, and structural maps loaded strictly on demand
 const IsometricInstrumentViewer = lazy(() =>
   import('./IsometricInstrumentViewer').then((m) => ({ default: m.IsometricInstrumentViewer }))
+);
+const Pilot3DInstrumentViewer = lazy(() =>
+  import('./Pilot3DInstrumentViewer').then((m) => ({ default: m.Pilot3DInstrumentViewer }))
 );
 const FaultCurveSimulator = lazy(() =>
   import('./FaultCurveSimulator').then((m) => ({ default: m.FaultCurveSimulator }))
@@ -952,7 +955,15 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
           }`}
         >
           <Box className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-400" />
-          <span>{isAr ? 'المجسم الهندسي 3D' : '3D Isometric Blueprint'}</span>
+          <span>
+            {instrument.id === 'generic_hplc'
+              ? isAr
+                ? 'المجسم 3D التفاعلي (تجريبي)'
+                : 'Interactive 3D (Pilot)'
+              : isAr
+                ? 'المجسم الهندسي 3D'
+                : '3D Isometric Blueprint'}
+          </span>
         </button>
       </div>
 
@@ -1491,22 +1502,40 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
       )}
 
       {/* ========================================================
-          TAB 3: CLEAN ISOMETRIC 3D VECTOR BLUEPRINT (Zero-WebGL, Lazy-loaded on demand)
+          TAB 3: 3D PILOT (generic_hplc ONLY via Three.js) OR ISOMETRIC 3D SVG BLUEPRINT (all other instruments)
           ======================================================== */}
       {activeTab === '3d_model' && (
-        <div className="w-full min-h-[580px] lg:h-[72vh] rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg relative bg-[#F4F7F9] dark:bg-[#090D16]">
+        <div
+          className={`w-full rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg relative bg-[#F4F7F9] dark:bg-[#090D16] ${
+            instrument.id === 'generic_hplc'
+              ? 'h-[540px] sm:h-[600px] lg:h-[72dvh] lg:min-h-[580px]'
+              : 'min-h-[580px] lg:h-[72dvh]'
+          }`}
+        >
           <Suspense fallback={<Modal3DSkeleton isAr={isAr} />}>
-            <IsometricInstrumentViewer
-              key={instrument.id}
-              instrument={instrument}
-              allInstruments={allInstruments}
-              theme={theme}
-              isArabic={isAr}
-              isDarkMode={isDarkMode}
-              onEnterStructuralView={() => setActiveTab('anatomy')}
-              onSelectInstrument={onSelectInstrument}
-              onOpenAdmin={() => {}}
-            />
+            {instrument.id === 'generic_hplc' ? (
+              <Pilot3DInstrumentViewer
+                key={instrument.id}
+                instrumentId={instrument.id}
+                instrumentNameAr={instrument.nameAr}
+                instrumentNameEn={instrument.nameEn}
+                isArabic={isAr}
+                isDarkMode={isDarkMode}
+                onEnterStructuralView={() => setActiveTab('anatomy')}
+              />
+            ) : (
+              <IsometricInstrumentViewer
+                key={instrument.id}
+                instrument={instrument}
+                allInstruments={allInstruments}
+                theme={theme}
+                isArabic={isAr}
+                isDarkMode={isDarkMode}
+                onEnterStructuralView={() => setActiveTab('anatomy')}
+                onSelectInstrument={onSelectInstrument}
+                onOpenAdmin={() => {}}
+              />
+            )}
           </Suspense>
         </div>
       )}

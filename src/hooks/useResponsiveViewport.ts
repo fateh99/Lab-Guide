@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RESPONSIVE_MOBILE_MAX_WIDTH } from '../utils/performanceHelper';
+import { RESPONSIVE_MOBILE_MAX_WIDTH } from '../utils/viewportConstants';
 
 export interface ResponsiveViewportState {
   width: number;

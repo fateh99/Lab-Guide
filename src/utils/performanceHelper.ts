@@ -6,7 +6,9 @@ import * as THREE from 'three';
  * to eliminate dropped frames, transmission stalls, and thermal throttling.
  */
 
-export const RESPONSIVE_MOBILE_MAX_WIDTH = 768;
+import { RESPONSIVE_MOBILE_MAX_WIDTH } from './viewportConstants';
+
+export { RESPONSIVE_MOBILE_MAX_WIDTH };
 
 export const isMobileViewport = (): boolean => {
   if (typeof window === 'undefined') return false;
