@@ -236,6 +236,126 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'Mini-RVP Analyzer',
     labelEn: 'Mini-RVP Analyzer',
   },
+  generic_cod_reactor_photometer: {
+    loadProcedural: () => import('./models3d/genericCodReactorPhotometerModel'),
+    labelAr: 'COD Reactor & Photometer',
+    labelEn: 'COD Reactor & Photometer',
+  },
+  generic_bod_respirometer: {
+    loadProcedural: () => import('./models3d/genericBodRespirometerModel'),
+    labelAr: 'BOD₅ Respirometer',
+    labelEn: 'BOD₅ Respirometer',
+  },
+  generic_jar_tester: {
+    loadProcedural: () => import('./models3d/genericJarTesterModel'),
+    labelAr: 'Jar Tester (6-Paddle)',
+    labelEn: 'Jar Tester (6-Paddle)',
+  },
+  generic_ultrapure_water: {
+    loadProcedural: () => import('./models3d/genericUltrapureWaterModel'),
+    labelAr: 'Ultrapure Water Type 1',
+    labelEn: 'Ultrapure Water Type 1',
+  },
+  generic_nir_food_analyzer: {
+    loadProcedural: () => import('./models3d/genericNirFoodAnalyzerModel'),
+    labelAr: 'FT-NIR Food Analyzer',
+    labelEn: 'FT-NIR Food Analyzer',
+  },
+  generic_octane_cetane_analyzer: {
+    loadProcedural: () => import('./models3d/genericOctaneCetaneAnalyzerModel'),
+    labelAr: 'Octane / Cetane NIR',
+    labelEn: 'Octane / Cetane NIR',
+  },
+  generic_fiber_analyzer: {
+    loadProcedural: () => import('./models3d/genericFiberAnalyzerModel'),
+    labelAr: 'Fiber Analyzer',
+    labelEn: 'Fiber Analyzer',
+  },
+  generic_texture_analyzer: {
+    loadProcedural: () => import('./models3d/genericTextureAnalyzerModel'),
+    labelAr: 'Texture Analyzer',
+    labelEn: 'Texture Analyzer',
+  },
+  generic_rancimat_stability: {
+    loadProcedural: () => import('./models3d/genericRancimatStabilityModel'),
+    labelAr: 'Rancimat Stability',
+    labelEn: 'Rancimat Stability',
+  },
+  generic_headspace_gas_analyzer: {
+    loadProcedural: () => import('./models3d/genericHeadspaceGasAnalyzerModel'),
+    labelAr: 'MAP Gas Analyzer',
+    labelEn: 'MAP Gas Analyzer',
+  },
+  generic_rotary_evaporator: {
+    loadProcedural: () => import('./models3d/genericRotaryEvaporatorModel'),
+    labelAr: 'Rotary Evaporator',
+    labelEn: 'Rotary Evaporator',
+  },
+  generic_spe_manifold: {
+    loadProcedural: () => import('./models3d/genericSpeManifoldModel'),
+    labelAr: 'SPE Manifold (12-Port)',
+    labelEn: 'SPE Manifold (12-Port)',
+  },
+  generic_centrifuge: {
+    loadProcedural: () => import('./models3d/genericCentrifugeModel'),
+    labelAr: 'Refrigerated Centrifuge',
+    labelEn: 'Refrigerated Centrifuge',
+  },
+  generic_solvent_filtration: {
+    loadProcedural: () => import('./models3d/genericSolventFiltrationModel'),
+    labelAr: 'Solvent Filtration (47 mm)',
+    labelEn: 'Solvent Filtration (47 mm)',
+  },
+  generic_ultrasonic_bath: {
+    loadProcedural: () => import('./models3d/genericUltrasonicBathModel'),
+    labelAr: 'Ultrasonic Bath (37 kHz)',
+    labelEn: 'Ultrasonic Bath (37 kHz)',
+  },
+  generic_vortex_mixer: {
+    loadProcedural: () => import('./models3d/genericVortexMixerModel'),
+    labelAr: 'Vortex Mixer',
+    labelEn: 'Vortex Mixer',
+  },
+  generic_magnetic_stirrer: {
+    loadProcedural: () => import('./models3d/genericMagneticStirrerModel'),
+    labelAr: 'Magnetic Stirrer & Pt1000',
+    labelEn: 'Magnetic Stirrer & Pt1000',
+  },
+  generic_thermostatic_water_bath: {
+    loadProcedural: () => import('./models3d/genericThermostaticWaterBathModel'),
+    labelAr: 'Thermostatic Water Bath',
+    labelEn: 'Thermostatic Water Bath',
+  },
+  generic_bottle_top_dispenser: {
+    loadProcedural: () => import('./models3d/genericBottleTopDispenserModel'),
+    labelAr: 'Bottle-Top Dispenser',
+    labelEn: 'Bottle-Top Dispenser',
+  },
+  generic_vacuum_desiccator: {
+    loadProcedural: () => import('./models3d/genericVacuumDesiccatorModel'),
+    labelAr: 'Vacuum Desiccator',
+    labelEn: 'Vacuum Desiccator',
+  },
+  generic_fume_hood: {
+    loadProcedural: () => import('./models3d/genericFumeHoodModel'),
+    labelAr: 'Chemical Fume Hood',
+    labelEn: 'Chemical Fume Hood',
+  },
+  generic_glassware_washer: {
+    loadProcedural: () => import('./models3d/genericGlasswareWasherModel'),
+    labelAr: 'Glassware Washer & Dryer',
+    labelEn: 'Glassware Washer & Dryer',
+  },
+  generic_gas_generator: {
+    loadProcedural: () => import('./models3d/genericGasGeneratorModel'),
+    labelAr: 'Gas Generator (H₂/N₂/Air)',
+    labelEn: 'Gas Generator (H₂/N₂/Air)',
+  },
+  generic_pharma_refrigerator: {
+    loadProcedural: () => import('./models3d/genericPharmaRefrigeratorModel'),
+    labelAr: 'Pharma Refrigerator (2–8 °C)',
+    labelEn: 'Pharma Refrigerator (2–8 °C)',
+  },
 };
 
 /**
