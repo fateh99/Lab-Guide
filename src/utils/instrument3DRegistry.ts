@@ -196,6 +196,46 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'IR Thermometer',
     labelEn: 'IR Thermometer',
   },
+  generic_microwave_digester: {
+    loadProcedural: () => import('./models3d/genericMicrowaveDigesterModel'),
+    labelAr: 'Microwave Digester',
+    labelEn: 'Microwave Digester',
+  },
+  generic_muffle_furnace: {
+    loadProcedural: () => import('./models3d/genericMuffleFurnaceModel'),
+    labelAr: 'Muffle Furnace',
+    labelEn: 'Muffle Furnace',
+  },
+  generic_bomb_calorimeter: {
+    loadProcedural: () => import('./models3d/genericBombCalorimeterModel'),
+    labelAr: 'Bomb Calorimeter',
+    labelEn: 'Bomb Calorimeter',
+  },
+  generic_soxhlet_fat_extractor: {
+    loadProcedural: () => import('./models3d/genericSoxhletFatExtractorModel'),
+    labelAr: 'Soxhlet Extractor',
+    labelEn: 'Soxhlet Extractor',
+  },
+  generic_astm_distillation: {
+    loadProcedural: () => import('./models3d/genericAstmDistillationModel'),
+    labelAr: 'ASTM D86 Distillation',
+    labelEn: 'ASTM D86 Distillation',
+  },
+  generic_flash_point_tester: {
+    loadProcedural: () => import('./models3d/genericFlashPointTesterModel'),
+    labelAr: 'Flash Point (D93)',
+    labelEn: 'Flash Point (D93)',
+  },
+  generic_pour_cloud_point: {
+    loadProcedural: () => import('./models3d/genericPourCloudPointModel'),
+    labelAr: 'Pour / Cloud / CFPP',
+    labelEn: 'Pour / Cloud / CFPP',
+  },
+  generic_rvp_vapor_pressure: {
+    loadProcedural: () => import('./models3d/genericRvpVaporPressureModel'),
+    labelAr: 'Mini-RVP Analyzer',
+    labelEn: 'Mini-RVP Analyzer',
+  },
 };
 
 /**
