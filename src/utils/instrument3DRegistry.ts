@@ -156,6 +156,46 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'Kjeldahl System',
     labelEn: 'Kjeldahl System',
   },
+  generic_ph_meter: {
+    loadProcedural: () => import('./models3d/genericPhMeterModel'),
+    labelAr: 'pH Meter',
+    labelEn: 'pH Meter',
+  },
+  generic_ise_meter: {
+    loadProcedural: () => import('./models3d/genericIseMeterModel'),
+    labelAr: 'ISE Analyzer',
+    labelEn: 'ISE Analyzer',
+  },
+  generic_conductivity_meter: {
+    loadProcedural: () => import('./models3d/genericConductivityMeterModel'),
+    labelAr: 'Conductivity Meter',
+    labelEn: 'Conductivity Meter',
+  },
+  generic_dissolved_oxygen_meter: {
+    loadProcedural: () => import('./models3d/genericDissolvedOxygenMeterModel'),
+    labelAr: 'DO / BOD Meter',
+    labelEn: 'DO / BOD Meter',
+  },
+  generic_turbidity_meter: {
+    loadProcedural: () => import('./models3d/genericTurbidityMeterModel'),
+    labelAr: 'Turbidity Meter',
+    labelEn: 'Turbidity Meter',
+  },
+  generic_toc_analyzer: {
+    loadProcedural: () => import('./models3d/genericTocAnalyzerModel'),
+    labelAr: 'TOC Analyzer',
+    labelEn: 'TOC Analyzer',
+  },
+  generic_thermo_hygrometer: {
+    loadProcedural: () => import('./models3d/genericThermoHygrometerModel'),
+    labelAr: 'Thermo-Hygrometer',
+    labelEn: 'Thermo-Hygrometer',
+  },
+  generic_ir_thermometer: {
+    loadProcedural: () => import('./models3d/genericIrThermometerModel'),
+    labelAr: 'IR Thermometer',
+    labelEn: 'IR Thermometer',
+  },
 };
 
 /**
