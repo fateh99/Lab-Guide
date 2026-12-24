@@ -134,7 +134,7 @@ export const MacroHubView: React.FC<MacroHubViewProps> = React.memo(({
               spotlightColor={`${sector.accentColor}20`}
               spotlightBorderColor={`${sector.accentColor}66`}
               onClick={() => onSelectSector(sector.id)}
-              className="adaptive-hover-card group relative bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] hover:border-teal-500/50 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer overflow-hidden"
+              className="adaptive-hover-card group relative bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/85 dark:border-teal-400/15 hover:border-teal-500/50 dark:hover:border-teal-400/45 rounded-3xl p-5 sm:p-6 shadow-xs hover:shadow-lg shadow-slate-900/5 transition-all duration-300 flex flex-col justify-between cursor-pointer overflow-hidden"
             >
               {/* Subtle accent corner glow (zero GPU blur cost) */}
               <div

@@ -248,16 +248,6 @@ export const SpotlightTourOverlay: React.FC<SpotlightTourOverlayProps> = ({
           'Thank you for visiting! Start here to enter the laboratory sectors, interactive 3D Lab floor plans, and compendial rooms.',
       },
       {
-        id: 'landing_direct',
-        selector: '[data-tour="landing-instruments"]',
-        titleAr: 'الدخول المباشر للأجهزة والحاسبات',
-        titleEn: 'Direct Instrument & Simulator Access',
-        bodyAr:
-          'للانتقال فوراً إلى صفحة تشريح الجهاز، الحاسبة الدستورية، ومحاكي الأعطال التفاعلي دون المرور بالقوائم الوسيطة.',
-        bodyEn:
-          'Jump straight into instrument structural anatomy, live compendial equations, and fault curve simulations.',
-      },
-      {
         id: 'landing_metrics',
         selector: '[data-tour="landing-metrics"]',
         titleAr: 'مؤشرات المطابقة الدستورية',

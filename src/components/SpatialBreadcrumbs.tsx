@@ -70,8 +70,8 @@ export const SpatialBreadcrumbs: React.FC<SpatialBreadcrumbsProps> = React.memo(
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:py-2.5 transition-colors duration-200 overflow-x-hidden box-border">
-        <div className="glass-adaptive w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto flex items-center justify-between gap-2 border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl px-3 py-2 shadow-xs box-border">
+      <header className="sticky top-0 z-40 w-full px-3 sm:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1.5 sm:py-2.5 transition-colors duration-200 overflow-x-hidden box-border">
+        <div className="glass-adaptive w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto flex items-center justify-between gap-2 border border-slate-200/85 dark:border-teal-400/18 rounded-2xl px-3 py-1.5 sm:py-2 shadow-xs shadow-teal-950/5 dark:shadow-black/25 box-border">
           
           {/* Back button & Breadcrumb Trail */}
           <div
