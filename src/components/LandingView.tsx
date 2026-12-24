@@ -113,11 +113,11 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
             spotlightBorderColor="rgba(56, 189, 248, 0.45)"
             className="adaptive-hover-card flex flex-col items-center justify-center bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-2.5 sm:p-4"
           >
-            <span className="block text-lg sm:text-2xl font-black text-sky-700 dark:text-sky-400 font-mono tabular-nums leading-tight">
-              <NumberTicker value={10} durationMs={650} />
+            <span className="block whitespace-nowrap text-lg sm:text-2xl font-black text-sky-700 dark:text-sky-400 font-mono tabular-nums leading-tight">
+              <NumberTicker value={129} durationMs={720} />
             </span>
             <span className="block text-[10.5px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium leading-tight mt-0.5">
-              {isAr ? 'غرف مخبرية معتمدة' : 'Standardized Lab Rooms'}
+              {isAr ? 'جهاز تفاعلي 3D' : 'Interactive 3D Devices'}
             </span>
           </SpotlightCard>
 
@@ -127,11 +127,11 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
             spotlightBorderColor="rgba(45, 212, 191, 0.45)"
             className="adaptive-hover-card flex flex-col items-center justify-center bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-2.5 sm:p-4"
           >
-            <span className="block text-lg sm:text-2xl font-black text-teal-600 dark:text-teal-400 font-mono tabular-nums leading-tight">
-              <NumberTicker value={100} suffix="%" durationMs={780} />
+            <span className="block whitespace-nowrap text-lg sm:text-2xl font-black text-teal-600 dark:text-teal-400 font-mono tabular-nums leading-tight">
+              <NumberTicker value={34} durationMs={650} />
             </span>
             <span className="block text-[10.5px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium leading-tight mt-0.5">
-              {isAr ? 'مجسمات تفاعلية 3D' : 'Interactive 3D Models'}
+              {isAr ? 'غرفة مخبرية 3D' : '3D Lab Rooms'}
             </span>
           </SpotlightCard>
 
@@ -145,7 +145,7 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
               USP / ISO
             </span>
             <span className="block text-[10.5px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium leading-tight mt-0.5">
-              {isAr ? 'مطابقة للدساتير' : 'Pharmacopeial Compliant'}
+              {isAr ? 'مرجعية عالمية' : 'Global Standards'}
             </span>
           </SpotlightCard>
         </div>
