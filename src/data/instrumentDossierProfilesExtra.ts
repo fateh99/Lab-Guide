@@ -672,7 +672,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
     operationalCapabilities: [
       { labelAr: 'تردد الشوط العمودي', labelEn: 'Basket Stroke Cadence', valueAr: '29 – 32 دورة/دقيقة • شوط 53 – 57 mm', valueEn: '29–32 cycles/min (55±2 mm)' },
       { labelAr: 'حرارة حوض الغمر', labelEn: 'Immersion Temperature', valueAr: '37.0 ± 0.5 °C (حد الدستور ±2.0 °C)', valueEn: '37.0 ± 0.5 °C' },
-      { labelAr: 'مقاس الشبكة السفلية', labelEn: 'Mesh Aperture Size', valueAr: 'شبكة ستانلس ستيل مقاس 10-Mesh (1.8–2.2 mm)', valueEn: '10-Mesh (2.0 mm Aperture)' },
+      { labelAr: 'مقاس الشبكة السفلية', labelEn: 'Mesh Aperture Size', valueAr: 'شبكة فولاذ مقاوم للصدأ مقاس 10-Mesh (1.8–2.2 mm)', valueEn: '10-Mesh (2.0 mm Aperture)' },
       { labelAr: 'الكشف الآلي للنهاية', labelEn: 'Automated Detection', valueAr: 'مؤقت مستقل لكل سلة + استشعار سقوط القرص المغناطيسي', valueEn: 'Per-Station Endpoint Sensors' },
     ],
   },
@@ -2139,7 +2139,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
         titleAr: 'تحضين الأمصال وتفاعلات التخثر والإنزيمات عند 37.0 °C',
         titleEn: '37.0 °C Blood-Bank Crossmatch, Enzymatic & Media Tempering',
         descriptionAr:
-          'تدفئة أوساط الزرع والأجار المصهور عند 45–50 °C، وإجراء اختبارات فصائل الدم والإنزيمات السريرية عند 37.0 °C.',
+          'تدفئة أوساط الزرع والآغار المصهور عند 45–50 °C، وإجراء اختبارات فصائل الدم والإنزيمات السريرية عند 37.0 °C.',
         descriptionEn:
           'Tempering molten agar media (45–50 °C) and incubating 37.0 °C immunohematology and enzyme kinetic tubes.',
         standardCode: 'CLSI / ISO 15189',
@@ -3807,7 +3807,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
 
   generic_media_preparator_pourer: {
     preciseDefinitionAr:
-      'منظومة تحضير وصب الأطباق العقيمة الآلية (Automated Media Preparator & Petri Dish Pourer) هي محطة التوزيع المعقمة في غرفة صب الأطباق (MB-ROOM-07 +15 Pa)، تصب الأجار المبرّد إلى 45 °C بحجم متجانس وخالٍ من الفقاعات داخل مئات أطباق بتري في الساعة.',
+      'منظومة تحضير وصب الأطباق العقيمة الآلية (Automated Media Preparator & Petri Dish Pourer) هي محطة التوزيع المعقمة في غرفة صب الأطباق (MB-ROOM-07 +15 Pa)، تصب الآغار المبرّد إلى 45 °C بحجم متجانس وخالٍ من الفقاعات داخل مئات أطباق بتري في الساعة.',
     preciseDefinitionEn:
       'An enclosed sterile peristaltic agar dispenser and automated 90 mm Petri dish carousel operating in MB-ROOM-07 (+15 Pa) to pour bubble-free plates at 45 °C with uniform agar depth and minimal airborne exposure.',
     physicochemicalPrincipleAr:
@@ -4383,7 +4383,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
         titleAr: 'فحص نقاوة المستخلص وكشف تلوث الفينول والبروتين قبل الـ qPCR والـ NGS',
         titleEn: 'Checking A260/280 (~1.8–2.0), A260/230 & Input Pooling Normalization',
         descriptionAr:
-          'يتأكد من خلو المستخلص من مثبطات البوليميراز ويحسب حجم النقل الميكروليتري الدقيق.',
+          'يتأكد من خلو المستخلص من مثبطات البوليميراز ويحسب حجم النقل الميكرولتري الدقيق.',
         descriptionEn:
           'Detects guanidine/ethanol/protein inhibitors early and prevents failed PCR/sequencing runs.',
         standardCode: 'CLSI MM03 / MIQE',
@@ -4402,7 +4402,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
       },
     ],
     operationalCapabilities: [
-      { labelAr: 'حجم العينة المطلوب', labelEn: 'Micro-Sample Drop Size', valueAr: '1.0 – 2.0 µL مباشرة بدون كيوفيت أو تخفيف', valueEn: '1.0 – 2.0 µL Cuvette-Free' },
+      { labelAr: 'حجم العينة المطلوب', labelEn: 'Micro-Sample Drop Size', valueAr: '1.0 – 2.0 µL مباشرة بدون كوفيت أو تخفيف', valueEn: '1.0 – 2.0 µL Cuvette-Free' },
       { labelAr: 'مجال التركيز الطيفي', labelEn: 'UV-Vis Dynamic Span', valueAr: '2.0 – 27,500 ng/µL dsDNA مع تصحيح تلقائي للمسار', valueEn: '2.0 – 27,500 ng/µL dsDNA' },
       { labelAr: 'حساسية الفلورة النوعية', labelEn: 'Qubit Fluorometer LOD', valueAr: 'حتى 0.01 ng/µL dsDNA بانتقائية تامة ضد RNA', valueEn: 'Down to 0.01 ng/µL dsDNA' },
       { labelAr: 'زمن التحليل والإنذار', labelEn: 'Cycle Speed & Diagnostics', valueAr: 'أقل من 8 ثوانٍ مع تنبيه آلي للفقاعات والشوائب', valueEn: '< 8 s + Contamination Alert' },
@@ -4668,7 +4668,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
     operationalCapabilities: [
       { labelAr: 'مجال الحجم والشحنة', labelEn: 'Size & Zeta Dynamic Range', valueAr: 'قطر 0.3 nm – 10 µm | جهد زيتا -200 إلى +200 mV', valueEn: '0.3 nm–10 µm | ±200 mV Zeta' },
       { labelAr: 'البصريات ومستشعر الفوتون', labelEn: '173° NIBS + APD Optics', valueAr: 'ليزر He-Ne 633 nm بزاوية ارتداد غير غازية 173° لتجنب التشتت المتعدد', valueEn: '633 nm Laser @ 173° NIBS APD' },
-      { labelAr: 'حجم العينة والخلية الحرارية', labelEn: 'Micro-Cuvette & Peltier Bay', valueAr: 'حتى 12 µL فقط في كيوفيت كوارتز مع تسخين/تبريد 0.0 – 90.0 °C', valueEn: '12 µL Min Vol | 0–90 °C Peltier' },
+      { labelAr: 'حجم العينة والخلية الحرارية', labelEn: 'Micro-Cuvette & Peltier Bay', valueAr: 'حتى 12 µL فقط في كوفيت كوارتز مع تسخين/تبريد 0.0 – 90.0 °C', valueEn: '12 µL Min Vol | 0–90 °C Peltier' },
       { labelAr: 'تجنب تلف البروتين كهربائياً', labelEn: 'M3-PALS Field Reversal', valueAr: 'عكس حقل كهربائي سريع/بطيء يمنع تحلل وتمسخ البروتينات على القطب', valueEn: 'Fast/Slow M3-PALS Protection' },
     ],
   },
@@ -4703,7 +4703,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
         titleAr: 'إجراء اختبار تسرب الماء WIT بدون كحول لفلاتر تنفيس خزانات WFI والمفاعلات',
         titleEn: 'Solvent-Free Water Intrusion Testing (WIT < 0.3 mL/min) for Hydrophobic Cartridges',
         descriptionAr:
-          'يحمي خط التصنيع من تلوث الكحول عبر استبداله بالماء النقي تحت ضغط مقاس بدقة الميكروليتر.',
+          'يحمي خط التصنيع من تلوث الكحول عبر استبداله بالماء النقي تحت ضغط مقاس بدقة الميكرولتر.',
         descriptionEn:
           'Replaces IPA wetting with clean WFI pressure decay detecting pinhole defects inside hydrophobic vent pleats.',
         standardCode: 'PDA TR 26 / ASTM F316',

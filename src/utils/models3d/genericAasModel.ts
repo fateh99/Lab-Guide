@@ -362,7 +362,7 @@ export function build(): Instrument3DAssembly {
   turretHub.position.set(turX + 0.08, turY, turZ);
 
   // 6 cylindrical Hollow Cathode Lamps arranged cleanly in a ring
-  const lampGlassMat = new THREE.MeshPhysicalMaterial({
+  const lampGlassMat = new THREE.MeshStandardMaterial({
     color: 0xe2e8f0,
     transparent: true,
     opacity: 0.64,
@@ -514,7 +514,7 @@ export function build(): Instrument3DAssembly {
   const shieldH = 0.44;
   const shieldPane = new THREE.Mesh(
     new THREE.BoxGeometry(shieldW, shieldH, 0.026),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       transparent: true,
       opacity: 0.42,

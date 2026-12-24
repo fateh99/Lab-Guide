@@ -42,7 +42,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'تجويف أسطواني فولاذي مصقول ذو سعة ثابتة يحتضن كأس العينة المعدني القابل للإزالة لحساب حجم الهيكل الصلب الحقيقي بدقة.',
     roleEn:
       'Machined thick-wall stainless steel sample cavity holding a removable precision cup for skeletal volume measurement of powders and solids.',
-    specsAr: 'حجرة 10/100 cm³ • كأس استانلس قابل للإزالة • USP <699>',
+    specsAr: 'حجرة 10/100 cm³ • كأس من الفولاذ المقاوم للصدأ قابل للإزالة • USP <699>',
     specsEn: 'Thick-Wall Sample Cavity • Removable Cup • USP <699>',
     accentHex: '#38BDF8',
     explodeOffset: [-0.20, 0.14, 0],

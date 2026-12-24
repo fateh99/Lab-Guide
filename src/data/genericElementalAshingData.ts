@@ -543,7 +543,7 @@ export const GENERIC_MUFFLE_FURNACE_DATA: Instrument = {
       descriptionEn:
         'Crucibles matched chemically to sample matrix (99.95% Platinum/Pt-5%Au for sulfated ash/HF resistance, high-purity fused silica for acid resistance, or glazed alumina/porcelain for routine organic ashing), paired with 450 mm 316L tongs and vacuum desiccator.',
       descriptionAr:
-        'بوتقات مخصصة وفق طبيعة العينة: بلاتين نقي للرماد الكبريتي الصيدلاني (مقاوم تام للحمض والحرارة وذو كتلة ثابتة)، أو كوارتز منصهر، أو خزف بورسلين مزجج، وتُنقل بملاقط ستانلس بطول 450 مم إلى المجفف الزجاجي المشبع بهلام السيليكا الجاف.',
+        'بوتقات مخصصة وفق طبيعة العينة: بلاتين نقي للرماد الكبريتي الصيدلاني (مقاوم تام للحمض والحرارة وذو كتلة ثابتة)، أو كوارتز منصهر، أو خزف بورسلين مزجج، وتُنقل بملاقط فولاذ مقاوم للصدأ بطول 450 مم إلى المجفف الزجاجي المشبع بهلام السيليكا الجاف.',
       informationSections: [
         {
           id: 'maintenance',

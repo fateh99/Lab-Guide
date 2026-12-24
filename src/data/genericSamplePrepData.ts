@@ -282,7 +282,7 @@ export const GENERIC_ULTRASONIC_BATH_DATA: Instrument = {
   techniqueEn: 'Acoustic Cavitation & Ultrasonic Dissolution / Degassing',
   techniqueAr: 'التكهف الصوتي عالي التردد (Acoustic Cavitation) لإذابة العينات ونزع الغازات الذائبة',
   taglineEn: 'Dual-Frequency 37/80 kHz • Sweep & Pulse Modes • Stainless Steel 316L Tank • Integrated Rapid Heating (30–80°C)',
-  taglineAr: 'تردد مزدوج 37/80 كيلوهرتز • أنماط Sweep و Pulse • حوض ستانلس ستيل 316L • تسخين سريع مدمج (30–80°C)',
+  taglineAr: 'تردد مزدوج 37/80 كيلوهرتز • أنماط Sweep و Pulse • حوض فولاذ مقاوم للصدأ 316L • تسخين سريع مدمج (30–80°C)',
   descriptionEn:
     'The Digital Ultrasonic Bath is an indispensable sample preparation system utilized for the complete dissolution of tablets, active pharmaceutical ingredients (APIs), and complex powder matrices, as well as the ultrasonic degassing of HPLC/UHPLC mobile phases. Operating via high-power piezoelectric transducers, it generates microscopic cavitation bubbles whose violent implosions release extreme localized shear energy without destroying thermolabile chemical bonds.',
   descriptionAr:
@@ -341,7 +341,7 @@ export const GENERIC_ULTRASONIC_BATH_DATA: Instrument = {
       descriptionEn:
         'Constructed from high-grade AISI 316L stainless steel resistant to cavitation erosion and chemical solvents. Features rounded hygienic corners and an integrated drain tap.',
       descriptionAr:
-        'حوض قطعة واحدة مسحوب هيدروليكياً من ستانلس ستيل عالي النقاوة AISI 316L يقاوم التآكل الناتج عن التكهف المديد والأحماض، ومزود بصنبور تصريف سريع.',
+        'حوض قطعة واحدة مسحوب هيدروليكياً من فولاذ مقاوم للصدأ عالي النقاوة AISI 316L يقاوم التآكل الناتج عن التكهف المديد والأحماض، ومزود بصنبور تصريف سريع.',
       informationSections: [
         {
           id: 'maintenance',
@@ -405,7 +405,7 @@ export const GENERIC_ULTRASONIC_BATH_DATA: Instrument = {
   ],
   structuralHotspots: [
     { id: 'spot_sb_1', x: 0.5, y: 0.85, componentId: 'sonicator_transducers', labelEn: 'PZT Transducers', labelAr: 'المحولات الصوتية', roleType: 'core' },
-    { id: 'spot_sb_2', x: 0.5, y: 0.45, componentId: 'sonicator_tank', labelEn: '316L Tank', labelAr: 'حوض الستانلس ستيل', roleType: 'core' },
+    { id: 'spot_sb_2', x: 0.5, y: 0.45, componentId: 'sonicator_tank', labelEn: '316L Tank', labelAr: 'حوض الفولاذ المقاوم للصدأ', roleType: 'core' },
     { id: 'spot_sb_3', x: 0.85, y: 0.35, componentId: 'sonicator_generator', labelEn: 'Sweep Generator', labelAr: 'مولد الترددات', roleType: 'core' },
     { id: 'spot_sb_4', x: 0.15, y: 0.7, componentId: 'sonicator_heater', labelEn: 'Heating Jacket', labelAr: 'سترة التسخين', roleType: 'core' },
   ],
@@ -494,7 +494,7 @@ export const GENERIC_SPE_MANIFOLD_DATA: Instrument = {
     {
       id: 'spe_collection_rack',
       nameEn: 'Multi-Format Collection Tube Rack & Guide Needles',
-      nameAr: 'رف أنابيب التجميع وإبر التوجيه الستانلس (Collection Rack & Needles)',
+      nameAr: 'رف أنابيب التجميع وإبر التوجيه من الفولاذ المقاوم للصدأ (Collection Rack & Needles)',
       subtitleEn: 'Height-adjustable stainless rack holding volumetric tubes, autosampler vials, or flasks',
       subtitleAr: 'رف متعدد الارتفاعات يحمل أنابيب الاختبار أو فالات الحاقن الآلي مع إبر توجيه غير قابلة للصدأ',
       roleType: 'core',

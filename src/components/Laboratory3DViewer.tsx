@@ -1336,12 +1336,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
     renderer.setPixelRatio(getOptimalPixelRatio(isSoftwareGl));
     renderer.setSize(initWidth, initHeight, false);
-    renderer.shadowMap.enabled = !isConstrained;
-    if (!isConstrained) {
-      renderer.shadowMap.type = THREE.PCFShadowMap;
-      renderer.shadowMap.autoUpdate = false;
-      renderer.shadowMap.needsUpdate = true;
-    }
+    renderer.shadowMap.enabled = false;
     renderer.toneMapping = isConstrained ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
     renderer.domElement.style.display = 'block';
@@ -2222,14 +2217,12 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         roughness: 0.35,
         metalness: 0.15,
       });
-      const glassMat = new THREE.MeshPhysicalMaterial({
+      const glassMat = new THREE.MeshStandardMaterial({
         color: 0xbae6fd,
         transparent: true,
-        opacity: 0.26,
+        opacity: 0.3,
         roughness: 0.08,
         metalness: 0.05,
-        transmission: 0.45,
-        ior: 1.45,
       });
 
       const wallThickness = 0.18;
@@ -3397,12 +3390,12 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const draftShield = new THREE.Mesh(
           new THREE.BoxGeometry(0.40, 0.36, 0.36),
-          new THREE.MeshPhysicalMaterial({
+          new THREE.MeshStandardMaterial({
             color: 0xffffff,
             transparent: true,
             opacity: 0.35,
-            transmission: 0.8,
             roughness: 0.08,
+            depthWrite: false,
           })
         );
         draftShield.position.set(0, 0.32, -0.05);
@@ -3425,7 +3418,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Ultra-Micro Balance (0.1 µg): Dual-nested draft shield + miniature titanium pan + isolated terminal
         const outerShield = new THREE.Mesh(
           new THREE.BoxGeometry(0.44, 0.38, 0.40),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.4, transmission: 0.85, roughness: 0.08 })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.32, roughness: 0.08, depthWrite: false })
         );
         outerShield.position.set(0, 0.20, -0.05);
         modelGroup.add(outerShield);
@@ -3433,7 +3426,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Inner micro-chamber
         const innerShield = new THREE.Mesh(
           new THREE.BoxGeometry(0.24, 0.24, 0.24),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5, transmission: 0.9, roughness: 0.05 })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false })
         );
         innerShield.position.set(0, 0.15, -0.05);
         modelGroup.add(innerShield);
@@ -3527,7 +3520,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const gdChamber = new THREE.Mesh(
           new THREE.BoxGeometry(0.36, 0.34, 0.34),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.38, transmission: 0.82 })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.34, depthWrite: false })
         );
         gdChamber.position.set(-0.10, 0.31, -0.03);
         modelGroup.add(gdChamber);
@@ -3605,7 +3598,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const bath = new THREE.Mesh(
           new THREE.BoxGeometry(0.65, 0.3, 0.45),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4, transmission: 0.7 })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48 })
         );
         bath.position.set(0, 0.15, 0);
         modelGroup.add(bath);
@@ -3621,7 +3614,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const sashGlass = new THREE.Mesh(
           new THREE.BoxGeometry(0.72, 0.34, 0.04),
-          new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45, transmission: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.3, depthWrite: false })
         );
         sashGlass.position.set(0, 0.36, 0.29);
         modelGroup.add(sashGlass);
@@ -3637,7 +3630,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const glassCondenser = new THREE.Mesh(
           new THREE.CylinderGeometry(0.08, 0.08, 0.48, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, transmission: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, depthWrite: false })
         );
         glassCondenser.position.set(0.16, 0.28, 0);
         modelGroup.add(glassCondenser);
@@ -3677,7 +3670,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // SPE vacuum manifold clear glass block with top stopcock cover
         const speGlass = new THREE.Mesh(
           new THREE.BoxGeometry(0.5, 0.26, 0.36),
-          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, transmission: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, depthWrite: false })
         );
         speGlass.position.set(0, 0.13, 0);
         modelGroup.add(speGlass);
@@ -3725,7 +3718,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Glass beaker with solution
         const beaker = new THREE.Mesh(
           new THREE.CylinderGeometry(0.12, 0.12, 0.22, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, transmission: 0.85, roughness: 0.1 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false })
         );
         beaker.position.set(0, 0.28, 0.02);
         modelGroup.add(beaker);
@@ -3748,7 +3741,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Vacuum Solvent Filtration Assembly: Erlenmeyer flask, fritted base, funnel & clamp
         const filterFlask = new THREE.Mesh(
           new THREE.CylinderGeometry(0.07, 0.22, 0.30, 20),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, transmission: 0.85, roughness: 0.1 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false })
         );
         filterFlask.position.set(0, 0.15, 0);
         filterFlask.castShadow = true;
@@ -3763,7 +3756,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const filterFunnel = new THREE.Mesh(
           new THREE.CylinderGeometry(0.12, 0.09, 0.22, 20),
-          new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.45, transmission: 0.85, roughness: 0.1 })
+          new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false })
         );
         filterFunnel.position.set(0, 0.47, 0);
         modelGroup.add(filterFunnel);
@@ -3833,7 +3826,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const nozzleBell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.025, 0.012, 0.06, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.6, transmission: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, depthWrite: false })
         );
         nozzleBell.position.set(0.22, 0.12, 0.08);
         modelGroup.add(nozzleBell);
@@ -3849,7 +3842,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const glassDoor = new THREE.Mesh(
           new THREE.BoxGeometry(0.52, 0.38, 0.02),
-          new THREE.MeshPhysicalMaterial({ color: 0x0284c7, transparent: true, opacity: 0.5, transmission: 0.75, roughness: 0.1 })
+          new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.32, roughness: 0.1, depthWrite: false })
         );
         glassDoor.position.set(0, 0.25, 0.305);
         modelGroup.add(glassDoor);
@@ -3889,7 +3882,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const glassCell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.08, 0.08, 0.18, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, transmission: 0.85, roughness: 0.1 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false })
         );
         glassCell.position.set(0.18, 0.13, 0);
         modelGroup.add(glassCell);
@@ -3913,7 +3906,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Burette glass cylinder atop the unit
         const glassBurette = new THREE.Mesh(
           new THREE.CylinderGeometry(0.028, 0.028, 0.22, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, transmission: 0.9 })
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false })
         );
         glassBurette.position.set(-0.16, 0.38, -0.06);
         modelGroup.add(glassBurette);
@@ -3948,7 +3941,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           const angle = (i / 6) * Math.PI * 2;
           const vial = new THREE.Mesh(
             new THREE.CylinderGeometry(0.02, 0.02, 0.07, 10),
-            new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.6, transmission: 0.85 })
+            new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.35, depthWrite: false })
           );
           vial.position.set(0.18 + Math.cos(angle) * 0.11, 0.22, Math.sin(angle) * 0.11);
           modelGroup.add(vial);
@@ -3971,14 +3964,14 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Dual Burette Drive towers
         const burette1 = new THREE.Mesh(
           new THREE.CylinderGeometry(0.025, 0.025, 0.24, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, transmission: 0.9 })
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false })
         );
         burette1.position.set(-0.16, 0.38, -0.06);
         modelGroup.add(burette1);
 
         const burette2 = new THREE.Mesh(
           new THREE.CylinderGeometry(0.025, 0.025, 0.24, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, transmission: 0.9 })
+          new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false })
         );
         burette2.position.set(-0.06, 0.38, -0.06);
         modelGroup.add(burette2);
@@ -3986,7 +3979,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Titration Beaker on Magnetic Stirrer
         const titBeaker = new THREE.Mesh(
           new THREE.CylinderGeometry(0.07, 0.07, 0.16, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45, transmission: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.45, depthWrite: false })
         );
         titBeaker.position.set(0.20, 0.10, 0);
         modelGroup.add(titBeaker);
@@ -4015,7 +4008,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Stainless Titration Stand with Optical Probe Arm
         const optBeaker = new THREE.Mesh(
           new THREE.CylinderGeometry(0.075, 0.075, 0.16, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xc7d2fe, transparent: true, opacity: 0.5, transmission: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0xc7d2fe, transparent: true, opacity: 0.45, depthWrite: false })
         );
         optBeaker.position.set(0.19, 0.10, 0);
         modelGroup.add(optBeaker);
@@ -4044,7 +4037,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Glass conductivity cell with 4 platinum rings
         const condCell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.065, 0.065, 0.15, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.5, transmission: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.45, depthWrite: false })
         );
         condCell.position.set(0.18, 0.10, 0);
         modelGroup.add(condCell);
@@ -4122,7 +4115,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Glass beaker + lithia glass pH electrode dipping inside
         const phBeaker = new THREE.Mesh(
           new THREE.CylinderGeometry(0.07, 0.065, 0.13, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.5, transmission: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, depthWrite: false })
         );
         phBeaker.position.set(0.16, 0.065, 0.04);
         modelGroup.add(phBeaker);
@@ -4174,7 +4167,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Sealed WFI Titanium/Glass Flow Chamber on clamp tower
         const flowTower = new THREE.Mesh(
           new THREE.CylinderGeometry(0.048, 0.048, 0.22, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xd1fae5, transparent: true, opacity: 0.55, transmission: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0xd1fae5, transparent: true, opacity: 0.45, depthWrite: false })
         );
         flowTower.position.set(0.14, 0.16, -0.02);
         modelGroup.add(flowTower);
@@ -4221,7 +4214,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const iseBeaker = new THREE.Mesh(
           new THREE.CylinderGeometry(0.07, 0.068, 0.13, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0e7ff, transparent: true, opacity: 0.5, transmission: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0xe0e7ff, transparent: true, opacity: 0.45, depthWrite: false })
         );
         iseBeaker.position.set(0.11, 0.11, 0.0);
         modelGroup.add(iseBeaker);

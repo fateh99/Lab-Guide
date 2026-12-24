@@ -49,7 +49,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'سطح وزن واسع مربع الشكل من الفولاذ المقاوم للصدأ يناسب الدوارق الكبيرة والأوعية العريضة مع حامل سفلي متين.',
     roleEn:
       'Wide square stainless steel top-loading pan engineered to accommodate large volumetric flasks, beakers, and bulk containers.',
-    specsAr: 'كفة مربعة 180×180 mm • ستانلس ستيل • سهل التنظيف',
+    specsAr: 'كفة مربعة 180×180 mm • فولاذ مقاوم للصدأ • سهل التنظيف',
     specsEn: '180×180 mm Square Pan • Stainless Steel • Easy Clean',
     accentHex: '#0D9488',
     explodeOffset: [0, 0.54, 0.04],

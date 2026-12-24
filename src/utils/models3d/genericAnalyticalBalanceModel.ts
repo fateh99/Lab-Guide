@@ -49,7 +49,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'كفة دائرية من الفولاذ المقاوم للصدأ تحمل العينات وتستقر فوق حلقة حماية ضد الانسكاب والتيارات الهوائية الدقيقة.',
     roleEn:
       'Precision stainless steel weighing pan mounted above a spill and draft-deflection collar to stabilize delicate mass readings.',
-    specsAr: 'ستانلس ستيل 316 • قطر 80–90 mm • حلقة حماية سفلية',
+    specsAr: 'فولاذ مقاوم للصدأ 316 • قطر 80–90 mm • حلقة حماية سفلية',
     specsEn: '316 Stainless Pan • Ø 80–90 mm • Anti-Draft Collar',
     accentHex: '#0D9488',
     explodeOffset: [0, 0.56, 0.04],

@@ -1047,7 +1047,7 @@ export const GENERIC_MOISTURE_ANALYZER_BALANCE_DATA: Instrument = {
           contentEn:
             'Transducer: Monolithic aluminum EMFC cell with temperature compensation. Thermal barrier: Macor machinable glass-ceramic disk and gold-coated reflective stainless steel heat baffle providing thermal resistance Rth > 15 K/W.',
           contentAr:
-            'الخلية: ألمنيوم طيراني أحادي مع تعويض حراري دقيق. الحاجز الحراري: قرص خزفي عازل من سيراميك ماكور مع لوح ستانلس ستيل مطلي بالذهب العاكس للإشعاع الحراري بمقاومة حرارية فائقة تمنع تسرب أي حرارة إلى قلب الميزان.',
+            'الخلية: ألمنيوم طيراني أحادي مع تعويض حراري دقيق. الحاجز الحراري: قرص خزفي عازل من سيراميك ماكور مع لوح فولاذ مقاوم للصدأ مطلي بالذهب العاكس للإشعاع الحراري بمقاومة حرارية فائقة تمنع تسرب أي حرارة إلى قلب الميزان.',
         },
       ],
       specifications: [

@@ -487,7 +487,7 @@ export const POWDER_FLOW_TESTER_DATA: Instrument = {
   "taglineEn": "Evaluates powder/granule discharge rate (g/s) & angle of repose (α) prior to tablet press & capsule filling",
   "taglineAr": "تقييم سرعة انسياب المساحيق والحبيبات (g/s) وزاوية الراحة (α) لمنع تباين وزن الأقراص والكبسولات",
   "descriptionEn": "Compendial USP <1174> and EP 2.9.36 powder flow tester quantifying mass flow rate (g/s) through calibrated 316L stainless steel funnels/orifices (10, 15, 25 mm) and measuring the static Angle of Repose (α) using an integrated digital laser height gauge over a 100 mm circular test platform.",
-  "descriptionAr": "جهاز قياس انسيابية المساحيق الدستوري (USP <1174> و EP 2.9.36 و ISO 4324) المجهز بأقماع ستانلس ستيل 316L بفوهات معايرة (10 و 15 و 25 مم) وميزان داخلي لتحديد معدل التدفق (g/s)، مع منصة دائرية قياسية ومقياس ارتفاع ليزري لقياس زاوية الراحة (α) بدقة عالية.",
+  "descriptionAr": "جهاز قياس انسيابية المساحيق الدستوري (USP <1174> و EP 2.9.36 و ISO 4324) المجهز بأقماع فولاذ مقاوم للصدأ 316L بفوهات معايرة (10 و 15 و 25 مم) وميزان داخلي لتحديد معدل التدفق (g/s)، مع منصة دائرية قياسية ومقياس ارتفاع ليزري لقياس زاوية الراحة (α) بدقة عالية.",
   "workflowStepsEn": [
     "Select calibrated stainless orifice nozzle (10, 15, or 25 mm) and attach ground wire to discharge static.",
     "Pour 100.0 g of blended pharmaceutical powder or food/catalyst granules evenly into closed funnel.",

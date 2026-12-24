@@ -52,7 +52,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'المشابك النابضية الأربعة ودوارق إرلنماير والأوساط',
     nameEn: '4 Spring Flask Clamps & Erlenmeyer Flasks',
     roleAr:
-      'أربعة مشابك نابضية من الستانلس ستيل تحتضن 4 دوارق إرلنماير زجاجية تحوي أوساطاً غذائية ذهبية/عنبريّة بمستويات متباينة للتحضير والمجانسة والتهوية.',
+      'أربعة مشابك نابضية من الفولاذ المقاوم للصدأ تحتضن 4 دوارق إرلنماير زجاجية تحوي أوساطاً غذائية ذهبية/عنبريّة بمستويات متباينة للتحضير والمجانسة والتهوية.',
     roleEn:
       'Four stainless spring clamps securing glass Erlenmeyer flasks filled with amber nutrient broth at varied volumes for aeration and dissolution.',
     specsAr: '4 مشابك نابضية • 4 دوارق إرلنماير • أوساط سائلة',

@@ -42,7 +42,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'وعاء داخلي من الفولاذ المقاوم للصدأ يحوي الوسط الغذائي السائل مع عمود ومحرّك تقليب مغناطيسي يمنع التكتّل والاحتراق أثناء التسخين والتبريد.',
     roleEn:
       'Internal welded stainless steel kettle holding liquid agar medium with a bottom magnetic stirrer keeping solutes homogeneously dispersed.',
-    specsAr: 'وعاء استانلس • تقليب مغناطيسي • توزيع حراري متجانس',
+    specsAr: 'وعاء من الفولاذ المقاوم للصدأ • تقليب مغناطيسي • توزيع حراري متجانس',
     specsEn: 'Stainless Vessel • Magnetic Stir Bar • Uniform Mixing',
     accentHex: '#D97706',
     explodeOffset: [-0.14, 0.04, 0.20],

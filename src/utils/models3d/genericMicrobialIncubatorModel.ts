@@ -16,7 +16,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'حاضنة ميكروبية رأسية بجدران معزولة وغرفة داخلية من الفولاذ المقاوم للصدأ تمنع التذبذب الحراري بين نطاقَي البكتيريا والفطريات.',
     roleEn:
       'Upright insulated incubator housing a welded stainless steel chamber designed for stable bacterial (30–35 °C) and fungal (20–25 °C) incubation.',
-    specsAr: 'هيكل أبيض/كحلي • حجرة استانلس • لمسة تبريد فيروزية',
+    specsAr: 'هيكل أبيض/كحلي • حجرة من الفولاذ المقاوم للصدأ • لمسة تبريد فيروزية',
     specsEn: 'Insulated Shell • Stainless Interior • Dual-Range',
     accentHex: '#1E293B',
     explodeOffset: [0, 0, 0],

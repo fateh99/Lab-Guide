@@ -46,7 +46,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'الكفة الميكروية وحامل العينة',
     nameEn: 'Micro Pan & Shield',
     roleAr:
-      'كفة صغيرة جداً ومخرّمة من التيتانيوم/الستانلس ستيل تقلل تأثير تيارات الهواء الساكنة وتسمح بوزن كميات ميكرولترية أو قوارب وزن صغيرة بدقة.',
+      'كفة صغيرة جداً ومخرّمة من التيتانيوم/الفولاذ المقاوم للصدأ تقلل تأثير تيارات الهواء الساكنة وتسمح بوزن كميات ميكرولترية أو قوارب وزن صغيرة بدقة.',
     roleEn:
       'Tiny low-mass perforated stainless/titanium micro-pan minimizing aerodynamic buoyancy and thermal currents during ultra-micro weighing.',
     specsAr: 'كفة ميكروية Ø 20–30 mm • تصميم مخرّم خفيف • درع حراري سفلي',

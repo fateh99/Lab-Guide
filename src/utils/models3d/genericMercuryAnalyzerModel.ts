@@ -194,7 +194,7 @@ export function build(): Instrument3DAssembly {
   // 12 borosilicate digestion tubes (3 cols × 4 rows)
   const tubeGeo = new THREE.CylinderGeometry(0.028, 0.026, 0.24, 10);
   const capGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.028, 10);
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  const glassMat = new THREE.MeshStandardMaterial({
     color: 0xe0f2fe,
     transparent: true,
     opacity: 0.68,
@@ -241,7 +241,7 @@ export function build(): Instrument3DAssembly {
   // Clear vertical borosilicate GLS cylinder + liquid meniscus tint
   const glsCyl = new THREE.Mesh(
     new THREE.CylinderGeometry(0.088, 0.072, 0.42, 18),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xf0f9ff,
       transparent: true,
       opacity: 0.52,
@@ -290,7 +290,7 @@ export function build(): Instrument3DAssembly {
   // Quartz sand-packed gold amalgamation tube
   const quartzTrap = new THREE.Mesh(
     new THREE.CylinderGeometry(0.044, 0.044, 0.30, 14),
-    new THREE.MeshPhysicalMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.72, roughness: 0.1 })
+    new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.72, roughness: 0.1 })
   );
   quartzTrap.position.set(tx, deckY + 0.40, tz);
   const goldSand = new THREE.Mesh(
@@ -327,7 +327,7 @@ export function build(): Instrument3DAssembly {
   // Quartz fluorescence cell cutaway at center top of optical block
   const qCell = new THREE.Mesh(
     new THREE.BoxGeometry(0.14, 0.14, 0.14),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xe0f2fe,
       transparent: true,
       opacity: 0.56,

@@ -10,7 +10,7 @@ import { countObjectTriangles, registerInstrumentPart } from '../instrument3DGlb
 export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   laf_shell_stand: {
     id: 'laf_shell_stand',
-    nameAr: 'الهيكل الخارجي وإطار الحامل السفلي وحجرة الستانلس',
+    nameAr: 'الهيكل الخارجي وإطار الحامل السفلي وحجرة الفولاذ المقاوم للصدأ',
     nameEn: 'Cabinet Shell, Support Stand & Stainless Interior',
     roleAr:
       'محطة أمان حيوي Class II A2 قائمة على حامل معدني متين بإطار كحلي ولمسة فيروزية وحجرة عمل داخلية من الفولاذ غير القابل للصدأ.',
@@ -39,7 +39,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'سطح العمل المثقّب وأطباق بتري وحامل الماصات',
     nameEn: 'Perforated Work Deck, Petri Dishes & Pipette Rack',
     roleAr:
-      'صينية عمل من الستانلس ستيل بشبكة سحب هواء أمامية وخلفية تحمل أطباق بتري للزرع الميكروبي وحامل ماصات مخبرية معقمة.',
+      'صينية عمل من الفولاذ المقاوم للصدأ بشبكة سحب هواء أمامية وخلفية تحمل أطباق بتري للزرع الميكروبي وحامل ماصات مخبرية معقمة.',
     roleEn:
       'Removable perforated stainless work tray with front/rear return grilles holding agar Petri dishes and a compact pipette stand.',
     specsAr: 'شبكة هواء أمامية/خلفية • أطباق بتري • حامل ماصات',

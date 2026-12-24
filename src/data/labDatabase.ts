@@ -38,7 +38,7 @@ export const GOLD_STANDARD_HPLC: InstrumentRecord = {
   taglineAr: 'منظومة الضخ والتحليل الهيدروليكي فائق الدقة حتى 400-600 بار وفق دستور الأدوية الأمريكي USP <621>.',
   taglineEn: 'Ultra-precise analytical hydraulic separation and quantification up to 400-600 bar under USP <621>.',
   descriptionAr:
-    'تعتبر تقنية كروماتوغرافيا السائل عالية الأداء (HPLC) الركيزة الأساسية الأولى في مختبرات الرقابة النوعية الدوائية والتحاليل الحيوية. تعتمد على ضخ طور متحرك سائل تحت ضغوط مرتفعة عبر عمود فصل ستانلس ستيل محشو بحبيبات السيليكا المسامية المعدلة بمجموعات الأوكتاديسيل C18 (حجم الجسيمات 3.5 إلى 5 ميكرومتر). تنفصل المواد بناءً على معامل توزيعها بين الطور الساكن الكاره للماء والطور المتحرك القطبي، ويتم رصدها كمياً ونوعياً بواسطة كواشف الامتصاص الضوئي DAD بحساسية فائقة.',
+    'تعتبر تقنية كروماتوغرافيا السائل عالية الأداء (HPLC) الركيزة الأساسية الأولى في مختبرات الرقابة النوعية الدوائية والتحاليل الحيوية. تعتمد على ضخ طور متحرك سائل تحت ضغوط مرتفعة عبر عمود فصل فولاذ مقاوم للصدأ محشو بحبيبات السيليكا المسامية المعدلة بمجموعات الأوكتاديسيل C18 (حجم الجسيمات 3.5 إلى 5 ميكرومتر). تنفصل المواد بناءً على معامل توزيعها بين الطور الساكن الكاره للماء والطور المتحرك القطبي، ويتم رصدها كمياً ونوعياً بواسطة كواشف الامتصاص الضوئي DAD بحساسية فائقة.',
   descriptionEn:
     'High Performance Liquid Chromatography (HPLC) is the cornerstone analytical technology in pharmaceutical QC/QA and biomedical laboratories. Liquid mobile phase is forced under extreme hydraulic pressure (up to 400–600 bar) through a packed stainless steel column with octadecyl-silane (C18) silica particles (3.5 to 5 µm). Solutes separate based on hydrophobic partition coefficients and are quantified downstream by high-sensitivity photodiode array detection (DAD).',
   primaryAssignedRoomId: 'room_instrumental_analysis',
@@ -85,7 +85,7 @@ export const GOLD_STANDARD_HPLC: InstrumentRecord = {
       ],
       materialsEngineered: [
         {
-          materialNameAr: 'ستانلس ستيل 316L مصقول كهربائياً (Electropolished SUS316L)',
+          materialNameAr: 'فولاذ مقاوم للصدأ 316L مصقول كهربائياً (Electropolished SUS316L)',
           materialNameEn: 'Electropolished AISI 316L Stainless Steel',
           category: 'metal',
           selectionRationaleAr: 'يتحمل إجهاد الضغط العالي (Yield Strength > 290 MPa) ويقاوم التآكل التكهفي بفعل المذيبات العضوية مثل الأسيتونيتريل والميثانول.',
@@ -187,7 +187,7 @@ export const GOLD_STANDARD_HPLC: InstrumentRecord = {
         'The physical core of the chromatographic process where differential solute partitioning takes place, housed within a Peltier-heated compartment (±0.1°C).',
       subPartsListAr: [
         {
-          partNameAr: 'أنبوب العمود الستانلس ستيل (316L Column Tube)',
+          partNameAr: 'أنبوب العمود من الفولاذ المقاوم للصدأ (316L Column Tube)',
           partNameEn: 'Precision Precision-Bore 316L Column Hardware',
           descriptionAr: 'أنبوب بقطر داخلي مصقول بمرآوية (4.6 mm أو 2.1 mm) يتحمل ضغوط التعبئة التي تصل إلى 800 بار.',
           descriptionEn: 'Mirror-polished internal bore ensuring uniform hydrodynamic bed density and minimal wall effects.',
@@ -302,7 +302,7 @@ export const GOLD_STANDARD_HPLC: InstrumentRecord = {
       affectedComponentNameAr: 'عمود الفصل الكروماتوغرافي والفريت المسامي',
       affectedComponentNameEn: 'C18 Analytical Column Inlet Frit',
       scientificRootCauseAr:
-        'انسداد جزئي أو غير متناظر في مسامات قرص الفريت الستانلس ستيل (Inlet Frit 2 µm) عند مدخل العمود بسبب شوائب غير مرشحة، أو حدوث فجوة فراغية (Void) في رأس حشوة السيليكا، مما يسبب انقسام مجرى العينة إلى مسارين بسرعتين مختلفتين.',
+        'انسداد جزئي أو غير متناظر في مسامات قرص الفريت من الفولاذ المقاوم للصدأ (Inlet Frit 2 µm) عند مدخل العمود بسبب شوائب غير مرشحة، أو حدوث فجوة فراغية (Void) في رأس حشوة السيليكا، مما يسبب انقسام مجرى العينة إلى مسارين بسرعتين مختلفتين.',
       scientificRootCauseEn:
         'Asymmetric particle contamination of the column inlet frit or channeling/voiding of the stationary phase bed splitting sample flow into dual velocity streams.',
       instrumentPerformanceImpactAr:
@@ -777,7 +777,7 @@ export const CENTRAL_LAB_DATABASE: CentralLabDatabaseSchema = {
           shortTagAr: 'المطيافية الجزيئية والذرية',
           sectorId: 'chemical_lab',
           operationalPurposeAr:
-            'التحليل البصري والجزيئي والذري عبر مطيافية UV-Vis و FTIR و Raman بالإضافة إلى الامتصاص الذري AAS والبلازما المقترنة بالحث ICP تحت مداخن سحب ستانلس ستيل مخصصة.',
+            'التحليل البصري والجزيئي والذري عبر مطيافية UV-Vis و FTIR و Raman بالإضافة إلى الامتصاص الذري AAS والبلازما المقترنة بالحث ICP تحت مداخن سحب فولاذ مقاوم للصدأ مخصصة.',
           operationalPurposeEn:
             'Molecular and elemental optical spectroscopy (UV-Vis, FTIR, Raman, AAS, ICP) featuring dedicated overhead stainless exhaust canopy hoods.',
           environmentalCriteria: {
@@ -789,7 +789,7 @@ export const CENTRAL_LAB_DATABASE: CentralLabDatabaseSchema = {
           },
           installedInstrumentIds: ['generic_uv_vis', 'generic_ftir', 'generic_raman', 'generic_aas', 'generic_icp'],
           installedAuxiliaryEquipmentsAr: [
-            'مدخنة سحب علوية ستانلس ستيل (Overhead Exhaust Canopy Hood) فوق AAS و ICP',
+            'مدخنة سحب علوية فولاذ مقاوم للصدأ (Overhead Exhaust Canopy Hood) فوق AAS و ICP',
             'خطوط غاز الأرجون والأسيتيلين وأكسيد النيتروز والهواء المضغوط النقي',
             'مجففات رطوبة لحماية نوافذ KBr و ZnSe في جهاز FTIR',
             'وحدة تبريد مغلقة (Chiller) لملف البلازما RF في ICP',

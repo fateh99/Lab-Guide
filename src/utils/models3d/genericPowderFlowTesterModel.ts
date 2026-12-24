@@ -36,10 +36,10 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   },
   pft_stainless_funnel: {
     id: 'pft_stainless_funnel',
-    nameAr: 'القمع المخروطي المصقول من الستانلس ستيل وحامل التثبيت',
+    nameAr: 'القمع المخروطي المصقول من الفولاذ المقاوم للصدأ وحامل التثبيت',
     nameEn: 'Stainless Flow Funnel & Height Bracket',
     roleAr:
-      'قمع مخروطي مصقول داخلياً من الستانلس ستيل (316L) يقلل احتكاك الجسيمات ويُثبَّت بارتفاع قياسي عبر ذراع حامل متين.',
+      'قمع مخروطي مصقول داخلياً من الفولاذ المقاوم للصدأ (316L) يقلل احتكاك الجسيمات ويُثبَّت بارتفاع قياسي عبر ذراع حامل متين.',
     roleEn:
       'Mirror-polished 316L stainless steel conical hopper clamped to an adjustable height bracket minimizing wall friction during discharge.',
     specsAr: 'فولاذ 316L مصقول • حامل ارتفاع متدرج • سعة 100 g',

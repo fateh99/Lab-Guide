@@ -26,7 +26,7 @@ export const GENERIC_DISINTEGRATION_DATA: Instrument = {
     'وضع 6 أقراص أو كبسولات داخل الأنابيب الزجاجية الستة في هيكل السلة المعيارية',
     'إدخال الأقراص البلاستيكية الشفافة المثلمة (Disks) فوق العينات لمنع طفو الكبسولات إن نص الدستور',
     'بدء الحركة الترددية الصاعدة والهابطة بسرعة 29 إلى 32 دورة/دقيقة ومسافة شوط 55 ± 2 مم',
-    'تسجيل زمن التفكك الدستوري التام عند مرور كامل محتويات القرص عبر شبكة الستانلس ستيل (10-mesh)',
+    'تسجيل زمن التفكك الدستوري التام عند مرور كامل محتويات القرص عبر شبكة الفولاذ المقاوم للصدأ (10-mesh)',
   ],
   components: [
     {
@@ -34,13 +34,13 @@ export const GENERIC_DISINTEGRATION_DATA: Instrument = {
       nameEn: '6-Tube Basket-Rack Assembly & 10-Mesh Screen',
       nameAr: 'هيكل السلة المعياري بستة أنابيب زجاجية وشبكة 10 مش',
       subtitleEn: 'USP <701> certified rigid basket with stainless steel bottom sieve',
-      subtitleAr: 'سلة قياسية مطابقة لدستور الأدوية بشبكة سفلية من الستانلس ستيل المقاوم',
+      subtitleAr: 'سلة قياسية مطابقة لدستور الأدوية بشبكة سفلية من الفولاذ المقاوم للصدأ',
       roleType: 'core',
       visualKey: 'flow_cell',
       descriptionEn:
         'Holds 6 precision borosilicate glass tubes (77.5 mm height) over a calibrated woven stainless steel wire mesh with 1.8 to 2.2 mm apertures (10-mesh screen).',
       descriptionAr:
-        'يحمل 6 أنابيب زجاجية متوازية فوق شبكة سلكية من الستانلس ستيل بفتحات قياسية (1.8 إلى 2.2 مم)، حيث يعتبر القرص متفككاً عند مروره بالكامل من خلالها.',
+        'يحمل 6 أنابيب زجاجية متوازية فوق شبكة سلكية من الفولاذ المقاوم للصدأ بفتحات قياسية (1.8 إلى 2.2 مم)، حيث يعتبر القرص متفككاً عند مروره بالكامل من خلالها.',
       informationSections: [
         {
           id: 'definition',

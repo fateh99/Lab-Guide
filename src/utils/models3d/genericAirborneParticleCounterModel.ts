@@ -10,7 +10,7 @@ import { countObjectTriangles, registerInstrumentPart } from '../instrument3DGlb
 export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   apc_enclosure_handle: {
     id: 'apc_enclosure_handle',
-    nameAr: 'الهيكل المحكم من الستانلس ستيل ومقبض الحمل',
+    nameAr: 'الهيكل المحكم من الفولاذ المقاوم للصدأ ومقبض الحمل',
     nameEn: 'Stainless Enclosure & Carry Handle',
     roleAr:
       'هيكل نظيف ومصقول من الفولاذ غير القابل للصدأ مقاوم للمطهرات (VHP/IPA) ومزوّد بمقبض حمل علوي لنقله بين نقاط مراقبة Grade A/B.',

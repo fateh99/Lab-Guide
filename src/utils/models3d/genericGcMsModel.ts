@@ -42,7 +42,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'برج الحقن التلقائي وصينية القوارير',
     nameEn: 'ALS Tower & Vial Tray',
     roleAr:
-      'يسحب حجماً ميكروليترياً دقيقاً من قوارير العينات عبر المحقنة الآلية السريعة ويحقنه عمودياً عبر الحاجز المطاطي في مدخل التبخير بالغاز الحامل.',
+      'يسحب حجماً ميكرولترياً دقيقاً من قوارير العينات عبر المحقنة الآلية السريعة ويحقنه عمودياً عبر الحاجز المطاطي في مدخل التبخير بالغاز الحامل.',
     roleEn:
       'Automates high-precision microliter injections from the sample vial tray vertically into the heated split/splitless inlet septum.',
     specsAr: 'برج ALS أسطواني • صينية قوارير 2 mL • إبرة حقن دقيقة',
@@ -366,7 +366,7 @@ export function build(): Instrument3DAssembly {
   alsRing.position.set(alsX, gcTopY + 0.54, alsZ);
   const syringeGlass = new THREE.Mesh(
     new THREE.CylinderGeometry(0.014, 0.014, 0.22, 10),
-    new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72, roughness: 0.12 })
+    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72, roughness: 0.12 })
   );
   syringeGlass.position.set(alsX, gcTopY + 0.32, alsZ + 0.13);
 
@@ -379,7 +379,7 @@ export function build(): Instrument3DAssembly {
 
   const vialGeo = new THREE.CylinderGeometry(0.023, 0.023, 0.088, 10);
   const capGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.02, 10);
-  const vialMat = new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.72, roughness: 0.1 });
+  const vialMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.72, roughness: 0.1 });
   const capPalette = [0x0d9488, 0x0284c7, 0xf59e0b];
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {

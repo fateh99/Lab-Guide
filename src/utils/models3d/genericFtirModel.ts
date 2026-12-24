@@ -234,7 +234,7 @@ export function build(): Instrument3DAssembly {
   // Diamond / ZnSe ATR Crystal jewel centered flush in the steel plate
   const crystal = new THREE.Mesh(
     new THREE.CylinderGeometry(0.038, 0.046, 0.022, 8),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x5eead4,
       emissive: 0x0d9488,
       emissiveIntensity: 0.28,
@@ -299,7 +299,7 @@ export function build(): Instrument3DAssembly {
   // 45-degree semi-transparent KBr beamsplitter plate
   const splitter = new THREE.Mesh(
     new THREE.BoxGeometry(0.22, 0.18, 0.018),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x818cf8,
       transparent: true,
       opacity: 0.62,
@@ -347,7 +347,7 @@ export function build(): Instrument3DAssembly {
   frontShield.position.set(0, footH + baseH + 0.04, 0.56);
   const visorGlass = new THREE.Mesh(
     new THREE.BoxGeometry(0.56, 0.085, 0.018),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x14b8a6,
       transparent: true,
       opacity: 0.26,

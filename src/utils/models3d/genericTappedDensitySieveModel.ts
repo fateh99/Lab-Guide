@@ -52,7 +52,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'برج المناخل التحليلية المتراصة وصينية الجمع',
     nameEn: '5 Stacked Stainless Test Sieves & Receiver Pan',
     roleAr:
-      'برج مكوّن من خمسة مناخل استانلس قياسية متدرجة الفتحات فوق صينية جمع سفلية لفصل التدرج الحبيبي وفق USP <786>.',
+      'برج مكوّن من خمسة مناخل قياسية من الفولاذ المقاوم للصدأ متدرجة الفتحات فوق صينية جمع سفلية لفصل التدرج الحبيبي وفق USP <786>.',
     roleEn:
       'Nested stack of five precision stainless analytical sieves descending in mesh aperture atop a solid bottom receiver pan.',
     specsAr: '5 مناخل قياسية • صينية جمع سفلية • USP <786>',
@@ -68,7 +68,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'غطاء أكريليك علوي شفاف يضغط برج المناخل بإحكام عبر قضيبين فولاذيين رأسيين ومقبضين نجميين لمنع تسرب الغبار أثناء النخل.',
     roleEn:
       'Transparent acrylic clamping cover cinched down over the sieve stack by dual vertical tie rods and ergonomic star-wheel knobs.',
-    specsAr: 'غطاء شفاف • قضبان شد استانلس • مقابض نجمية',
+    specsAr: 'غطاء شفاف • قضبان شد من الفولاذ المقاوم للصدأ • مقابض نجمية',
     specsEn: 'Clear Acrylic Lid • Dual Tie Rods • Star Knobs',
     accentHex: '#06B6D4',
     explodeOffset: [0.14, 0.08, 0.20],

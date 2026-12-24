@@ -276,7 +276,7 @@ export function build(): Instrument3DAssembly {
   asFace.position.set(lcX, baseY + 0.58, lcD / 2 - 0.03);
   const asWindow = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.20, 0.018),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       transparent: true,
       opacity: 0.32,
@@ -313,7 +313,7 @@ export function build(): Instrument3DAssembly {
   ].forEach(([bxOff, bzOff], i) => {
     const b = new THREE.Mesh(
       bottleGeo,
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: bottleColors[i],
         transparent: true,
         opacity: 0.72,
@@ -362,7 +362,7 @@ export function build(): Instrument3DAssembly {
   // Transparent tinted spray viewing dome
   const esiWindow = new THREE.Mesh(
     new THREE.CylinderGeometry(0.15, 0.15, 0.06, 20),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x0ea5e9,
       transparent: true,
       opacity: 0.42,
@@ -463,7 +463,7 @@ export function build(): Instrument3DAssembly {
       // Translucent gold-tinted pressurized N2 collision cell sleeve enclosing Q2 rods
       const cellSleeve = new THREE.Mesh(
         new THREE.CylinderGeometry(0.082, 0.082, length - 0.05, 16),
-        new THREE.MeshPhysicalMaterial({
+        new THREE.MeshStandardMaterial({
           color: 0xf59e0b,
           transparent: true,
           opacity: 0.3,

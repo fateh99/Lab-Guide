@@ -244,7 +244,7 @@ export function build(): Instrument3DAssembly {
   // Tinted UV-filtered safety viewing window looking right onto the glowing plasma torch
   const windowPane = new THREE.Mesh(
     new THREE.BoxGeometry(0.54, 0.56, 0.018),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       transparent: true,
       opacity: 0.48,
@@ -302,7 +302,7 @@ export function build(): Instrument3DAssembly {
   // Cyclonic glass spray chamber + nebulizer tip feeding straight into torch base
   const sprayChamber = new THREE.Mesh(
     new THREE.CylinderGeometry(0.078, 0.055, 0.24, 16),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xe0f2fe,
       transparent: true,
       opacity: 0.56,
@@ -341,7 +341,7 @@ export function build(): Instrument3DAssembly {
   // Triple-concentric quartz glass torch tube
   const quartzTorch = new THREE.Mesh(
     new THREE.CylinderGeometry(0.068, 0.068, 0.46, 16),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xf0f9ff,
       transparent: true,
       opacity: 0.46,

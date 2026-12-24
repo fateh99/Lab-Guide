@@ -258,7 +258,7 @@ export function build(): Instrument3DAssembly {
     const by = topY + 0.055;
     const glass = new THREE.Mesh(
       new THREE.CylinderGeometry(0.11, 0.11, bH, 18),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xf8fafc,
         transparent: true,
         opacity: 0.38,
@@ -402,7 +402,7 @@ export function build(): Instrument3DAssembly {
 
   const colPane = new THREE.Mesh(
     new THREE.BoxGeometry(0.38, 0.38, 0.012),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xe0f2fe,
       transparent: true,
       opacity: 0.24,
@@ -419,7 +419,7 @@ export function build(): Instrument3DAssembly {
   const supGroup = new THREE.Group();
   const supBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.22, 0.28, 0.11),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x10b981,
       transparent: true,
       opacity: 0.78,

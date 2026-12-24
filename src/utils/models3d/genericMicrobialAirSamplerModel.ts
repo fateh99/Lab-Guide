@@ -26,7 +26,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'رأس الصدم الهوائي المثقّب القابل للتعقيم',
     nameEn: 'Autoclavable Perforated Impaction Lid',
     roleAr:
-      'غطاء رأس سحب مثقّب دقيق من الفولاذ المقاوم للصدأ (300/400 ثقب) يسرّع تيار الهواء لتصطدم الجراثيم الحية مباشرةً بسطح الآجار.',
+      'غطاء رأس سحب مثقّب دقيق من الفولاذ المقاوم للصدأ (300/400 ثقب) يسرّع تيار الهواء لتصطدم الجراثيم الحية مباشرةً بسطح الآغار.',
     roleEn:
       'Autoclavable precision-perforated stainless steel impaction head accelerating airborne microbes directly onto the agar surface.',
     specsAr: 'قابل للتعقيم بالأوتوكلاف • ثقوب مصفوفة دقيقة • دقة صدم',
@@ -36,13 +36,13 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   },
   mas_petri_dish: {
     id: 'mas_petri_dish',
-    nameAr: 'طبق بتري الآجار 90 مم ومشابك التثبيت الثلاثة',
+    nameAr: 'طبق بتري الآغار 90 مم ومشابك التثبيت الثلاثة',
     nameEn: '90 mm Agar Petri Dish & Retaining Clips',
     roleAr:
-      'طبق بتري قياسي بقطر 90 مم مملوء بوسط آجار غذائي (TSA/SDA) ومثبّت بثلاثة مشابك معدنية مرنة لضمان المسافة القياسية أسفل الرأس المثقّب.',
+      'طبق بتري قياسي بقطر 90 مم مملوء بوسط آغار غذائي (TSA/SDA) ومثبّت بثلاثة مشابك معدنية مرنة لضمان المسافة القياسية أسفل الرأس المثقّب.',
     roleEn:
       'Standard 90 mm agar Petri dish (TSA/SDA) secured by three spring-loaded retaining clips maintaining exact impaction spacing.',
-    specsAr: 'طبق بتري 90 مم • 3 مشابك تثبيت • آجار TSA/SDA',
+    specsAr: 'طبق بتري 90 مم • 3 مشابك تثبيت • آغار TSA/SDA',
     specsEn: '90 mm Agar Dish • 3 Retaining Clips • Precise Spacing',
     accentHex: '#F59E0B',
     explodeOffset: [0, 0.14, 0.14],

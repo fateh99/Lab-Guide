@@ -49,13 +49,13 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   },
   el_agarose_gel: {
     id: 'el_agarose_gel',
-    nameAr: 'قالب هلام الآجاروز وسلّم وحزم الـ DNA',
+    nameAr: 'قالب هلام الآغاروز وسلّم وحزم الـ DNA',
     nameEn: 'Agarose Gel Slab & DNA Ladder/Bands',
     roleAr:
-      'هلام آجاروز مائل للزرقة يعمل كمصفاة جزيئية لفصل شظايا الـ DNA حسب الحجم (bp) وإظهار سلّم الوزن الجزيئي وحزم نواتج PCR المتألقة.',
+      'هلام آغاروز مائل للزرقة يعمل كمصفاة جزيئية لفصل شظايا الـ DNA حسب الحجم (bp) وإظهار سلّم الوزن الجزيئي وحزم نواتج PCR المتألقة.',
     roleEn:
       'Translucent faint-blue agarose gel matrix acting as a molecular sieve separating DNA fragments by size (bp) with glowing ladder and PCR bands.',
-    specsAr: 'آجاروز 1.0–2.5% • سلّم 100bp / 1kb • حزم متألقة',
+    specsAr: 'آغاروز 1.0–2.5% • سلّم 100bp / 1kb • حزم متألقة',
     specsEn: '1.0–2.5% Agarose • 100bp/1kb Ladder • Fluorescent Bands',
     accentHex: '#06B6D4',
     explodeOffset: [-0.12, 0.16, 0.02],

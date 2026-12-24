@@ -48,7 +48,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'تستخدم 4 حلقات معدنية من البلاتين/الفولاذ داخل غطاء واقٍ شفاف لمنع أخطاء الاستقطاب وضمان خطية القياس عبر عدة رتب عشرية.',
     roleEn:
       'Four exposed platinum/stainless ring electrodes enclosed inside a clear protective shroud eliminate polarization errors across wide ranges.',
-    specsAr: '4 حلقات بلاتين/ستانلس • ثابت خلية K = 0.1–1.0 • غطاء شفاف',
+    specsAr: '4 حلقات بلاتين/فولاذ مقاوم للصدأ • ثابت خلية K = 0.1–1.0 • غطاء شفاف',
     specsEn: '4-Ring Pt/SS Cell • K = 0.1–1.0 cm⁻¹ • Clear Shroud',
     accentHex: '#06B6D4',
     explodeOffset: [0, 0.56, 0.30],

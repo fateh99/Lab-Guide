@@ -51,7 +51,7 @@ export const GENERIC_CBC_HEMATOLOGY_DATA: Instrument = {
       descriptionEn:
         'Automated 50-tube rack loader featuring motorized inversion mixer, laser barcode scanner, hardened hollow titanium septum-piercing needle with external wash collar, and mirror-lapped alumina ceramic shear valve allocating exact µL aliquots.',
       descriptionAr:
-        'مُحمّل آلي لـ 50 أنبوباً مع خلاط تقليب لطيف وقارئ باركود وإبرة تيتانيوم مقواة تثقب الأغطية المطاطية مع غسيل خارجي ذاتي وصمام سيراميكي فائق الإحكام لتوزيع الحجوم الميكروليترية.',
+        'مُحمّل آلي لـ 50 أنبوباً مع خلاط تقليب لطيف وقارئ باركود وإبرة تيتانيوم مقواة تثقب الأغطية المطاطية مع غسيل خارجي ذاتي وصمام سيراميكي فائق الإحكام لتوزيع الحجوم الميكرولترية.',
       informationSections: [
         {
           id: 'biosafety',
@@ -207,7 +207,7 @@ export const GENERIC_COAGULATION_ANALYZER_DATA: Instrument = {
   ],
   workflowStepsAr: [
     'فصل البلازما الفقيرة بالصفائح: تثفيل أنابيب السيترات الزرقاء (3.2%) عند 1500g لمدة 15 دقيقة مع التأكد من اكتمال علامة السحب 9:1',
-    'الحضن الدقيق عند 37.0 °C وتبريد الكواشف: سحب 50–100 ميكرولتر بلازما داخل كيوفيت التفاعل وحضنها عند 37.0 ± 0.1 °C بينما تبقى الكواشف مبردة عند 8–15 °C',
+    'الحضن الدقيق عند 37.0 °C وتبريد الكواشف: سحب 50–100 ميكرولتر بلازما داخل كوفيت التفاعل وحضنها عند 37.0 ± 0.1 °C بينما تبقى الكواشف مبردة عند 8–15 °C',
     'حقن المحفز المسخّن بسرعة عالية: يحقن المسبار الحراري كاشف الثرمبوبلاستين أو كلوريد الكالسيوم بدفق محسوب ليحقق خلطاً فورياً دون خلاط ملوث',
     'رسم منحنى التخثر الضوئي عند 660 nm: تسجيل العكارة كل 0.1 ثانية وتحديد نقطة انقلاب المشتق الثاني للمنحنى السيني كزمن للتخثر بالثانية',
     'حساب النسبة المعيارية INR والتدقيق: تحويل PT عبر المعامل الدولي ISI ورفع النتائج المعتمدة بعد مرور عينات الضبط الجودي إلى نظام LIS',
@@ -224,7 +224,7 @@ export const GENERIC_COAGULATION_ANALYZER_DATA: Instrument = {
       descriptionEn:
         'Capacitance liquid-level sensing PTFE-coated probe fitted with an inline 37.0 °C ceramic heating coil warms refrigerated thromboplastin/CaCl₂ instantaneously during dispensing so reaction cuvettes never suffer thermal shock.',
       descriptionAr:
-        'مسبار سحب مطلي بالتيفلون مزود بحساس مستوى السائل السعوي وملف تسخين سيراميكي يرفع حرارة الكاشف المبرد فوراً إلى 37.0 °C لحظة ضخه في الكيوفيت لمنع الصدمة الحرارية للإنزيمات.',
+        'مسبار سحب مطلي بالتيفلون مزود بحساس مستوى السائل السعوي وملف تسخين سيراميكي يرفع حرارة الكاشف المبرد فوراً إلى 37.0 °C لحظة ضخه في الكوفيت لمنع الصدمة الحرارية للإنزيمات.',
       informationSections: [
         {
           id: 'kinetics',
@@ -278,7 +278,7 @@ export const GENERIC_COAGULATION_ANALYZER_DATA: Instrument = {
       descriptionEn:
         'Black anodized aluminum reaction carousel holds disposable optical-grade polystyrene cuvettes at exact physiologic temperature (37.0 ± 0.1 °C) monitored by calibrated PT1000 feedback loops.',
       descriptionAr:
-        'كتلة ألمنيوم مؤكسد باللون الأسود لمنع انعكاس الضوء الشارد، تحفظ كيوفيتات التفاعل عند 37.0 ± 0.1 °C باستمرار عبر حساسات PT1000.',
+        'كتلة ألمنيوم مؤكسد باللون الأسود لمنع انعكاس الضوء الشارد، تحفظ كوفيتات التفاعل عند 37.0 ± 0.1 °C باستمرار عبر حساسات PT1000.',
       informationSections: [
         {
           id: 'compliance',
@@ -369,7 +369,7 @@ export const GENERIC_CLINICAL_CHEMISTRY_DATA: Instrument = {
   descriptionEn:
     'Discrete random-access automated biochemistry workhorse powering routine serum/plasma, urine, and CSF diagnostic panels (ALT, AST, ALP, Creatinine, Urea, Glucose, Cholesterol, Triglycerides, Albumin, Uric Acid). Separate R1 and R2 reagent dispensers pipette precise micro-volumes (1.5–35 µL sample; 100–250 µL reagent) into reusable UV-transparent quartz/PMMA reaction cuvettes bathed in a 37.0 °C thermal incubator. A holographic concave diffraction grating paired with a 12-wavelength photodiode array (340–800 nm) captures real-time enzymatic absorbance kinetics (NADH oxidation at 340 nm) and endpoint chromophores simultaneously, followed by a 7-stage heated cuvette wash tower and automated water-blank verification.',
   descriptionAr:
-    'الركيزة الأساسية لمخبر الكيمياء الحيوية السريرية، يعمل بنظام الوصول العشوائي السريع لإجراء كافة الفحوصات المصلية والبولية (إنزيمات الكبد ALT/AST، الكرياتينين واليوريا، الغلوكوز، الشحوم الكلية، البروتينات والألبومين). تقوم أذرع سحب دقيقة بسحب 1.5 إلى 35 ميكرولتر من المصل وحقن الكواشف (R1/R2) داخل كيوفيتات شفافة للأشعة فوق البنفسجية محضونة عند 37.0 °C، ثم يقرأ مطياف شبكي متزامن بـ 12 طولاً موجياً (340–800 نانومتر) سرعة التفاعل الإنزيمي (ΔA/min) أو نقطة النهاية اللونية وفق قانون بير-لامبرت، مع محطة غسيل وتجفيف متعددة المراحل للكيوفيتات.',
+    'الركيزة الأساسية لمخبر الكيمياء الحيوية السريرية، يعمل بنظام الوصول العشوائي السريع لإجراء كافة الفحوصات المصلية والبولية (إنزيمات الكبد ALT/AST، الكرياتينين واليوريا، الغلوكوز، الشحوم الكلية، البروتينات والألبومين). تقوم أذرع سحب دقيقة بسحب 1.5 إلى 35 ميكرولتر من المصل وحقن الكواشف (R1/R2) داخل كوفيتات شفافة للأشعة فوق البنفسجية محضونة عند 37.0 °C، ثم يقرأ مطياف شبكي متزامن بـ 12 طولاً موجياً (340–800 نانومتر) سرعة التفاعل الإنزيمي (ΔA/min) أو نقطة النهاية اللونية وفق قانون بير-لامبرت، مع محطة غسيل وتجفيف متعددة المراحل للكوفيتات.',
   workflowStepsEn: [
     'Serum Separation & Barcode Rack Loading: Centrifuge SST gel tubes (1500–2000×g) to prevent fibrin micro-clots; load sample racks alongside STAT urgent lane',
     'Dual-Reagent Micro-Pipetting (R1 + Sample + R2): Liquid-level / clot-detecting probes dispense R1 buffer, patient serum, and R2 starter into 37.0 °C reaction rotor',
@@ -379,10 +379,10 @@ export const GENERIC_CLINICAL_CHEMISTRY_DATA: Instrument = {
   ],
   workflowStepsAr: [
     'تحضير المصل والتحقق من خلو الفايبرين: تثفيل أنابيب الجل (SST) جيداً لتفادي سحب خثرات الفايبرين وتحميلها في مسار العينات أو مسار الطوارئ STAT',
-    'السحب المجهري للكواشف المزدوجة (R1 + مصل + R2): توزيع الكاشف الأول ثم العينة (1.5–35 ميكرولتر) فالكاشف المحفز داخل كيوفيتات الحضن عند 37.0 °C',
+    'السحب المجهري للكواشف المزدوجة (R1 + مصل + R2): توزيع الكاشف الأول ثم العينة (1.5–35 ميكرولتر) فالكاشف المحفز داخل كوفيتات الحضن عند 37.0 °C',
     'الخلط التجانسي الخالي من التلوث: خلط متجانس بمضارب تيفلون مغسولة أو موجات فوق صوتية دقيقة لضمان استقرار الخط الأساسي للتفاعل',
     'القراءة الطيفية ثنائية الطول الموجي (340–800 nm): رصد التغير في الامتصاصية كل 9 ثوانٍ لحساب نشاط الإنزيم (ΔA/min) مع طول موجة مرجعي يلغي الخدوش والفقاعات',
-    'محطة الغسيل السباعية وفحص الشاهد البصري: غسل الكيوفيتات بمنظفات قلوية وحمضية وماء منزوع الأيونات مع تجفيف بالشفط وفحص صفاء كل كيوفيت إلكترونياً',
+    'محطة الغسيل السباعية وفحص الشاهد البصري: غسل الكوفيتات بمنظفات قلوية وحمضية وماء منزوع الأيونات مع تجفيف بالشفط وفحص صفاء كل كوفيت إلكترونياً',
   ],
   components: [
     {
@@ -401,7 +401,7 @@ export const GENERIC_CLINICAL_CHEMISTRY_DATA: Instrument = {
         {
           id: 'accuracy',
           titleEn: 'Micro-Volume Pipetting Integrity',
-          titleAr: 'دقة السحب الميكروليتري',
+          titleAr: 'دقة السحب الميكرولتري',
           contentEn:
             'Because typical creatinine/enzyme reactions consume only 2.0–5.0 µL serum, ultrasonic/water rinse inside & out guarantees < 0.1% carryover.',
           contentAr:
@@ -442,7 +442,7 @@ export const GENERIC_CLINICAL_CHEMISTRY_DATA: Instrument = {
     {
       id: 'chem_reaction_rotor_washer',
       nameEn: '37.0 °C Reaction Cuvette Carousel & 7-Stage Wash Tower',
-      nameAr: 'قرص كيوفيتات التفاعل (37.0 °C) وبرج الغسيل السباعي الآلي',
+      nameAr: 'قرص كوفيتات التفاعل (37.0 °C) وبرج الغسيل السباعي الآلي',
       subtitleEn: '90–120 UV-grade hard-glass/PMMA cuvettes scrubbed and water-blanked automatically',
       subtitleAr: 'قرص يحتوي 90–120 خلية قراءة نافذة للـ UV مع غسيل بالمنظفات والماء المنزوع الأيونات وتجفيف بالشفط',
       roleType: 'core',
@@ -459,7 +459,7 @@ export const GENERIC_CLINICAL_CHEMISTRY_DATA: Instrument = {
           contentEn:
             'Scratched or protein-fouled cuvettes (> 0.05 Abs blank drift) are flagged and automatically skipped until cuvette replacement.',
           contentAr:
-            'يرصد الفحص المائي أي خدوش أو ترسبات بروتينية في الكيوفيتات ويتجاوز الخلية المعطوبة لحماية دقة التحليل.',
+            'يرصد الفحص المائي أي خدوش أو ترسبات بروتينية في الكوفيتات ويتجاوز الخلية المعطوبة لحماية دقة التحليل.',
         },
       ],
       specifications: [
@@ -595,7 +595,7 @@ export const GENERIC_CLIA_ELISA_ANALYZER_DATA: Instrument = {
       descriptionEn:
         'High-flux NdFeB magnetic arrays pull superparamagnetic iron-oxide beads cleanly onto the cuvette sidewall while dual aspirate/dispense probes flush unbound conjugate and serum matrix, followed by vortex resuspension.',
       descriptionAr:
-        'صفائف مغناطيس النيوديميوم تجذب الحبيبات المغناطيسية المرتبطة نحو جدار الكيوفيت أثناء شفط وغسل السائل غير المرتبط بدقة تفصل 99.999% من الشوائب ثم إعادة تعليقها بدوامة رَجّ لطيفة.',
+        'صفائف مغناطيس النيوديميوم تجذب الحبيبات المغناطيسية المرتبطة نحو جدار الكوفيت أثناء شفط وغسل السائل غير المرتبط بدقة تفصل 99.999% من الشوائب ثم إعادة تعليقها بدوامة رَجّ لطيفة.',
       informationSections: [
         {
           id: 'principle',

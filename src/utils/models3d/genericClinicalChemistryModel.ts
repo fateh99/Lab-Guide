@@ -65,7 +65,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'أذرع الماصات المزدوجة ومجداف الخلط',
     nameEn: 'Dual Reagent/Sample Arms & Mixer Gantry',
     roleAr:
-      'ذراعان روبوتيتان دقيقتان لسحب وتوزيع العينات والكواشف بالميكروليتر، ترافقهما ذراع خلط اهتزازية لضمان تجانس التفاعل.',
+      'ذراعان روبوتيتان دقيقتان لسحب وتوزيع العينات والكواشف بالميكرولتر، ترافقهما ذراع خلط اهتزازية لضمان تجانس التفاعل.',
     roleEn:
       'Twin precision sample/reagent pipetting arms paired with a motorized vortex mixer paddle homogenizing each reaction cuvette.',
     specsAr: 'ذراعان للسحب • مجداف خلط • استشعار مستوى السائل',

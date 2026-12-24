@@ -55,7 +55,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'حاقن العينات المبرّد',
     nameEn: 'Cooled Autosampler',
     roleAr:
-      'يحفظ العينات الحساسة للحرارة داخل حجرة مبردة محكمة الإغلاق ويحقن حجماً ميكروليترياً فائق الدقة عبر صمام حقن عالي الضغط.',
+      'يحفظ العينات الحساسة للحرارة داخل حجرة مبردة محكمة الإغلاق ويحقن حجماً ميكرولترياً فائق الدقة عبر صمام حقن عالي الضغط.',
     roleEn:
       'Preserves thermolabile samples inside a sealed refrigerated chamber and executes ultra-low-carryover microliter injections at UHPLC pressures.',
     specsAr: 'تبريد 4–40 °C • إبرة عالية الضغط • حجرة قوارير معزولة',
@@ -265,7 +265,7 @@ export function build(): Instrument3DAssembly {
     const base = trayY + 0.055;
     const glass = new THREE.Mesh(
       new THREE.CylinderGeometry(0.095, 0.095, bH, 16),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xe2e8f0,
         transparent: true,
         opacity: 0.34,
@@ -384,7 +384,7 @@ export function build(): Instrument3DAssembly {
   );
   coldBay.position.set(-0.15, samY - 0.015, D / 2 + 0.004);
   const vialGeo = new THREE.CylinderGeometry(0.020, 0.020, 0.075, 10);
-  const vGlass = new THREE.MeshPhysicalMaterial({
+  const vGlass = new THREE.MeshStandardMaterial({
     color: 0xe0f2fe,
     transparent: true,
     opacity: 0.78,
@@ -403,7 +403,7 @@ export function build(): Instrument3DAssembly {
   }
   const coldDoor = new THREE.Mesh(
     new THREE.BoxGeometry(0.62, 0.22, 0.012),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       transparent: true,
       opacity: 0.22,
@@ -461,7 +461,7 @@ export function build(): Instrument3DAssembly {
 
   const colWindow = new THREE.Mesh(
     new THREE.BoxGeometry(0.60, 0.17, 0.012),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x14b8a6,
       transparent: true,
       opacity: 0.20,
@@ -512,7 +512,7 @@ export function build(): Instrument3DAssembly {
   cellHousing.position.set(0.28, detY, D / 2 + 0.008);
   const cellOptic = new THREE.Mesh(
     new THREE.CylinderGeometry(0.044, 0.044, 0.026, 18),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x2563eb,
       transparent: true,
       opacity: 0.72,

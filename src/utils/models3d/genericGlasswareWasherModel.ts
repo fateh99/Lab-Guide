@@ -10,7 +10,7 @@ import { countObjectTriangles, registerInstrumentPart } from '../instrument3DGlb
 export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   gw_outer_chamber: {
     id: 'gw_outer_chamber',
-    nameAr: 'الهيكل الخارجي وحجرة الغسيل من الستانلس ستيل',
+    nameAr: 'الهيكل الخارجي وحجرة الغسيل من الفولاذ المقاوم للصدأ',
     nameEn: 'Outer Shell & Washing Chamber',
     roleAr:
       'خزانة صناعية رأسية من الفولاذ غير القابل للصدأ تعزل الحرارة والصوت وتضم حجرة غسيل عميقة مقاومة للمنظفات القلوية والحمضية.',

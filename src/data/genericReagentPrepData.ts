@@ -195,7 +195,7 @@ export const GENERIC_MAGNETIC_STIRRER_DATA: Instrument = {
       descriptionEn:
         'The precision RTD sensor inserted directly into the core of the stirred liquid. Constructed with a thin-film platinum element inside an electropolished 316L stainless steel or chemical-resistant borosilicate glass sheath, wired to the microprocessor PID loop.',
       descriptionAr:
-        'المستشعر الحراري المرجعي الذي يُغمر مباشرة في قلب المحلول الجاري تحضيره. يحتوي على شريحة بلاتينية رقيقة ذات مقاومة 1000 أوم عند 0 °C محاطة بغمد ستانلس ستيل 316L مصقول كهربائياً، ويتصل بدارة الـ PID ليتحكم في قوة التسخين بناءً على حرارة السائل الفعلية وليس حرارة السطح المعدني.',
+        'المستشعر الحراري المرجعي الذي يُغمر مباشرة في قلب المحلول الجاري تحضيره. يحتوي على شريحة بلاتينية رقيقة ذات مقاومة 1000 أوم عند 0 °C محاطة بغمد فولاذ مقاوم للصدأ 316L مصقول كهربائياً، ويتصل بدارة الـ PID ليتحكم في قوة التسخين بناءً على حرارة السائل الفعلية وليس حرارة السطح المعدني.',
       informationSections: [
         {
           id: 'definition',
@@ -213,7 +213,7 @@ export const GENERIC_MAGNETIC_STIRRER_DATA: Instrument = {
           contentEn:
             'Pt1000 element complies with IEC 60751 Class A (tolerance ±0.15 °C at 0 °C). The sheath is surgical AISI 316L stainless steel (Ra < 0.4 µm) resistant to organic solvents, salts, and non-halogenated acids.',
           contentAr:
-            'يتطابق عنصر القياس مع المواصفة القياسية العالمية IEC 60751 الفئة A بسماحية خطأ لا تتجاوز ±0.15 °C عند الصفر المئوي. الغمد مصنوع من ستانلس ستيل AISI 316L معالَج بالصقل الكهربائي لضمان خمول سطحي ومقاومة كاملة للأملاح والمذيبات الصيدلانية.',
+            'يتطابق عنصر القياس مع المواصفة القياسية العالمية IEC 60751 الفئة A بسماحية خطأ لا تتجاوز ±0.15 °C عند الصفر المئوي. الغمد مصنوع من فولاذ مقاوم للصدأ AISI 316L معالَج بالصقل الكهربائي لضمان خمول سطحي ومقاومة كاملة للأملاح والمذيبات الصيدلانية.',
         },
         {
           id: 'common_problems',
@@ -738,7 +738,7 @@ export const GENERIC_SOLVENT_FILTRATION_DATA: Instrument = {
       descriptionEn:
         'The mechanical fastening component compressing the funnel flange firmly against the support base. Engineered with articulated jaws, stainless steel pivot pins, and an ergonomic thumb-screw or spring latch.',
       descriptionAr:
-        'عنصر التثبيت الميكانيكي الذي يطبق قوة إحكام متجانسة تضغط شفة القمع العلوي ضد قاعدة الترشيح. صُنع من سبائك الألمنيوم المؤكسد مع محاور من الستانلس ستيل ومقبض لولبي يتيح فك وتركيب المنظومة بسرعة وأمان.',
+        'عنصر التثبيت الميكانيكي الذي يطبق قوة إحكام متجانسة تضغط شفة القمع العلوي ضد قاعدة الترشيح. صُنع من سبائك الألمنيوم المؤكسد مع محاور من الفولاذ المقاوم للصدأ ومقبض لولبي يتيح فك وتركيب المنظومة بسرعة وأمان.',
       informationSections: [
         {
           id: 'definition',
@@ -752,7 +752,7 @@ export const GENERIC_SOLVENT_FILTRATION_DATA: Instrument = {
         {
           id: 'materials',
           titleEn: 'Material Specification: Hard-Anodized Aircraft Aluminum & SUS304 Pins',
-          titleAr: 'مواصفات المواد: ألمنيوم الطائرات المؤكسد مع محاور ستانلس ستيل 304',
+          titleAr: 'مواصفات المواد: ألمنيوم الطائرات المؤكسد مع محاور فولاذ مقاوم للصدأ 304',
           contentEn:
             'Manufactured from wrought aluminum alloy 6061-T6 treated with Type III hardcoat anodizing (MIL-A-8625). Resists organic solvent vapors, spills, and atmospheric corrosion in chemical hoods.',
           contentAr:
@@ -1293,7 +1293,7 @@ export const GENERIC_BOTTLE_TOP_DISPENSER_DATA: Instrument = {
           contentEn:
             'Valve seat is synthetic sapphire/ruby. The internal spring is drawn from 90% Platinum / 10% Iridium alloy, immune to chloride stress corrosion cracking from concentrated HCl that destroys stainless steel springs.',
           contentAr:
-            'مقر الصمام مصنوع من الياقوت الأحمر، وزنبرك الصمام مصنوع من سبيكة البلاتين والإيريديوم (90% بلاتين / 10% إيريديوم)، وهي سبيكة خاملة كلياً ومحصنة ضد التآكل الإجهادي الناجم عن حمض الكلور المركز (HCl) الذي يدمر نوابض الستانلس ستيل.',
+            'مقر الصمام مصنوع من الياقوت الأحمر، وزنبرك الصمام مصنوع من سبيكة البلاتين والإيريديوم (90% بلاتين / 10% إيريديوم)، وهي سبيكة خاملة كلياً ومحصنة ضد التآكل الإجهادي الناجم عن حمض الكلور المركز (HCl) الذي يدمر نوابض الفولاذ المقاوم للصدأ.',
         },
         {
           id: 'common_problems',

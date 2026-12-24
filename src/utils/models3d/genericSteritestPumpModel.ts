@@ -16,7 +16,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'هيكل مدمج أملس من الفولاذ المقاوم للصدأ بدون زوايا حادة لتسهيل التطهير بـ VHP داخل الغرف النظيفة Grade A/B والعازلات.',
     roleEn:
       'Smooth crevice-free stainless steel hygienic housing engineered for VHP decontamination inside Grade A/B laminar isolators.',
-    specsAr: 'مقاوم لـ VHP • استانلس مصقول • صينية تنقيط',
+    specsAr: 'مقاوم لـ VHP • فولاذ مقاوم للصدأ مصقول • صينية تنقيط',
     specsEn: 'VHP-Resistant • Polished Stainless • Integrated Drip Base',
     accentHex: '#1E293B',
     explodeOffset: [0, 0, 0],

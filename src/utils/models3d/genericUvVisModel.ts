@@ -308,7 +308,7 @@ export function build(): Instrument3DAssembly {
   pedR.position.set(0.11, footH + baseH + 0.115, 0.26);
 
   // Two transparent quartz cuvettes (10 mm path length)
-  const quartzMat = new THREE.MeshPhysicalMaterial({
+  const quartzMat = new THREE.MeshStandardMaterial({
     color: 0xf0f9ff,
     transparent: true,
     opacity: 0.44,

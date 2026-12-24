@@ -298,7 +298,7 @@ export function build(): Instrument3DAssembly {
   filterCube.position.set(-0.34, deckY + 0.72, -0.12);
   const dichroic = new THREE.Mesh(
     new THREE.BoxGeometry(0.13, 0.13, 0.016),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x10b981,
       transparent: true,
       opacity: 0.65,
@@ -342,7 +342,7 @@ export function build(): Instrument3DAssembly {
 
   const sampleSlide = new THREE.Mesh(
     new THREE.BoxGeometry(0.22, 0.014, 0.10),
-    new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72, roughness: 0.1 })
+    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72, roughness: 0.1 })
   );
   sampleSlide.position.set(sx, deckY + 0.305, sz);
   const focalDot = new THREE.Mesh(
@@ -387,7 +387,7 @@ export function build(): Instrument3DAssembly {
   const shieldGroup = new THREE.Group();
   const shieldGlass = new THREE.Mesh(
     new THREE.BoxGeometry(0.62, 0.56, 0.026),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       transparent: true,
       opacity: 0.36,

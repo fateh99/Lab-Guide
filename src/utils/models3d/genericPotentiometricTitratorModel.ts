@@ -33,7 +33,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'وحدة التوزيع الآلية وأسطوانة السحاحة مع زجاجة الكاشف',
     nameEn: 'Motorized Dosing Drive, Burette & Reagent Bottle',
     roleAr:
-      'تضخ حجماً ميكروليترياً دقيقاً من المحلول القياسي عبر مكبس آلي وأسطوانة زجاجية مدرّجة موصولة بزجاجة الكاشف الكهرمانية.',
+      'تضخ حجماً ميكرولترياً دقيقاً من المحلول القياسي عبر مكبس آلي وأسطوانة زجاجية مدرّجة موصولة بزجاجة الكاشف الكهرمانية.',
     roleEn:
       'Delivers microliter titrant increments via a precision motorized piston inside a graduated glass burette fed by an amber reagent bottle.',
     specsAr: 'دقة حقن عالية • أسطوانة زجاجية 20 mL • زجاجة كهرمانية',

@@ -29,7 +29,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'تقيس الكتلة الحية للعينة أثناء إضافة المذيب أو المخفف وتوقف المضخة تلقائياً عند الوصول للكتلة المستهدفة بدقة عالية جداً.',
     roleEn:
       'Continuously tracks real-time sample and diluent mass during dispensing, cutting off pump flow instantaneously when the target weight is reached.',
-    specsAr: 'كفة ستانلس ستيل • حساس EMFR • إغلاق آلي حسب الكتلة',
+    specsAr: 'كفة فولاذ مقاوم للصدأ • حساس EMFR • إغلاق آلي حسب الكتلة',
     specsEn: 'Stainless Pan • EMFR Load Cell • Gravimetric Cutoff',
     accentHex: '#0D9488',
     explodeOffset: [0, 0.08, 0.56],

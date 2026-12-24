@@ -82,13 +82,13 @@ export const GENERIC_DISSOLUTION_DATA: Instrument = {
       nameEn: 'USP Apparatus 1 Baskets & Apparatus 2 Paddles',
       nameAr: 'أدوات التحريك: سلال USP 1 ومجاديف USP 2',
       subtitleEn: 'Passivated 316 stainless steel or PTFE-coated stirring shafts',
-      subtitleAr: 'محاور تحريك من الستانلس ستيل 316 المعالج أو المغلف بالتيفلون',
+      subtitleAr: 'محاور تحريك من الفولاذ المقاوم للصدأ 316 المعالج أو المغلف بالتيفلون',
       roleType: 'core',
       visualKey: 'pump_module',
       descriptionEn:
         'Certified interchangeable shafts with USP Apparatus 1 (40-mesh stainless steel baskets for capsules) and Apparatus 2 (precision blades/paddles for tablets) maintaining exact 25 ± 2 mm height from vessel bottom.',
       descriptionAr:
-        'محاور تحريك معيارية قابلة للتبديل تشمل سلال الستانلس ستيل قياس 40 مش (Apparatus 1) ومجاديف التحريك نصف الدائرية (Apparatus 2) مع ضبط الارتفاع بدقة 25 ± 2 مم من قاع الكأس.',
+        'محاور تحريك معيارية قابلة للتبديل تشمل سلال الفولاذ المقاوم للصدأ قياس 40 مش (Apparatus 1) ومجاديف التحريك نصف الدائرية (Apparatus 2) مع ضبط الارتفاع بدقة 25 ± 2 مم من قاع الكأس.',
       informationSections: [
         {
           id: 'definition',

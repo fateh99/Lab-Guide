@@ -36,13 +36,13 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   },
   azr_bioassay_plate: {
     id: 'azr_bioassay_plate',
-    nameAr: 'طبق الاختبار الآجاري والأسطوانات الست وهالات التثبيط',
+    nameAr: 'طبق الاختبار الآغاري والأسطوانات الست وهالات التثبيط',
     nameEn: 'Bioassay Agar Plate, 6 Stainless Cylinders & Inhibition Halos',
     roleAr:
-      'طبق بتري آجار شفاف يحوي 6 أسطوانات ستانلس ستيل (Penicylinders) تحيط بكل منها هالة تثبيط دائرية واضحة متباينة القطر حسب تركيز المضاد الحيوي.',
+      'طبق بتري آغار شفاف يحوي 6 أسطوانات فولاذ مقاوم للصدأ (Penicylinders) تحيط بكل منها هالة تثبيط دائرية واضحة متباينة القطر حسب تركيز المضاد الحيوي.',
     roleEn:
       'Clear bioassay agar plate carrying six stainless steel penicylinders each ringed by a clear circular inhibition halo matching dosage potency.',
-    specsAr: '6 أسطوانات قياسية • هالات تثبيط واضحة • آجار',
+    specsAr: '6 أسطوانات قياسية • هالات تثبيط واضحة • آغار',
     specsEn: '6 Penicylinders • Clear Halo Rings • Agar Medium',
     accentHex: '#0D9488',
     explodeOffset: [0, 0.16, 0.16],

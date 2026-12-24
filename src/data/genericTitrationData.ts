@@ -639,7 +639,7 @@ export const GENERIC_POTENTIOMETRIC_TITRATOR_DATA: Instrument = {
           contentEn:
             'Propeller: Molded chemical-grade Polypropylene (PP) or PVDF impervious to strong acids, bases, and organic solvents. Stand: Cast aluminum base coated with electrostatically applied epoxy-polyester powder, and a stainless steel 316 lift pillar resistant to accidental laboratory spills.',
           contentAr:
-            'مروحة التحريك: بولي بروبيلين مقولب (PP) أو بولي فينيليدين فلوريد (PVDF) خامل كيميائياً ضد الأحماض والقواعد والمذيبات. هيكل الحامل: قاعدة من الألمنيوم المصبوب المطلية بمسحوق الإيبوكسي المقاوم للأحماض، مع عمود حركة من الستانلس ستيل 316 المقاوم لرذاذ المواد الكيميائية المخبرية.',
+            'مروحة التحريك: بولي بروبيلين مقولب (PP) أو بولي فينيليدين فلوريد (PVDF) خامل كيميائياً ضد الأحماض والقواعد والمذيبات. هيكل الحامل: قاعدة من الألمنيوم المصبوب المطلية بمسحوق الإيبوكسي المقاوم للأحماض، مع عمود حركة من الفولاذ المقاوم للصدأ 316 المقاوم لرذاذ المواد الكيميائية المخبرية.',
         },
       ],
       specifications: [
@@ -1262,7 +1262,7 @@ export const GENERIC_CONDUCTOMETRIC_TITRATOR_DATA: Instrument = {
       ],
       specifications: [
         { keyEn: 'Speed Range', keyAr: 'مجال سرعة الدوران', valueEn: '50 to 1,200 RPM digitally controlled', valueAr: '50 إلى 1200 دورة/دقيقة مع تحكم رقمي' },
-        { keyEn: 'Shaft Material', keyAr: 'مادة محور التحريك', valueEn: 'Chemically resistant PVDF / SUS316L', valueAr: 'بوليمر PVDF خامل كيميائياً / ستانلس 316L' },
+        { keyEn: 'Shaft Material', keyAr: 'مادة محور التحريك', valueEn: 'Chemically resistant PVDF / SUS316L', valueAr: 'بوليمر PVDF خامل كيميائياً / فولاذ مقاوم للصدأ 316L' },
         { keyEn: 'Acoustic Noise', keyAr: 'الضجيج الصوتي', valueEn: '< 40 dB whisper-quiet operation', valueAr: 'أقل من 40 ديسيبل (تشغيل فائق الهدوء)' },
         { keyEn: 'Thermal Transfer', keyAr: 'الانتقال الحراري', valueEn: 'Zero heat dissipation into sample', valueAr: 'انعدام تام لانتقال الحرارة إلى العينة' },
       ],
@@ -1448,7 +1448,7 @@ export const GENERIC_KF_OVEN_DATA: Instrument = {
       descriptionEn:
         'The pneumatic sampling interface. Features a concentric dual-lumen needle made from electropolished 316L stainless steel with a heated jacket (120 °C). The longer central tube delivers dry carrier gas directly to the bottom of the vial, sweeping moisture upward through the outer annular lumen directly into the transfer line with zero dead volume.',
       descriptionAr:
-        'واجهة نقل البخار الهوائية الدقيقة. تتكون من إبرة مزدوجة القنوات متحدة المركز مصنعة من الستانلس ستيل 316L المصقول كهربائياً ومحاطة بغلاف تسخين مدمج (120 مئوية). توصل القناة المركزية الطويلة غاز النيتروجين الجاف مباشرة إلى قاع الفيال، ليجرف بخار الماء المتصاعد عبر القناة الخارجية المحيطة نحو خط النقل دون أي مساحة ميتة ودون أي تكثف.',
+        'واجهة نقل البخار الهوائية الدقيقة. تتكون من إبرة مزدوجة القنوات متحدة المركز مصنعة من الفولاذ المقاوم للصدأ 316L المصقول كهربائياً ومحاطة بغلاف تسخين مدمج (120 مئوية). توصل القناة المركزية الطويلة غاز النيتروجين الجاف مباشرة إلى قاع الفيال، ليجرف بخار الماء المتصاعد عبر القناة الخارجية المحيطة نحو خط النقل دون أي مساحة ميتة ودون أي تكثف.',
       informationSections: [
         {
           id: 'how_it_works',
@@ -1462,17 +1462,17 @@ export const GENERIC_KF_OVEN_DATA: Instrument = {
         {
           id: 'materials',
           titleEn: 'Passivated 316L Stainless Steel & SilcoNert Treatment',
-          titleAr: 'ستانلس ستيل 316L المعالج بتقنية SilcoNert الخاملة',
+          titleAr: 'فولاذ مقاوم للصدأ 316L المعالج بتقنية SilcoNert الخاملة',
           contentEn:
             'Needle: Medical-grade AISI 316L stainless steel passivated with an amorphous silicon (SilcoNert) nano-coating, preventing chemical adsorption of polar water molecules and resisting corrosive sample decomposition gases (such as HCl or SO2).',
           contentAr:
-            'الإبرة: ستانلس ستيل طبي AISI 316L معالج بطبقة نانوية من السيليكون غير المتبلور (SilcoNert) التي تمنع امتصاص جزيئات الماء القطبية على المعدن وتوفر مقاومة مطلقة للأبخرة والغازات التفككية الناتجة عن تسخين العينات (مثل حمض كلور الماء).',
+            'الإبرة: فولاذ مقاوم للصدأ طبي AISI 316L معالج بطبقة نانوية من السيليكون غير المتبلور (SilcoNert) التي تمنع امتصاص جزيئات الماء القطبية على المعدن وتوفر مقاومة مطلقة للأبخرة والغازات التفككية الناتجة عن تسخين العينات (مثل حمض كلور الماء).',
         },
       ],
       specifications: [
         { keyEn: 'Cannula Configuration', keyAr: 'بنية الإبرة', valueEn: 'Concentric Dual-Lumen (coaxial)', valueAr: 'قناة مزدوجة متحدة المركز (Coaxial)' },
         { keyEn: 'Needle Temperature', keyAr: 'حرارة تسخين الإبرة', valueEn: 'Regulated at 120 °C to 140 °C', valueAr: 'مضبوطة عند 120 إلى 140 مئوية' },
-        { keyEn: 'Material', keyAr: 'المادة الهندسية', valueEn: 'Electropolished 316L SS + SilcoNert coating', valueAr: 'ستانلس ستيل 316L مصقول + طلاء SilcoNert' },
+        { keyEn: 'Material', keyAr: 'المادة الهندسية', valueEn: 'Electropolished 316L SS + SilcoNert coating', valueAr: 'فولاذ مقاوم للصدأ 316L مصقول + طلاء SilcoNert' },
         { keyEn: 'Pneumatic Actuation', keyAr: 'آلية الحركة', valueEn: 'Precision motorized stepper vertical drive', valueAr: 'محرك خطوي ميكانيكي دقيق للحركة الرأسية' },
       ],
     },
@@ -1517,7 +1517,7 @@ export const GENERIC_KF_OVEN_DATA: Instrument = {
       descriptionEn:
         'The pneumatic transfer bridge delivering vaporized moisture from the oven manifold directly into the titration cell. Constructed from a deactivated, ultra-flexible Silcosteel (sulfinert-treated stainless steel) capillary wrapped with high-density heating elements and thermal insulation. Maintained at 120 °C, it ensures 100% moisture recovery without water droplet clinging.',
       descriptionAr:
-        'جسر النقل الهوائي الذي ينقل بخار الماء المتصاعد من الفرن مباشرة إلى خلية المعايرة. مصنوع من أنبوب شعري مرن من الستانلس ستيل المعالج حرارياً بتقنية السيلكون الخامل (Silcosteel) محاط بملفات تسخين كهربائية دقيقة وعوازل حرارية تحافظ على حرارته عند 120 مئوية على مدار الساعة، مما يضمن استعادة كمية للرطوبة بنسبة 100% دون أي تكثف أو التصاق للجزيئات.',
+        'جسر النقل الهوائي الذي ينقل بخار الماء المتصاعد من الفرن مباشرة إلى خلية المعايرة. مصنوع من أنبوب شعري مرن من الفولاذ المقاوم للصدأ المعالج حرارياً بتقنية السيلكون الخامل (Silcosteel) محاط بملفات تسخين كهربائية دقيقة وعوازل حرارية تحافظ على حرارته عند 120 مئوية على مدار الساعة، مما يضمن استعادة كمية للرطوبة بنسبة 100% دون أي تكثف أو التصاق للجزيئات.',
       informationSections: [
         {
           id: 'materials',

@@ -58,7 +58,7 @@ export const GENERIC_VISCOMETER_DATA: Instrument = {
       nameEn: 'Certified Precision Spindles (LV / RV / Cone-Plate)',
       nameAr: 'مجموعة المغازل القياسية المعايرة (LV / RV / المخروط والسطح)',
       subtitleEn: '316L Stainless steel polished cylindrical and disk geometries',
-      subtitleAr: 'مغازل أسطوانية وقرصية مصقولة من ستانلس ستيل 316L',
+      subtitleAr: 'مغازل أسطوانية وقرصية مصقولة من فولاذ مقاوم للصدأ 316L',
       roleType: 'core',
       visualKey: 'pump_module',
       descriptionEn:

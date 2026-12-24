@@ -1618,7 +1618,7 @@ export const LABORATORIES_DATA: Laboratory[] = [
           'محلل الكيمياء السريرية الآلي عالي الإنتاجية (Photometric Clinical Chemistry Analyzer 340–800 nm)',
           'محلل المقايسة الهرمونية والمناعية بالتألق الكيميائي والإليزا (CLIA / ELISA Hormone Analyzer)',
           'محلل البول الآلي بالتدفق الخلوي والمجهرية الرقمية (Automated Urinalysis Strip + Sediment System)',
-          'خط تغذية ماء فائق النقاء Type I لتغذية أبراج غسيل الكيوفيتات تلقائياً',
+          'خط تغذية ماء فائق النقاء Type I لتغذية أبراج غسيل الكوفيتات تلقائياً',
         ],
         keyEquipmentsListEn: [
           'High-Throughput Automated Photometric Clinical Chemistry Analyzer (400–800 T/H)',
@@ -1926,9 +1926,9 @@ export const LABORATORIES_DATA: Laboratory[] = [
         isAirlockProtected: false,
         keyEquipmentsListAr: [
           'ميزان تحضير الأوساط الدقيق (Top-Loading Balance 0.01 g)',
-          'سخان ومحرك مغناطيسي لإذابة الأجار (Heated Magnetic Stirrer)',
+          'سخان ومحرك مغناطيسي لإذابة الآغار (Heated Magnetic Stirrer)',
           'مقياس درجة الحموضة pH Meter معاير بـ 3 نقاط قبل التعقيم',
-          'حمام مائي ثرموستاتي لحفظ الأجار المنصهر عند 45–50 °C والهزاز المداري للمزارع السائلة',
+          'حمام مائي ثرموستاتي لحفظ الآغار المنصهر عند 45–50 °C والهزاز المداري للمزارع السائلة',
         ],
         keyEquipmentsListEn: [
           'Top-loading media formulation balance (0.01 g readability)',
@@ -2073,7 +2073,7 @@ export const LABORATORIES_DATA: Laboratory[] = [
         keyEquipmentsListAr: [
           'غسالة زجاجيات مخبرية آلية ببرامج شطف حمضي ومائي منقى عند 85 °C',
           'مقياس التلألؤ الحيوي السريع ATP للتحقق الفوري (RLU) من نظافة الأسطح وشطف CIP',
-          'مغسلة ستانلس ستيل عميقة مزدوجة الأحواض مع صنبور مياه منقاة PW ورفوف تجفيف مثقبة',
+          'مغسلة فولاذ مقاوم للصدأ عميقة مزدوجة الأحواض مع صنبور مياه منقاة PW ورفوف تجفيف مثقبة',
         ],
         keyEquipmentsListEn: [
           'Automated 85 °C thermal disinfection laboratory glassware washer',
@@ -2106,7 +2106,7 @@ export const LABORATORIES_DATA: Laboratory[] = [
         nameAr: 'غرفة صب الأطباق العقيمة (Media Pouring Room — Grade C / +15 Pa)',
         nameEn: 'Aseptic Media Pouring Suite (+15 Pa Airlock Protected)',
         shortTagAr: 'صب الأطباق العقيمة',
-        functionAr: 'منطقة نظيفة معزولة بباب قفل هوائي (+15 Pa) مخصصة لصب الأجار المعقم والمبرّد إلى 45 °C داخل أطباق بتري تحت كابينة التدفق الهوائي الطبقي (LAF Grade A) لمنع التلوث أثناء التبريد والتصلب.',
+        functionAr: 'منطقة نظيفة معزولة بباب قفل هوائي (+15 Pa) مخصصة لصب الآغار المعقم والمبرّد إلى 45 °C داخل أطباق بتري تحت كابينة التدفق الهوائي الطبقي (LAF Grade A) لمنع التلوث أثناء التبريد والتصلب.',
         functionEn: 'Airlock-protected (+15 Pa) clean suite where autoclaved, tempered 45 °C agar is aseptically dispensed into Petri plates under an ISO 5 / Grade A laminar airflow hood.',
         assignedInstrumentIds: ['generic_laminar_flow_cabinet', 'generic_media_preparator_pourer', 'generic_airborne_particle_counter'],
         pressureDifferentialPa: 15,
@@ -2116,7 +2116,7 @@ export const LABORATORIES_DATA: Laboratory[] = [
           'كابينة التدفق الهوائي الطبقي الأفقية/العمودية (LAF Grade A / ISO 5) بسرعة هواء 0.45 m/s',
           'منظومة تحضير وصب أطباق بتري العقيمة آلياً عند 45 °C (Automated Media Pourer & Stacker)',
           'عداد الجسيمات الهوائية الليزري لمراقبة نقاوة هواء غرفة الصب (+15 Pa)',
-          'نافذة تمرير ساخنة/نظيفة متصلة بغرفة التعقيم لتسلم زجاجات الأجار المعقم دون دخول أشخاص',
+          'نافذة تمرير ساخنة/نظيفة متصلة بغرفة التعقيم لتسلم زجاجات الآغار المعقم دون دخول أشخاص',
         ],
         keyEquipmentsListEn: [
           'ISO 5 / Grade A Laminar Airflow Cabinet (0.45 m/s ±20% HEPA H14)',
@@ -2161,7 +2161,7 @@ export const LABORATORIES_DATA: Laboratory[] = [
         zoneClassification: 'clean',
         isAirlockProtected: true,
         keyEquipmentsListAr: [
-          'مشعب الترشيح الغشائي 316L بـ 3–6 محطات وفلاتر 0.45 µm على أجار R2A منخفض المغذيات',
+          'مشعب الترشيح الغشائي 316L بـ 3–6 محطات وفلاتر 0.45 µm على آغار R2A منخفض المغذيات',
           'قارئ الذيفانات البكتيرية الداخلية الحركي (Kinetic Chromogenic/Turbidimetric LAL Reader)',
           'محطة مياه فائقة النقاء (Type I Ultrapure / LAL Reagent Water <0.001 EU/mL)',
         ],
@@ -2261,7 +2261,7 @@ export const LABORATORIES_DATA: Laboratory[] = [
         zoneClassification: 'black',
         isAirlockProtected: true,
         keyEquipmentsListAr: [
-          'خزائن ستانلس ستيل مخصصة للأغراض الشخصية ومقاعد العبور (Step-Over Bench)',
+          'خزائن فولاذ مقاوم للصدأ مخصصة للأغراض الشخصية ومقاعد العبور (Step-Over Bench)',
           'مغسلة تعقيم جراحي غير تلامسية (Hands-Free Sanitization Sink) ومعقم كحولي',
           'باب عازل هوائي متداخل الإغلاق (Interlocked Airlock Door) بمؤشرات ضوئية أحمر/أخضر',
         ],
@@ -3251,7 +3251,7 @@ export const COMPENDIAL_TESTS_DATA: CompendialTest[] = [
     roomId: 'room_mb_incubation',
     chapterCode: 'USP <61> / EP 2.6.12',
     standardOrg: 'USP / EP',
-    sampleTypeAr: 'أطباق الأجار المزروعة بالسلالات المرجعية ATCC وعينات التعداد الحيوي',
+    sampleTypeAr: 'أطباق الآغار المزروعة بالسلالات المرجعية ATCC وعينات التعداد الحيوي',
     sampleTypeEn: 'Inoculated TSA/SDA agar plates challenged with ≤100 CFU reference ATCC strains',
     descriptionAr: 'تحضين أطباق TSA عند 30–35 °C وأطباق SDA عند 20–25 °C ومطابقة معدل الاسترجاع ضمن 50%–200% من اللقاح القياسي.',
     descriptionEn: 'Incubating bacterial plates at 32.5 ± 2.5 °C and fungal plates at 22.5 ± 2.5 °C to verify 50–200% recovery against certified control inocula.',
@@ -3267,7 +3267,7 @@ export const COMPENDIAL_TESTS_DATA: CompendialTest[] = [
     standardOrg: 'USP / EP',
     sampleTypeAr: 'عينات 1 mL للمياه المنقاة و 100–250 mL لمياه الحقن WFI عبر مرشح 0.45 µm',
     sampleTypeEn: '1 mL Purified Water and 100–250 mL WFI loop grab samples filtered at 0.45 µm',
-    descriptionAr: 'ترشيح غشائي على أجار R2A منخفض المغذيات عند 30–35 °C لمدة ≥5 أيام للتحقق من حد PW (≤100 CFU/mL) و WFI (≤10 CFU/100 mL) وخلوها من Burkholderia cepacia.',
+    descriptionAr: 'ترشيح غشائي على آغار R2A منخفض المغذيات عند 30–35 °C لمدة ≥5 أيام للتحقق من حد PW (≤100 CFU/mL) و WFI (≤10 CFU/100 mL) وخلوها من Burkholderia cepacia.',
     descriptionEn: 'Membrane filtration onto low-nutrient R2A agar (30–35 °C, ≥5 days) confirming PW ≤100 CFU/mL, WFI ≤10 CFU/100 mL, and absence of Burkholderia cepacia complex.',
   },
   {

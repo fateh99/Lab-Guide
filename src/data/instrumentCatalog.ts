@@ -513,7 +513,7 @@ export const INSTRUMENT_CATALOG_ENTRIES: InstrumentCatalogEntry[] = [
     "techniqueEn": "Acoustic Cavitation & Ultrasonic Dissolution / Degassing",
     "techniqueAr": "التكهف الصوتي عالي التردد (Acoustic Cavitation) لإذابة العينات ونزع الغازات الذائبة",
     "taglineEn": "Dual-Frequency 37/80 kHz • Sweep & Pulse Modes • Stainless Steel 316L Tank • Integrated Rapid Heating (30–80°C)",
-    "taglineAr": "تردد مزدوج 37/80 كيلوهرتز • أنماط Sweep و Pulse • حوض ستانلس ستيل 316L • تسخين سريع مدمج (30–80°C)",
+    "taglineAr": "تردد مزدوج 37/80 كيلوهرتز • أنماط Sweep و Pulse • حوض فولاذ مقاوم للصدأ 316L • تسخين سريع مدمج (30–80°C)",
     "descriptionEn": "The Digital Ultrasonic Bath is an indispensable sample preparation system utilized for the complete dissolution of tablets, active pharmaceutical ingredients (APIs), and complex powder matrices, as well as the ultrasonic",
     "descriptionAr": "يُعد حمام الموجات فوق الصوتية الرقمي جهازاً لا غنى عنه في تحضير العينات للإذابة التامة للأقراص والمساحيق الدوائية والمواد الفعالة الصعبة الذوبان، وكذلك لطرد ونزع فقاعات الغاز الذائبة من الأطوار المتحركة لأجهزة HPLC. يعتم",
     "componentCount": 4
@@ -1139,7 +1139,7 @@ export const INSTRUMENT_CATALOG_ENTRIES: InstrumentCatalogEntry[] = [
     "taglineEn": "Evaluates powder/granule discharge rate (g/s) & angle of repose (α) prior to tablet press & capsule filling",
     "taglineAr": "تقييم سرعة انسياب المساحيق والحبيبات (g/s) وزاوية الراحة (α) لمنع تباين وزن الأقراص والكبسولات",
     "descriptionEn": "Compendial USP <1174> and EP 2.9.36 powder flow tester quantifying mass flow rate (g/s) through calibrated 316L stainless steel funnels/orifices (10, 15, 25 mm) and measuring the static Angle of Repose (α) using an integ",
-    "descriptionAr": "جهاز قياس انسيابية المساحيق الدستوري (USP <1174> و EP 2.9.36 و ISO 4324) المجهز بأقماع ستانلس ستيل 316L بفوهات معايرة (10 و 15 و 25 مم) وميزان داخلي لتحديد معدل التدفق (g/s)، مع منصة دائرية قياسية ومقياس ارتفاع ليزري لقي",
+    "descriptionAr": "جهاز قياس انسيابية المساحيق الدستوري (USP <1174> و EP 2.9.36 و ISO 4324) المجهز بأقماع فولاذ مقاوم للصدأ 316L بفوهات معايرة (10 و 15 و 25 مم) وميزان داخلي لتحديد معدل التدفق (g/s)، مع منصة دائرية قياسية ومقياس ارتفاع ليزري لقي",
     "componentCount": 4
   },
   {
@@ -1631,7 +1631,7 @@ export const INSTRUMENT_CATALOG_ENTRIES: InstrumentCatalogEntry[] = [
     "taglineEn": "Pre-PCR Nucleic Acid QC Measuring 2 – 27,500 ng/µL DNA/RNA Purity & Specific Qubit dsDNA Quantification",
     "taglineAr": "التحقق المخبري من تركيز ونقاوة DNA/RNA قبل الـ PCR والـ NGS باستخدام 1–2 ميكرولتر فقط",
     "descriptionEn": "Dual-modality pre-PCR nucleic acid quality control bench combining pedesal surface-tension microvolume UV-Vis spectrophotometry (190–850 nm Xenon flash / CCD) with high-sensitivity dsDNA-selective fluorescence detection ",
-    "descriptionAr": "جهاز فحص نقاوة وكمية الأحماض النووية قبل الـ PCR والتسلسل الجيني في جناح Pre-PCR (+15 Pa). يدمج الجهاز مسارَين متكاملَين: (1) مسار طيفي ميكروي بدون كيوفيتات يحصر قطرة 1.0–2.0 ميكرولتر بالتوتر السطحي بين سندانَين بصريين، ",
+    "descriptionAr": "جهاز فحص نقاوة وكمية الأحماض النووية قبل الـ PCR والتسلسل الجيني في جناح Pre-PCR (+15 Pa). يدمج الجهاز مسارَين متكاملَين: (1) مسار طيفي ميكروي بدون كوفيتات يحصر قطرة 1.0–2.0 ميكرولتر بالتوتر السطحي بين سندانَين بصريين، ",
     "componentCount": 4
   },
   {

@@ -383,7 +383,7 @@ export const GENERIC_DLS_ZETA_ANALYZER_DATA: Instrument = {
     'M3-PALS Zeta Potential Electrophoresis (Optional): Apply alternating electric field across cell electrodes; measure electrophoretic mobility via Doppler frequency shift to determine surface charge mV',
   ],
   workflowStepsAr: [
-    'ترشيح المذيب وتعبئة الكيوفيت الخالية من الفقاعات: ترشيح المحلول الحامل بفلتر 0.2 µm لتفادي أي غبار كبير يشوّه التشتت، وتعبئة خلية الكوارتز أو الخلية الشعرية الذهبية بدقة',
+    'ترشيح المذيب وتعبئة الكوفيت الخالية من الفقاعات: ترشيح المحلول الحامل بفلتر 0.2 µm لتفادي أي غبار كبير يشوّه التشتت، وتعبئة خلية الكوارتز أو الخلية الشعرية الذهبية بدقة',
     'الاستقرار الحراري الدقيق (25.0 °C): وضع الخلية في حجرة بيلتيير والانتظار 60–120 ثانية لأن لزوجة الوسط η حساسة جداً للحرارة في معادلة ستوكس-أينشتاين',
     'التوهين الليزري وتحديد موضع البؤرة التلقائي: يضبط الجهاز شدة الليزر (Attenuator) ويقرب نقطة القياس من الجدار عند التراكيز العالية لمنع التشتت المتعدد',
     'قياس منحنى الارتباط الذاتي (DLS Correlogram): يرصد كاشف APD ذبذبات الضوء الناتجة عن الحركة البراونية لحساب معامل الانتشار والقطر المتوسط (Z-Average) ومؤشر التجانس PDI',
@@ -410,7 +410,7 @@ export const GENERIC_DLS_ZETA_ANALYZER_DATA: Instrument = {
           contentEn:
             'Measuring scattered light back at 173° near the cuvette front wall shortens beam path through turbid samples, minimizing multiple scattering and dust interference.',
           contentAr:
-            'يقصّر القياس الارتدادي قرب جدار الكيوفيت المسار الضوئي داخل المحاليل العكرة، مما يمنع تعدد التشتت ويقلل أثر شوائب الغبار الكبيرة.',
+            'يقصّر القياس الارتدادي قرب جدار الكوفيت المسار الضوئي داخل المحاليل العكرة، مما يمنع تعدد التشتت ويقلل أثر شوائب الغبار الكبيرة.',
         },
       ],
       specifications: [
@@ -428,7 +428,7 @@ export const GENERIC_DLS_ZETA_ANALYZER_DATA: Instrument = {
       descriptionEn:
         'Spring-loaded gold contact pins energize disposable polycarbonate folded capillary DTS1070 zeta cells inside a hermetically purged 0–90 °C Peltier thermal block for size and protein thermal aggregation ramps.',
       descriptionAr:
-        'حجرة خلية محكمة بتبريد وتسخين بيلتيير (0–90 °C) تحتوي تماسات ذهبية لتغذية خلية زيتا الشعرية بالحقل الكهربائي أو تثبيت كيوفيت الكوارتز الميكروية (12 µL).',
+        'حجرة خلية محكمة بتبريد وتسخين بيلتيير (0–90 °C) تحتوي تماسات ذهبية لتغذية خلية زيتا الشعرية بالحقل الكهربائي أو تثبيت كوفيت الكوارتز الميكروية (12 µL).',
       informationSections: [
         {
           id: 'zeta_stability',
@@ -468,7 +468,7 @@ export const GENERIC_DLS_ZETA_ANALYZER_DATA: Instrument = {
         },
       ],
       specifications: [
-        { keyEn: 'Minimum Sample Volume', keyAr: 'أقل حجم عينة', valueEn: '12 µL (Low-Volume Quartz) / 750 µL (Zeta)', valueAr: '12 ميكروليتر (حجم) / 750 ميكروليتر (زيتا)' },
+        { keyEn: 'Minimum Sample Volume', keyAr: 'أقل حجم عينة', valueEn: '12 µL (Low-Volume Quartz) / 750 µL (Zeta)', valueAr: '12 ميكرولتر (حجم) / 750 ميكرولتر (زيتا)' },
       ],
     },
     {
@@ -834,7 +834,7 @@ export const GENERIC_VHP_BIODECONTAMINATION_UNIT_DATA: Instrument = {
       descriptionEn:
         'Autoclavable non-shedding polyurethane cleanroom casters, stainless push-bar, glowing tri-color LED cycle beacon, and watertight touchscreen plotting real-time ppm, %RH, temperature, and integrated Ct (ppm·min).',
       descriptionAr:
-        'هيكل متنقل من الستانلس المقاوم 316L مع عمود إشارة ضوئي ثلاثي الألوان وشاشة SCADA تعرض لحظياً التركيز ppm والرطوبة % وجرعة القتل التراكمية Ct.',
+        'هيكل متنقل من الفولاذ المقاوم للصدأ 316L مع عمود إشارة ضوئي ثلاثي الألوان وشاشة SCADA تعرض لحظياً التركيز ppm والرطوبة % وجرعة القتل التراكمية Ct.',
       informationSections: [
         {
           id: 'ct_dosage',

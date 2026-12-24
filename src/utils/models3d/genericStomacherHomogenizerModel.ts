@@ -55,7 +55,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'مجدافان من الفولاذ المقاوم للصدأ يتحركان بحركة ترددية متناوبة عبر عمود كامة داخلي لتفتيت ومجانسة العينة داخل الكيس المعقم بلطف وكفاءة.',
     roleEn:
       'Twin stainless steel reciprocating paddles driven by cam shafts delivering gentle rhythmic peristaltic blending against the sterile bag.',
-    specsAr: 'مجدافان استانلس • حركة ترددية متناوبة • عمود كامة',
+    specsAr: 'مجدافان من الفولاذ المقاوم للصدأ • حركة ترددية متناوبة • عمود كامة',
     specsEn: 'Twin Stainless Paddles • Reciprocating Cam Drive',
     accentHex: '#0D9488',
     explodeOffset: [0, 0.14, 0.18],

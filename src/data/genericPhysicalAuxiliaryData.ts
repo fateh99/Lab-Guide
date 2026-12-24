@@ -215,7 +215,7 @@ export const GENERIC_MEDIA_DEGASSER_DATA: Instrument = {
     'Immediate Dissolution Bath Transfer: Verify final bath vessel temperature stabilizes at 37.0 ± 0.5 °C within 2 minutes of dispensing before dropping dosage units',
   ],
   workflowStepsAr: [
-    'تعبئة خزان التحضير بالوسط المنظم: تزويد الخزان الستانلس المعزول (15–30 لتر) بالوسط المائي المنظم أو الحمضي',
+    'تعبئة خزان التحضير بالوسط المنظم: تزويد الخزان المعزول من الفولاذ المقاوم للصدأ (15–30 لتر) بالوسط المائي المنظم أو الحمضي',
     'التسخين ونزع الغازات المتزامن: تشغيل السخان (40–41 °C لتعويض التبريد أثناء التعبئة) ومضخة التفريغ الجافة (< 150 مليبار) لمدة 10–15 دقيقة',
     'التحقق من انخفاض الأكسجين المنحل (DO): التأكد عبر الحساس البصري أن نسبة الأكسجين المنحل أقل من 6.0 ppm وفق توصيات USP <1092>',
     'التعبئة الهادئة بدون فقاعات: توجيه ذراع الضخ الـ PTFE على الجدار الداخلي لكأس الانحلال وتوزيع 900 ± 9 مل بدقة حجمية/وزنية معتمدة',
@@ -233,7 +233,7 @@ export const GENERIC_MEDIA_DEGASSER_DATA: Instrument = {
       descriptionEn:
         'Heavy-walled AISI 316L stainless-steel tank featuring clamped top sight-glass lid, high-shear recirculation impeller, and external silicone heating band to combine vigorous agitation with vacuum stripping.',
       descriptionAr:
-        'خزان متين من الستانلس ستيل 316L بغطاء محكم وزجاجة مراقبة، يجمع بين الخلط الدوراني والتسخين الجداري لطرد الهواء المذاب تحت التفريغ بسرعة قياسية.',
+        'خزان متين من الفولاذ المقاوم للصدأ 316L بغطاء محكم وزجاجة مراقبة، يجمع بين الخلط الدوراني والتسخين الجداري لطرد الهواء المذاب تحت التفريغ بسرعة قياسية.',
       informationSections: [
         {
           id: 'materials',
@@ -460,7 +460,7 @@ export const GENERIC_POLARIMETER_DATA: Instrument = {
       descriptionEn:
         'Closed solid-state Peltier cradle holds stainless-jacketed 100 mm (or 50/200 mm) sample tubes with optically flat strain-free windows and a side bubble-trap neck ensuring continuous beam clarity.',
       descriptionAr:
-        'سرير حراري بتقنية بيلتيير يحيط بأنبوب القياس المغلف بالستانلس ستيل بطول 100 مم (1 ديسيمتر) مع نوافذ زجاجية خالية من الإجهاد الميكانيكي وعنق جانبي لحجز أي فقاعة هوائية بعيداً عن مسار الشعاع.',
+        'سرير حراري بتقنية بيلتيير يحيط بأنبوب القياس المغلف بالفولاذ المقاوم للصدأ بطول 100 مم (1 ديسيمتر) مع نوافذ زجاجية خالية من الإجهاد الميكانيكي وعنق جانبي لحجز أي فقاعة هوائية بعيداً عن مسار الشعاع.',
       informationSections: [
         {
           id: 'temperature',
@@ -804,7 +804,7 @@ export const GENERIC_VACUUM_LEAK_TESTER_DATA: Instrument = {
       descriptionEn:
         'Temperature-compensated stainless diaphragm piezoresistive transducer feeds live chamber vacuum (mbar / kPa / inHg) to the controller, verifying zero lid gasket leak during the hold countdown.',
       descriptionAr:
-        'محول ضغط بيزومقاوم معوّض حرارياً بغشاء ستانلس ستيل ينقل قيمة التفريغ الحقيقية لحظياً إلى لوحة التحكم لضمان استقرار الاختبار وعدم تسرب غطاء الجهاز.',
+        'محول ضغط بيزومقاوم معوّض حرارياً بغشاء فولاذ مقاوم للصدأ ينقل قيمة التفريغ الحقيقية لحظياً إلى لوحة التحكم لضمان استقرار الاختبار وعدم تسرب غطاء الجهاز.',
       informationSections: [
         {
           id: 'calibration',

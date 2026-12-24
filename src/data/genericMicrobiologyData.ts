@@ -132,7 +132,7 @@ export const GENERIC_STEAM_AUTOCLAVE_DATA: Instrument = {
     {
       id: 'autoclave_316l_chamber',
       nameEn: 'Clean Media vs. Biohazard 316L Pressure Vessels',
-      nameAr: 'حجرة الضغط من الستانلس ستيل 316L (أوساط نظيفة مقابل نفايات)',
+      nameAr: 'حجرة الضغط من الفولاذ المقاوم للصدأ 316L (أوساط نظيفة مقابل نفايات)',
       subtitleEn: 'ASME/PED pressure vessel separating sterile media cycles from pathogenic kill loads.',
       subtitleAr: 'حجرة معزولة تفصل تماماً مسار الأوساط المعقمة عن مسار النفايات الممرضة.',
       roleType: 'core',

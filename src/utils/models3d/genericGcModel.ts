@@ -55,7 +55,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'برج الحقن التلقائي للعينات (ALS)',
     nameEn: 'Autosampler Tower / ALS',
     roleAr:
-      'يسحب حجماً ميكروليترياً دقيقاً من قارورة العينة بواسطة محقنة فولاذية سريعة الحركة ويحقنه عمودياً عبر الحاجز المطاطي داخل حجرة التبخير.',
+      'يسحب حجماً ميكرولترياً دقيقاً من قارورة العينة بواسطة محقنة فولاذية سريعة الحركة ويحقنه عمودياً عبر الحاجز المطاطي داخل حجرة التبخير.',
     roleEn:
       'Rapidly draws precise microliter aliquots using an automated syringe tower and injects vertically through the septum into the heated inlet.',
     specsAr: 'حقن سريع < 100 ms • إبرة 10 µL • دقة تكرار عالية',
@@ -630,7 +630,7 @@ export function build(): Instrument3DAssembly {
   syringeSlot.position.set(alsX, towerBaseY + 0.34, alsZ + 0.125);
   const syringeBarrel = new THREE.Mesh(
     new THREE.CylinderGeometry(0.014, 0.014, 0.22, 10),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xe0f2fe,
       transparent: true,
       opacity: 0.78,
@@ -688,7 +688,7 @@ export function build(): Instrument3DAssembly {
   trayGroup.add(rackRim);
 
   // 12 miniature GC vials (4 cols × 3 rows)
-  const vialGlassMat = new THREE.MeshPhysicalMaterial({
+  const vialGlassMat = new THREE.MeshStandardMaterial({
     color: 0xf1f5f9,
     transparent: true,
     opacity: 0.72,

@@ -367,13 +367,12 @@ export function build(): Instrument3DAssembly {
 
   const flowLens = new THREE.Mesh(
     new THREE.CylinderGeometry(0.044, 0.044, 0.026, 20),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x14b8a6,
       roughness: 0.08,
       metalness: 0.05,
       transparent: true,
       opacity: 0.72,
-      ior: 1.47,
     })
   );
   flowLens.rotation.x = Math.PI / 2;
@@ -433,7 +432,7 @@ export function build(): Instrument3DAssembly {
 
   const ovenWindow = new THREE.Mesh(
     new THREE.BoxGeometry(0.68, 0.175, 0.012),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       transparent: true,
       opacity: 0.22,
@@ -488,7 +487,7 @@ export function build(): Instrument3DAssembly {
   trayBase.position.set(-0.12, samY - 0.1, cabinetD / 2 + 0.04);
   samGroup.add(trayBase);
 
-  const vialGlassMat = new THREE.MeshPhysicalMaterial({
+  const vialGlassMat = new THREE.MeshStandardMaterial({
     color: 0xe0f2fe,
     roughness: 0.12,
     metalness: 0.04,
@@ -518,7 +517,7 @@ export function build(): Instrument3DAssembly {
 
   const samDoor = new THREE.Mesh(
     new THREE.BoxGeometry(0.75, 0.225, 0.012),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       transparent: true,
       opacity: 0.26,
@@ -666,14 +665,13 @@ export function build(): Instrument3DAssembly {
 
     const glass = new THREE.Mesh(
       new THREE.CylinderGeometry(r, r, bH, 18),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xf1f5f9,
         roughness: 0.08,
         metalness: 0.02,
         transparent: true,
         opacity: 0.34,
         depthWrite: false,
-        ior: 1.47,
       })
     );
     glass.position.set(bx, bottleTopY + bH / 2, bz);
@@ -695,7 +693,7 @@ export function build(): Instrument3DAssembly {
 
     const shoulder = new THREE.Mesh(
       new THREE.CylinderGeometry(0.042, r, 0.065, 16),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xe2e8f0,
         roughness: 0.12,
         transparent: true,

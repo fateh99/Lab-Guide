@@ -43,7 +43,7 @@ export const GENERIC_NGS_SEQUENCER_DATA: Instrument = {
       nameEn: 'Patterned Nanowell Glass Flow Cell & Vacuum Fluidics Manifold',
       nameAr: 'حجرة شريحة التدفق الزجاجية النانوية ومنظم الموائع الدقيقة (Flow Cell Stage)',
       subtitleEn: 'Thermally controlled 20–60 °C glass microfluidic chip hosting millions of clonal clusters',
-      subtitleAr: 'منصة تفريغ وتسخين دقيقة تثبت شريحة التدفق المبطنة وتضخ الكواشف والإنزيمات بدقة ميكروليترية',
+      subtitleAr: 'منصة تفريغ وتسخين دقيقة تثبت شريحة التدفق المبطنة وتضخ الكواشف والإنزيمات بدقة ميكرولترية',
       roleType: 'core',
       visualKey: 'cell',
       descriptionEn:
@@ -166,7 +166,7 @@ export const GENERIC_NANODROP_FLUOROMETER_DATA: Instrument = {
   descriptionEn:
     'Dual-modality pre-PCR nucleic acid quality control bench combining pedesal surface-tension microvolume UV-Vis spectrophotometry (190–850 nm Xenon flash / CCD) with high-sensitivity dsDNA-selective fluorescence detection (Ex 470 nm / Em 520 nm). Eliminates cuvettes and dilutions by pinching a single 1.0–2.0 µL drop between fiber-optic stainless anvils across auto-ranging 0.03–1.0 mm pathlengths, instantly reporting dsDNA/RNA concentration alongside A260/A280 protein contamination and A260/A230 guanidine/phenol carryover indices.',
   descriptionAr:
-    'جهاز فحص نقاوة وكمية الأحماض النووية قبل الـ PCR والتسلسل الجيني في جناح Pre-PCR (+15 Pa). يدمج الجهاز مسارَين متكاملَين: (1) مسار طيفي ميكروي بدون كيوفيتات يحصر قطرة 1.0–2.0 ميكرولتر بالتوتر السطحي بين سندانَين بصريين، ليقيس الامتصاصية عند 230 و 260 و 280 نانومتر ويحسب نسبة النقاوة A260/A280 و A260/A230 ويكشف تلوث البروتين أو الغوانيدين؛ (2) بئر قياس فلوري انتقائي (Qubit) يقيس الـ dsDNA السليم حصراً بصبغة خضراء متداخلة دون تأثر بالـ RNA الحر أو النيوكليوتيدات المتكسرة.',
+    'جهاز فحص نقاوة وكمية الأحماض النووية قبل الـ PCR والتسلسل الجيني في جناح Pre-PCR (+15 Pa). يدمج الجهاز مسارَين متكاملَين: (1) مسار طيفي ميكروي بدون كوفيتات يحصر قطرة 1.0–2.0 ميكرولتر بالتوتر السطحي بين سندانَين بصريين، ليقيس الامتصاصية عند 230 و 260 و 280 نانومتر ويحسب نسبة النقاوة A260/A280 و A260/A230 ويكشف تلوث البروتين أو الغوانيدين؛ (2) بئر قياس فلوري انتقائي (Qubit) يقيس الـ dsDNA السليم حصراً بصبغة خضراء متداخلة دون تأثر بالـ RNA الحر أو النيوكليوتيدات المتكسرة.',
   workflowStepsEn: [
     'Micro-Pedestal Cleaning & Elution Buffer Blank: Wipe upper/lower optical quartz mirrors with lint-free lab tissue and DI water; pipette 1.5 µL RNase-free elution buffer to establish 0.00 Abs blank',
     '1–2 µL Liquid Column Drop Load: Dispense 1.5 µL extracted DNA/RNA onto lower fiber-optic pedestal; lower stainless arm to stretch an exact liquid surface-tension bridge',
@@ -187,7 +187,7 @@ export const GENERIC_NANODROP_FLUOROMETER_DATA: Instrument = {
       nameEn: 'Surface-Tension Fiber-Optic Pedestal & Stepper Arm',
       nameAr: 'منصة التوتر السطحي البصرية وذراع الضبط الميكروني (Microvolume Pedestal)',
       subtitleEn: 'Dynamic 0.03 – 1.0 mm auto-ranging pathlength liquid column requiring 1 µL sample',
-      subtitleAr: 'عمود قياس ضوئي يشد قطرة 1 ميكرولتر أوتوماتيكياً بمسار ضوئي متكيف حتى 0.03 mm بدون كيوفيت',
+      subtitleAr: 'عمود قياس ضوئي يشد قطرة 1 ميكرولتر أوتوماتيكياً بمسار ضوئي متكيف حتى 0.03 mm بدون كوفيت',
       roleType: 'core',
       visualKey: 'optics',
       descriptionEn:

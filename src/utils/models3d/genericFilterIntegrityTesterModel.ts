@@ -62,13 +62,13 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   },
   fit_filter_housing: {
     id: 'fit_filter_housing',
-    nameAr: 'مبيت الفلتر العمودي من الستانلس ستيل',
+    nameAr: 'مبيت الفلتر العمودي من الفولاذ المقاوم للصدأ',
     nameEn: 'Stainless Steel Filter Housing Dome',
     roleAr:
       'وعاء فلتر صحي من الفولاذ المقاوم للصدأ 316L مزوّد بقاعدة تثبيت وطوق Tri-Clamp وصمام تنفيس علوي لإحكام ضغط اختبار السلامة.',
     roleEn:
       'Vertical 316L sanitary stainless filter housing secured on a flanged base with tri-clamp collar and top vent port during pressure hold tests.',
-    specsAr: 'ستانلس 316L • طوق Tri-Clamp • صمام تنفيس',
+    specsAr: 'فولاذ مقاوم للصدأ 316L • طوق Tri-Clamp • صمام تنفيس',
     specsEn: '316L Stainless Dome • Tri-Clamp Collar • Vent Valve',
     accentHex: '#64748B',
     explodeOffset: [0.16, 0.20, 0.0],

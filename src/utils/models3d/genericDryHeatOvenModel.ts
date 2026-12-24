@@ -10,13 +10,13 @@ import { countObjectTriangles, registerInstrumentPart } from '../instrument3DGlb
 export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   dho_outer_chamber: {
     id: 'dho_outer_chamber',
-    nameAr: 'الغلاف الخارجي العازل وحجرة الستانلس الداخلية',
+    nameAr: 'الغلاف الخارجي العازل وحجرة الفولاذ المقاوم للصدأ الداخلية',
     nameEn: 'Insulated Outer Shell & Stainless Chamber',
     roleAr:
       'خزانة تعقيم رأسية سميكة الجدران بعزل حراري من الصوف المعدني وغرفة داخلية من الفولاذ غير القابل للصدأ لحماية المختبر من الحرارة العالية.',
     roleEn:
       'Thick-walled insulated vertical sterilizing cabinet lining a welded 304 stainless steel interior cavity rated up to 250 °C.',
-    specsAr: 'عزل حراري سميك • حجرة استانلس • حتى 250 °C',
+    specsAr: 'عزل حراري سميك • حجرة من الفولاذ المقاوم للصدأ • حتى 250 °C',
     specsEn: 'Insulated Steel Shell • Stainless Interior • 250 °C Rated',
     accentHex: '#1E293B',
     explodeOffset: [0, 0, 0],
@@ -39,7 +39,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'الرفوف المثقّبة وقوارير الزجاج المعدّة لإتلاف الذيفانات',
     nameEn: 'Perforated Stainless Trays & Glass Vials',
     roleAr:
-      'رفوف استانلس مثقبة تسمح بتدفق الهواء الساخن بحرية حول قوارير وأواني الزجاج المعدّة لتعطيل الذيفانات الداخلية (Depyrogenation).',
+      'رفوف مثقبة من الفولاذ المقاوم للصدأ تسمح بتدفق الهواء الساخن بحرية حول قوارير وأواني الزجاج المعدّة لتعطيل الذيفانات الداخلية (Depyrogenation).',
     roleEn:
       'Perforated stainless steel wire shelves promoting uniform convective heating across racks of glass vials undergoing depyrogenation.',
     specsAr: 'رفان مثقبان • قوارير زجاجية معقمة • دورة 250 °C / 30 min',

@@ -10,13 +10,13 @@ import { countObjectTriangles, registerInstrumentPart } from '../instrument3DGlb
 export const partsMeta: Record<string, Instrument3DPartMetadata> = {
   mfm_manifold_bar: {
     id: 'mfm_manifold_bar',
-    nameAr: 'جسر التفريغ الثلاثي المصنوع من الستانلس ستيل وأرجله',
+    nameAr: 'جسر التفريغ الثلاثي المصنوع من الفولاذ المقاوم للصدأ وأرجله',
     nameEn: '3-Branch Stainless Manifold Bar & Feet',
     roleAr:
       'جسر ترشيح ميكروبي أفقي بثلاثة فروع مستقلة من الفولاذ المقاوم للصدأ المصقول يتيح ترشيح ثلاث عينات مياه أو أوساط بالتوازي وفق USP <61>/<1231>.',
     roleEn:
       'Horizontal 3-branch polished stainless steel vacuum manifold enabling parallel microbiological water and bioburden testing (USP <61>/<1231>).',
-    specsAr: 'ستانلس 316L • 3 فروع مستقلة • قواعد ملبدة',
+    specsAr: 'فولاذ مقاوم للصدأ 316L • 3 فروع مستقلة • قواعد ملبدة',
     specsEn: '316L Stainless • 3 Branches • Sintered Frit Bases',
     accentHex: '#1E293B',
     explodeOffset: [0, 0, 0],

@@ -65,10 +65,10 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'مضخات المحاقن وموزّع الصمامات',
     nameEn: 'Syringe Diluters & Solenoid Valve Manifold',
     roleAr:
-      'محاقن تخفيف زجاجية دقيقة متصلة بكتلة صمامات ملف لولبي للتحكم الدقيق بجرعات الدم والكواشف بالميكروليتر.',
+      'محاقن تخفيف زجاجية دقيقة متصلة بكتلة صمامات ملف لولبي للتحكم الدقيق بجرعات الدم والكواشف بالميكرولتر.',
     roleEn:
       'Precision stepper-driven syringe diluters coupled to a solenoid valve block dispensing exact microliter blood and lyse aliquots.',
-    specsAr: 'محاقن تخفيف • صمامات لولبية • دقة ميكروليتريّة',
+    specsAr: 'محاقن تخفيف • صمامات لولبية • دقة ميكرولتريّة',
     specsEn: 'Syringe Diluters • Solenoid Valve Block',
     accentHex: '#38BDF8',
     explodeOffset: [-0.16, 0.04, 0.18],
