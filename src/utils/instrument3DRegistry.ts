@@ -611,6 +611,56 @@ export const INSTRUMENT_3D_REGISTRY: Readonly<Record<string, Instrument3DRegistr
     labelAr: 'ABG / CO-Ox / ISE Analyzer',
     labelEn: 'ABG / CO-Ox / ISE Analyzer',
   },
+  generic_clinical_chemistry: {
+    loadProcedural: () => import('./models3d/genericClinicalChemistryModel'),
+    labelAr: 'Clinical Chemistry Analyzer',
+    labelEn: 'Clinical Chemistry Analyzer',
+  },
+  generic_clia_elisa_analyzer: {
+    loadProcedural: () => import('./models3d/genericCliaElisaAnalyzerModel'),
+    labelAr: 'CLIA / ELISA Immunoassay',
+    labelEn: 'CLIA / ELISA Immunoassay',
+  },
+  generic_urinalysis_analyzer: {
+    loadProcedural: () => import('./models3d/genericUrinalysisAnalyzerModel'),
+    labelAr: 'Automated Urinalysis System',
+    labelEn: 'Automated Urinalysis System',
+  },
+  generic_dna_rna_extractor: {
+    loadProcedural: () => import('./models3d/genericDnaRnaExtractorModel'),
+    labelAr: 'Magnetic-Bead DNA/RNA Extractor',
+    labelEn: 'Magnetic-Bead DNA/RNA Extractor',
+  },
+  generic_nanodrop_fluorometer: {
+    loadProcedural: () => import('./models3d/genericNanodropFluorometerModel'),
+    labelAr: 'NanoDrop UV / Qubit Fluorometer',
+    labelEn: 'NanoDrop UV / Qubit Fluorometer',
+  },
+  generic_pcr_thermal_cycler: {
+    loadProcedural: () => import('./models3d/genericPcrThermalCyclerModel'),
+    labelAr: 'Gradient PCR Thermal Cycler',
+    labelEn: 'Gradient PCR Thermal Cycler',
+  },
+  generic_qpcr_cycler: {
+    loadProcedural: () => import('./models3d/genericQpcrCyclerModel'),
+    labelAr: 'Real-Time qPCR System',
+    labelEn: 'Real-Time qPCR System',
+  },
+  generic_electrophoresis_system: {
+    loadProcedural: () => import('./models3d/genericElectrophoresisSystemModel'),
+    labelAr: 'Nucleic Acid Gel & Capillary Electrophoresis System',
+    labelEn: 'Nucleic Acid Gel & Capillary Electrophoresis System',
+  },
+  generic_sanger_sequencer: {
+    loadProcedural: () => import('./models3d/genericSangerSequencerModel'),
+    labelAr: 'Multi-Capillary Sanger Genetic Analyzer',
+    labelEn: 'Multi-Capillary Sanger Genetic Analyzer',
+  },
+  generic_ngs_sequencer: {
+    loadProcedural: () => import('./models3d/genericNgsSequencerModel'),
+    labelAr: 'Benchtop NGS DNA/RNA Sequencer',
+    labelEn: 'Benchtop NGS DNA/RNA Sequencer',
+  },
 };
 
 /**
