@@ -81,8 +81,8 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'شاشة رقمية مائلة ذات تباين عالٍ تعرض قيمة النشاط المائي المباشرة (0.542 aw) وحرارة العينة (25.0 °C) وحالة التوازن.',
     roleEn:
       'High-contrast sloped LCD panel showing live water activity (0.542 aw), sample temperature (25.0 °C), and equilibrium confirmation.',
-    specsAr: '0.542 aw • 25.0 °C • USP <922> / ISO 18787',
-    specsEn: '0.542 aw • 25.0 °C • USP <922> / ISO 18787',
+    specsAr: '0.542 aw • 25.0 °C • USP <922> / <1112> / ISO 18787',
+    specsEn: '0.542 aw • 25.0 °C • USP <922> / <1112> / ISO 18787',
     accentHex: '#0284C7',
     explodeOffset: [0, 0.20, -0.06],
   },

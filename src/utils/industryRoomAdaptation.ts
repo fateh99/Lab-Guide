@@ -224,7 +224,7 @@ const ROOM_INDUSTRY_OVERRIDES: Record<
       nameEn: 'Clinical Serum/Urine Osmometry & Fluid Properties Room',
       shortLabelAr: 'الأسمولية الحيوية',
       shortLabelEn: 'Clinical Osmometry',
-      functionAr: 'تقدير الأسمولية المصلية والبولية بانخفاض نقطة التجمد (CLSI C34) ومراقبة المحاليل الوريدية.',
+      functionAr: 'تقدير الأسمولية المصلية والبولية بانخفاض نقطة التجمد (USP <785> / EP 2.2.35) ومراقبة المحاليل الوريدية.',
       functionEn: 'Freezing-point depression osmometry for clinical serum, urine, and isotonic medical fluids.',
     },
     environmental: {

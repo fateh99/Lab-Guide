@@ -504,9 +504,9 @@ export const GENERIC_LAMINAR_FLOW_CABINET_DATA: Instrument = {
   taglineEn: '0.45 m/s (±20%) HEPA H14 laminar downflow/crossflow protecting aseptic pouring, MLT, and Sterility Suite Grade A core',
   taglineAr: 'تدفق صفائحي منتظم 0.45 m/s عبر فلتر HEPA H14 (كفاءة 99.995%) لحماية صب الأوساط، فحص MLT، وجناح العقامة Grade A',
   descriptionEn:
-    'Provides an ultra-clean ISO Class 5 (EU GMP Grade A) workspace using HEPA H14 or ULPA filtration (99.995% efficiency at 0.3 µm MPPS). Horizontal LAF units protect sterile media pouring and non-hazardous preparations, whereas Class II Type A2 Biosafety Cabinets provide both product sterility and operator/environment protection via an inward front air curtain when handling pathogens in MLT USP <62> or Sterility Testing.',
+    'Provides an ultra-clean ISO Class 5 (EU GMP Grade A) workspace using HEPA H14 filtration (99.995% efficiency at MPPS per EN 1822). Unidirectional LAF units (0.45 m/s ±20% flow) protect sterile media pouring and non-hazardous preparations only, whereas Class II Type A2 Biosafety Cabinets protect product, operator, and environment via an inward front air curtain (minimum inflow ≥ 0.40 m/s under EN 12469 / ≥ 0.50 m/s under NSF/ANSI 49) and HEPA-filtered downflow (~0.30–0.36 m/s) when handling pathogens in MLT USP <62> or Sterility Testing.',
   descriptionAr:
-    'منظومة حماية ميكروبيولوجية تولد بيئة ISO Class 5 / Grade A عبر ترشيح الهواء بفلتر HEPA H14 بسرعة تدفق صفائحية 0.45 m/s (±20%). تُستخدم كابينة LAF الأفقية في صب أطباق الآغار النظيفة، وكابينة الأمان الحيوي Class II A2 عند التعامل مع الميكروبات الممرضة أو عينات العقامة لحماية المنتج والمحلل معاً.',
+    'منظومة حماية ميكروبيولوجية تولد بيئة ISO Class 5 / Grade A عبر ترشيح الهواء بفلتر HEPA H14 (كفاءة 99.995% عند MPPS وفق EN 1822). تعمل كابينة LAF بتدفق صفائحي أحادي الاتجاه بسرعة 0.45 m/s (±20%) لحماية المنتج فقط (صب أطباق الآغار)، بينما توفر كابينة الأمان الحيوي Class II Type A2 حماية للمنتج والمحلل والبيئة معاً عبر ستارة سحب أمامية (حد أدنى ≥ 0.40 m/s في EN 12469 و ≥ 0.50 m/s في NSF/ANSI 49) وتدفق سفلي (~0.30–0.36 m/s).',
   workflowStepsEn: [
     'Turn off 254 nm UV-C germicidal lamp (interlocked), switch on HEPA blower, and purge cabinet for 15–20 minutes.',
     'Confirm laminar face velocity (0.45 m/s ± 20%) and Magnehelic filter differential pressure stay inside green limits.',

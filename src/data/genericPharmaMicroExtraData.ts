@@ -367,14 +367,14 @@ export const GENERIC_DLS_ZETA_ANALYZER_DATA: Instrument = {
   id: 'generic_dls_zeta_analyzer',
   nameEn: 'Dynamic Light Scattering & Zeta Potential Nanoparticle Analyzer (DLS / ELS)',
   nameAr: 'محلل تشتت الضوء الديناميكي والجهد السطحي للجسيمات النانوية (DLS / Zeta Potential)',
-  techniqueEn: 'Non-Invasive Backscatter DLS (173°) & Laser Doppler Electrophoresis (USP <432> / ISO 22412)',
+  techniqueEn: 'Non-Invasive Backscatter DLS (173°) & Laser Doppler Electrophoresis (USP <430> / <432> / ISO 22412)',
   techniqueAr: 'التشتت الضوئي الديناميكي العكسي (173°) والرحلان الكهربائي الليزري للجسيمات النانوية (0.3 nm – 10 µm)',
   taglineEn: 'Lipid Nanoparticles (LNP/mRNA), Biologic Monoclonal Antibody Aggregation, Polydispersity (PDI) & Colloidal Zeta Potential',
   taglineAr: 'توصيف الحجم النانومتري للجسيمات الشحمية LNP وتكتل الأجسام المضادة والجهد الكهربائي السطحي (±200 mV)',
   descriptionEn:
-    'Dual-mode sub-micron nanoparticle and macromolecule characterization benchtop analyzer (Malvern Zetasizer Ultra class) compliant with USP <432>, ISO 22412 (DLS), and ISO 13099 (Zeta Potential). Combines a temperature-controlled (0–90 °C) cell chamber, stabilized 633 nm / 532 nm solid-state laser, Multi-Angle / 173° Non-Invasive Backscatter (NIBS) avalanche photodiode (APD) detector, and Phase Analysis Light Scattering (M3-PALS) folded capillary electrophoresis module to determine hydrodynamic Z-average diameter (0.3 nm – 10 µm), Polydispersity Index (PDI), and colloidal stability Zeta potential.',
+    'Dual-mode sub-micron nanoparticle and macromolecule characterization benchtop analyzer (Malvern Zetasizer Ultra class) aligned with USP <430> / ISO 22412 (DLS) and USP <432> / ISO 13099 (Zeta Potential). Combines a temperature-controlled (0–90 °C) cell chamber, stabilized 633 nm / 532 nm solid-state laser, Multi-Angle / 173° Non-Invasive Backscatter (NIBS) avalanche photodiode (APD) detector, and Phase Analysis Light Scattering (M3-PALS) folded capillary electrophoresis module to determine hydrodynamic Z-average diameter (0.3 nm – 10 µm), Polydispersity Index (PDI), and colloidal stability Zeta potential.',
   descriptionAr:
-    'جهاز فائق الحساسية لتوصيف الجسيمات النانوية والغرويات والجزيئات الحيوية وفق USP <432> و ISO 22412 و ISO 13099. يجمع بين تقنية تشتت الضوء الديناميكي (DLS) بالارتداد الخلفي 173° لقياس القطر الهيدروديناميكي من 0.3 نانومتر حتى 10 ميكرومتر ومؤشر التشتت PDI، وتقنية تحليل الطور بالليزر M3-PALS لقياس الجهد السطحي (Zeta Potential) داخل خلية شعرية مطوية بأقطاب ذهبية لتقييم ثبات اللقاحات الشحمية LNP، المستحلبات الوريدية، والمستحضرات الحيوية.',
+    'جهاز فائق الحساسية لتوصيف الجسيمات النانوية والغرويات والجزيئات الحيوية وفق USP <430> و ISO 22412 (لتشتت الضوء الديناميكي DLS) و USP <432> و ISO 13099 (لجهد زيتا). يجمع بين تقنية تشتت الضوء الديناميكي (DLS) بالارتداد الخلفي 173° لقياس القطر الهيدروديناميكي من 0.3 نانومتر حتى 10 ميكرومتر ومؤشر التشتت PDI، وتقنية تحليل الطور بالليزر M3-PALS لقياس الجهد السطحي (Zeta Potential) داخل خلية شعرية مطوية بأقطاب ذهبية لتقييم ثبات اللقاحات الشحمية LNP، المستحلبات الوريدية، والمستحضرات الحيوية.',
   workflowStepsEn: [
     'Diluent Filtration & Bubble-Free Cuvette Loading: Filter dispersion buffer (10 mM NaCl or PBS) through 0.02–0.2 µm syringe filter; load sample cleanly into low-volume quartz cuvette or gold-electrode folded capillary zeta cell',
     'Temperature Equilibration (25.0 °C ± 0.1 °C): Insert cell into Peltier thermal chamber; equilibrate 60–120 s because solvent viscosity (η) depends strongly on temperature in Stokes-Einstein equation',

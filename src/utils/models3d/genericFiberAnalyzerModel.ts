@@ -111,7 +111,7 @@ function createFiberScreenTexture(): THREE.CanvasTexture {
     ctx.fillRect(12, 12, 232, 34);
     ctx.fillStyle = '#f8fafc';
     ctx.font = 'bold 17px ui-monospace, monospace';
-    ctx.fillText('FIBER • AOAC 978', 22, 35);
+    ctx.fillText('FIBER • AOAC 978.10', 22, 35);
 
     ctx.fillStyle = '#fbbf24';
     ctx.font = 'bold 46px ui-monospace, monospace';

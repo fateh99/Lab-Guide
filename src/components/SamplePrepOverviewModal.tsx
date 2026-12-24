@@ -1252,8 +1252,8 @@ const PREP_DETAILS: Record<string, PrepDetail> = {
   generic_flash_point_tester: {
     titleAr: 'جهاز قياس نقطة الوميض بالكأس المغلق الآلي (Pensky-Martens ASTM D93)',
     titleEn: 'Automated Pensky-Martens Closed-Cup Flash Point Tester',
-    standardAr: 'الامتثال الدستوري وفق ASTM D93 / ISO 2719 / EP 2.2.4 / UN GHS',
-    standardEn: 'ASTM D93 / ISO 2719 / EP 2.2.4 / UN GHS Compliance',
+    standardAr: 'الامتثال الدستوري وفق ASTM D93 / ISO 2719 / UN GHS',
+    standardEn: 'ASTM D93 / ISO 2719 / UN GHS Compliance',
     summaryAr: 'محلل نقطة الوميض القياسي بالكأس المغلق لوقود الديزل والطيران، زيوت التشحيم، المذيبات الصيدلانية، والزيوت المستخلصة حتى 405 °C مع خلاط ذي شفرتين ومستشعر ضغط جوي تلقائي.',
     summaryEn: 'Automated Pensky-Martens closed-cup flash point analyzer (to 405 °C) running standardized Procedure A & B heating/stirring profiles with dual electric/gas ignition, ionization flash detection, and barometric pressure compensation.',
     principlesAr: [

@@ -376,12 +376,12 @@ export const GENERIC_VACUUM_DESICCATOR_DATA: Instrument = {
   nameAr: 'المجفف الزجاجي بالتفريغ لحفظ المعايير المرجعية (Glass Vacuum Desiccator)',
   techniqueEn: 'Low-Humidity Vapor-Pressure Equilibration under Sub-Atmospheric Vacuum (< 10% RH)',
   techniqueAr: 'التجفيف والحفظ قليل الرطوبة تحت التفريغ الجزئي لحماية المعايير والبوتقات',
-  taglineEn: 'Borosilicate 3.3 • PTFE Vacuum Stopcock • Cobalt-Free Silica Gel • USP <11> & <281>',
-  taglineAr: 'زجاج البورسليكات 3.3 • صمام تفريغ PTFE • سليكا جيل مؤشر • امتثال USP <11> و <281>',
+  taglineEn: 'Borosilicate 3.3 • PTFE Vacuum Stopcock • Cobalt-Free Silica Gel • Supports USP <11> Standards & <281> Ashing',
+  taglineAr: 'زجاج البورسليكات 3.3 • صمام تفريغ PTFE • سليكا جيل مؤشر • داعم لحفظ المعايير (USP <11>) والترميد (<281>)',
   descriptionEn:
-    'Heavy-wall annealed Borosilicate 3.3 vacuum desiccator essential in Documentation & Reference Standards rooms (USP <11>) and Elemental Ashing cooling workflows (USP <281>). Designed to maintain an ultra-dry internal microenvironment (< 5–10% RH) for hygroscopic primary USP/EP Reference Standards, Karl Fischer calibration salts, and red-hot porcelain/platinum crucibles cooling to ambient equilibrium before 0.1 mg / 0.01 mg weighing. Evacuating internal air down to ~50–100 mbar via the PTFE needle stopcock removes humid ambient air instantaneously while preventing buoyant air draft uptake.',
+    'Heavy-wall annealed Borosilicate 3.3 vacuum desiccator used in Documentation & Reference Standards rooms (hygroscopic materials addressed in USP <11>) and Elemental Ashing cooling workflows (USP <281>). Designed to maintain an ultra-dry internal microenvironment (< 5% RH) for hygroscopic primary USP/EP Reference Standards, Karl Fischer calibration salts, and red-hot porcelain/platinum crucibles cooling to ambient equilibrium before 0.1 mg / 0.01 mg weighing. Evacuating internal air down to ~50–100 mbar via the PTFE needle stopcock removes humid ambient air instantaneously while preventing buoyant air draft uptake.',
   descriptionAr:
-    'وعاء تجفيف مخبري سميك الجدران مصنوع من زجاج البورسليكات 3.3 المقاوم للصدمات الحرارية والضغط السالب، يُعد ركيزة أساسية في غرفة المعايير المرجعية (وفق USP <11>) وغرفة الترميد والوزن (USP <281>). يوفر المجفف بيئة جافة محكمة (< 5% RH) لحفظ المواد القياسية المرجعية الشرهة للرطوبة (Hygroscopic Reference Standards) وتبريد البوتقات الخزفية والبلاتينية الساخنة حتى درجة حرارة الغرفة دون أن تمتص بخار الماء من الهواء الجوي فتفسد دقة الوزن التحليلي.',
+    'وعاء تجفيف مخبري سميك الجدران مصنوع من زجاج البورسليكات 3.3 المقاوم للصدمات الحرارية والضغط السالب، يُستخدم لحفظ المواد القياسية المرجعية الشرهة للرطوبة (المشار إليها في USP <11>) وتبريد البوتقات في غرفة الترميد والوزن (USP <281>). يوفر المجفف بيئة جافة محكمة (< 5% RH) لحفظ المواد القياسية المرجعية وتبريد البوتقات الخزفية والبلاتينية الساخنة حتى درجة حرارة الغرفة دون أن تمتص بخار الماء من الهواء الجوي فتفسد دقة الوزن التحليلي.',
   workflowStepsEn: [
     'Regenerate Indicator Desiccant: Confirm silica gel or molecular sieve granules in the lower reservoir display fresh dry color (e.g., vibrant orange/amber or deep cobalt blue, not pale pink).',
     'Clean & Grease Ground Flange Lightly: Inspect the flat ground glass rim and apply a thin, continuous, streak-free film of high-vacuum silicone or Apiezon grease.',
@@ -516,9 +516,9 @@ export const GENERIC_VACUUM_DESICCATOR_DATA: Instrument = {
       roleType: 'optional_config',
       visualKey: 'column',
       descriptionEn:
-        'Deep lower chamber loaded with anhydrous calcium sulfate (Drierite), cobalt-free orange-to-green/white indicating silica gel, or P₂O₅ for extreme compendial desiccation (< 1% RH) per USP <11>.',
+        'Deep lower chamber loaded with anhydrous calcium sulfate (Drierite), cobalt-free orange-to-green/white indicating silica gel, or P₂O₅ when very low humidity (< 5% RH) is required for hygroscopic reference materials.',
       descriptionAr:
-        'القاعدة السفلية المعبأة بمادة التجفيف (سليكا جيل مؤشرة، كبريتات الكالسيوم اللامائية Drierite، أو خامس أكسيد الفوسفور في الحالات الدستورية الخاصة USP <11>) لخفض الرطوبة النسبية إلى أقل من 5%.',
+        'القاعدة السفلية المعبأة بمادة التجفيف (سليكا جيل مؤشرة، كبريتات الكالسيوم اللامائية Drierite، أو خامس أكسيد الفوسفور عند الحاجة لتجفيف شديد) لخفض الرطوبة النسبية إلى أقل من 5% (< 5% RH).',
       informationSections: [
         {
           id: 'how_it_works',

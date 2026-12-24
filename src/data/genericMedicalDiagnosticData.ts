@@ -22,9 +22,9 @@ export const GENERIC_CBC_HEMATOLOGY_DATA: Instrument = {
   taglineEn: 'Complete Blood Count (RBC, WBC 5-Diff, PLT, Hb, MCV) at 80–100 Samples/Hour per CLSI H20-A2 & ICSH',
   taglineAr: 'تعداد الدم الكامل وتفريق كريات الدم البيضاء إلى 5 مجموعات بسرعة 80–100 عينة/ساعة وفق معايير CLSI و ICSH',
   descriptionEn:
-    'The Automated 5-Part Differential Complete Blood Count (CBC) Hematology Analyzer integrates hydrodynamic-focused Coulter electrical impedance sensing for RBC and Platelet sizing/counting, cyanide-free Sodium Lauryl Sulfate (SLS) spectrophotometry at 540 nm for Hemoglobin, and semiconductor laser flow cytometry (Forward Scatter for cell size, Side Scatter for nuclear lobularity/granularity, and fluorescence/RF conductivity) to classify Neutrophils, Lymphocytes, Monocytes, Eosinophils, and Basophils. Dual-level automated sample mixing, cap-piercing closed-tube aspiration, and histogram/scattergram flagging detect blasts, immature granulocytes, and platelet clumps in <45 seconds per EDTA blood tube.',
+    'The Automated 5-Part Differential Complete Blood Count (CBC) Hematology Analyzer integrates hydrodynamic-focused Coulter electrical impedance sensing for RBC and Platelet sizing/counting, cyanide-free Sodium Lauryl Sulfate (SLS) spectrophotometry at 555 nm for Hemoglobin, and semiconductor laser flow cytometry (Forward Scatter for cell size, Side Scatter for nuclear lobularity/granularity, and fluorescence/RF conductivity) to classify Neutrophils, Lymphocytes, Monocytes, Eosinophils, and Basophils. Dual-level automated sample mixing, cap-piercing closed-tube aspiration, and histogram/scattergram flagging detect blasts, immature granulocytes, and platelet clumps in <45 seconds per EDTA blood tube.',
   descriptionAr:
-    'جهاز تحليل الدم الشامل وتفريق الكريات البيضاء الخماسي (5-Part Diff CBC) الذي يدمج ثلاث تقنيات فيزيائية متكاملة في منصة واحدة عالية السرعة: (1) تقنية المعاوقة الكهربائية لكولتر (Coulter Impedance) الموجهة هيدروديناميكياً لعد كريات الدم الحمراء والصفائح ورسم منحنيات حجمها؛ (2) القياس الطيفي الخالي من السيانيد (SLS-Hemoglobin) عند 540 نانومتر لقياس الهيموغلوبين بدقة؛ (3) التدفق الخلوي بالليزر (Laser Flow Cytometry) الذي يحلل التشتت الأمامي والجانبي للضوء لتفريق الكريات البيضاء الخمس (العدلات، اللمفاويات، الوحيدات، الحمضات، القعدات) ورصد الخلايا غير الناضجة والصفائح المتكتلة في أقل من 45 ثانية لكل أنبوب EDTA.',
+    'جهاز تحليل الدم الشامل وتفريق الكريات البيضاء الخماسي (5-Part Diff CBC) الذي يدمج ثلاث تقنيات فيزيائية متكاملة في منصة واحدة عالية السرعة: (1) تقنية المعاوقة الكهربائية لكولتر (Coulter Impedance) الموجهة هيدروديناميكياً لعد كريات الدم الحمراء والصفائح ورسم منحنيات حجمها؛ (2) القياس الطيفي الخالي من السيانيد (SLS-Hemoglobin) عند 555 نانومتر لقياس الهيموغلوبين بدقة؛ (3) التدفق الخلوي بالليزر (Laser Flow Cytometry) الذي يحلل التشتت الأمامي والجانبي للضوء لتفريق الكريات البيضاء الخمس (العدلات، اللمفاويات، الوحيدات، الحمضات، القعدات) ورصد الخلايا غير الناضجة والصفائح المتكتلة في أقل من 45 ثانية لكل أنبوب EDTA.',
   workflowStepsEn: [
     'Closed-Tube Rack Mixing & Barcode Scan: Load K₂EDTA lavender-top blood tubes into autoloader rack; gentle 360° rocker inversion homogenizes settled erythrocytes without hemolysis',
     'Cap-Piercing Aspiration & Ceramic Shear Splitting: Titanium needle punctures rubber stopper, aspirating ~20 µL whole blood and dividing precise sub-aliquots via ceramic rotary valve',
@@ -36,7 +36,7 @@ export const GENERIC_CBC_HEMATOLOGY_DATA: Instrument = {
     'المزج اللطيف ومسح الباركود: تحميل أنابيب الدم K₂EDTA البنفسجية في الحامل الآلي حيث تُقلب بلطف لضمان تجانس الكريات دون انحلال دموي',
     'الثقب الآلي وتقسيم العينة بصمام السيراميك: تخترق إبرة التيتانيوم الغطاء المطاطي وتسحب 20 ميكرولتر وتقسمها بدقة فائقة عبر صمام سيراميكي إلى قنوات الفحص',
     'عد الكريات الحمراء والصفائح بالمعاوقة: تمر الخلايا فرادى عبر فتحة ياقوتية دقيقة (50–80 ميكرون) فيحدث كل عبور نبضة كهربائية يتناسب ارتفاعها مع حجم الخلية',
-    'القياس الطيفي للهيموغلوبين والتدفق الخلوي الليزري: يقيس كاشف 540 nm الهيموغلوبين، فيما تصنف حزمة الليزر الكريات البيضاء الخمس وتظهرها في مخطط تشتت ثلاثي الأبعاد',
+    'القياس الطيفي للهيموغلوبين والتدفق الخلوي الليزري: يقيس كاشف 555 nm الهيموغلوبين بطريقة SLS، فيما تصنف حزمة الليزر الكريات البيضاء الخمس وتظهرها في مخطط تشتت ثلاثي الأبعاد',
     'ضبط الجودة وتدقيق الإنذارات (Flags): مطابقة محاليل الضبط الثلاثية (Low/Normal/High) وفحص تنبيهات الخلايا الشاذة قبل الترحيل التلقائي لنظام المختبر LIS',
   ],
   components: [
@@ -124,16 +124,16 @@ export const GENERIC_CBC_HEMATOLOGY_DATA: Instrument = {
     },
     {
       id: 'cbc_sls_hb_photometer',
-      nameEn: 'Cyanide-Free SLS-Hemoglobin LED Photometer (540 nm)',
-      nameAr: 'مقياس الهيموغلوبين الطيفي الخالي من السيانيد (540 nm SLS-Hb Photometer)',
-      subtitleEn: 'Eco-safe methemoglobin complex absorbance measuring total Hb per Beer-Lambert law',
-      subtitleAr: 'قياس امتصاص معقد SLS-هيموغلوبين الآمن بيئياً عند 540 نانومتر',
+      nameEn: 'Cyanide-Free SLS-Hemoglobin LED Photometer (555 nm)',
+      nameAr: 'مقياس الهيموغلوبين الطيفي الخالي من السيانيد (555 nm SLS-Hb Photometer)',
+      subtitleEn: 'Eco-safe SLS-hemoglobin complex absorbance measuring total Hb per Beer-Lambert law',
+      subtitleAr: 'قياس امتصاص معقد SLS-هيموغلوبين الآمن بيئياً عند 555 نانومتر',
       roleType: 'core',
       visualKey: 'detector',
       descriptionEn:
-        'Replaces toxic potassium cyanide methods with biodegradable Sodium Lauryl Sulfate (SLS) reagent that rapidly lyses RBCs and oxidizes hemoglobin iron into stable SLS-methemoglobin quantified inside an optical bath at 540 nm.',
+        'Replaces toxic potassium cyanide methods with biodegradable Sodium Lauryl Sulfate (SLS) reagent that rapidly lyses RBCs and oxidizes hemoglobin iron into stable SLS-hemoglobin quantified inside an optical bath at 555 nm (compared with 540 nm in classic HiCN methods).',
       descriptionAr:
-        'يستبدل طريقة سيانيد البوتاسيوم السامة بكاشف SLS الآمن الذي يحلل الكريات الحمراء ويحول الهيموغلوبين خلال ثوانٍ إلى معقد مستقر يقاس امتصاصه الضوئي عند 540 نانومتر.',
+        'يستبدل طريقة سيانيد البوتاسيوم السامة بكاشف SLS الآمن الذي يحلل الكريات الحمراء ويحول الهيموغلوبين خلال ثوانٍ إلى معقد مستقر يقاس امتصاصه الضوئي عند 555 نانومتر (مقارنةً بـ 540 نانومتر في طريقة HiCN الكلاسيكية).',
       informationSections: [
         {
           id: 'safety',
@@ -181,7 +181,7 @@ export const GENERIC_CBC_HEMATOLOGY_DATA: Instrument = {
     { id: 'hs_cbc_sampler', x: 0.22, y: 0.50, componentId: 'cbc_cap_piercing_sampler', labelEn: 'Cap-Piercing Loader', labelAr: 'ساحب الأنابيب المغلق', roleType: 'core' },
     { id: 'hs_cbc_imp', x: 0.46, y: 0.62, componentId: 'cbc_ruby_impedance_bath', labelEn: 'Ruby Impedance Bath', labelAr: 'حجرة المعاوقة الياقوتية', roleType: 'core' },
     { id: 'hs_cbc_flow', x: 0.56, y: 0.34, componentId: 'cbc_laser_flow_cell', labelEn: '633 nm Flow Cell', labelAr: 'خلية التدفق الليزري', roleType: 'core' },
-    { id: 'hs_cbc_hb', x: 0.72, y: 0.55, componentId: 'cbc_sls_hb_photometer', labelEn: '540 nm SLS-Hb Cell', labelAr: 'مقياس الهيموغلوبين', roleType: 'core' },
+    { id: 'hs_cbc_hb', x: 0.72, y: 0.55, componentId: 'cbc_sls_hb_photometer', labelEn: '555 nm SLS-Hb Cell', labelAr: 'مقياس الهيموغلوبين', roleType: 'core' },
     { id: 'hs_cbc_ui', x: 0.80, y: 0.28, componentId: 'cbc_pneumatic_fluidics_ui', labelEn: 'Scattergram & Fluidics', labelAr: 'وحدة التحكم والمخططات', roleType: 'core' },
   ],
 };
@@ -364,8 +364,8 @@ export const GENERIC_CLINICAL_CHEMISTRY_DATA: Instrument = {
   nameAr: 'محلل الكيمياء السريرية الآلي عالي الإنتاجية (Photometric Clinical Chemistry Analyzer)',
   techniqueEn: 'Multi-Wavelength Kinetic/Endpoint Photometry (340–800 nm) & Indirect ISE Electrolytes',
   techniqueAr: 'القياس الطيفي الإنزيمي والحركي متعدد الأطوال الموجية (340–800 nm) وأقطاب الشوارد الانتقائية ISE',
-  taglineEn: '400–800 Photometric Tests/Hour for Liver/Renal Enzymes, Lipid Panels, Glucose, HbA1c & Serum Electrolytes per CLSI C56',
-  taglineAr: '400 إلى 800 اختبار كيميائي/ساعة (أنزيمات الكبد، وظائف الكلية، السكر، الشحوم والشوارد) وفق قانون بير-لامبرت ومعايير CLSI',
+  taglineEn: '400–800 Photometric Tests/Hour for Liver/Renal Enzymes, Lipid Panels, Glucose, HbA1c & Serum Electrolytes (with CLSI C56 HIL Serum Indices)',
+  taglineAr: '400 إلى 800 اختبار كيميائي/ساعة (أنزيمات الكبد، وظائف الكلية، السكر، الشحوم والشوارد) وفق قانون بير-لامبرت ومؤشرات التداخل المصلي CLSI C56 (HIL)',
   descriptionEn:
     'Discrete random-access automated biochemistry workhorse powering routine serum/plasma, urine, and CSF diagnostic panels (ALT, AST, ALP, Creatinine, Urea, Glucose, Cholesterol, Triglycerides, Albumin, Uric Acid). Separate R1 and R2 reagent dispensers pipette precise micro-volumes (1.5–35 µL sample; 100–250 µL reagent) into reusable UV-transparent quartz/PMMA reaction cuvettes bathed in a 37.0 °C thermal incubator. A holographic concave diffraction grating paired with a 12-wavelength photodiode array (340–800 nm) captures real-time enzymatic absorbance kinetics (NADH oxidation at 340 nm) and endpoint chromophores simultaneously, followed by a 7-stage heated cuvette wash tower and automated water-blank verification.',
   descriptionAr:

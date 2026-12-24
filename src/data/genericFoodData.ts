@@ -135,7 +135,7 @@ export const GENERIC_TEXTURE_ANALYZER_DATA: Instrument = {
         'يفصل آلياً مساحات الضغط الأول (A₁) والثاني (A₂) ومساحة الالتصاق السالبة (A₃) مع حفظ حدود القبول لكل وصفة مخبوزات أو ألبان.',
       technicalSpecs: {
         tpaParameters: 'Hardness, Cohesiveness (A₂/A₁), Springiness, Chewiness',
-        standardsLibrary: 'AACC 74-09 (Bread), GMIA Bloom, ISO 11036, ASTM D1384',
+        standardsLibrary: 'AACC 74-09 (Bread), GMIA Bloom, ISO 11036',
       },
       informationSections: [
         {

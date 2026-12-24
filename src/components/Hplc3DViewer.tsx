@@ -1820,7 +1820,7 @@ export const Hplc3DViewer: React.FC<Props> = ({
         { labelEn: 'TEST METHOD', labelAr: 'طريقة نقطة الوميض', val: 'Pensky-Martens Closed Cup' },
         { labelEn: 'TEMP RANGE', labelAr: 'المدى الحراري', val: 'Ambient to 400 °C (±0.1 °C)' },
         { labelEn: 'FLASH SENSORS', labelAr: 'كشف الوميض التلقائي', val: 'Optical + Thermocouple Ring' },
-        { labelEn: 'STANDARDS', labelAr: 'المعايير المعتمدة', val: 'ASTM D93 / ISO 2719 / EP 2.2.4' },
+        { labelEn: 'STANDARDS', labelAr: 'المعايير المعتمدة', val: 'ASTM D93 / ISO 2719' },
       ]
     : isAstmDistillation
     ? [
@@ -4863,7 +4863,7 @@ export const Hplc3DViewer: React.FC<Props> = ({
           titleAr: 'معايرة متعددة النقاط بمحاليل كلوريد الصوديوم المرجعية',
           descEn: 'Automated 100, 300, and 900 mOsm/kg H₂O reference verification with electronic 21 CFR Part 11 audit trails.',
           descAr: 'تأكيد خطية القراءة عند 100 و 300 و 900 mOsm/kg مع حفظ كامل لسجلات المعايرة.',
-          metric1: 'CLSI C34 / USP',
+          metric1: 'USP <785> / EP',
           metric2: 'Auto Calibration',
           icon: CheckCircle2,
         },
@@ -5215,7 +5215,7 @@ export const Hplc3DViewer: React.FC<Props> = ({
           descEn: 'Snaps shut and cuts heater power if persistent combustion occurs, safeguarding biodiesel, lube oil, and solvent QC.',
           descAr: 'يغلق الكأس ويخمد أي اشتعال مستمر تلقائياً لضمان أمان فحص الديزل والمذيبات والأسفلت.',
           metric1: 'Auto Snuff Lid',
-          metric2: 'EP 2.2.4 / GHS CLP',
+          metric2: 'ISO 2719 / GHS CLP',
           icon: ShieldCheck,
         },
       ]
@@ -6674,7 +6674,7 @@ export const Hplc3DViewer: React.FC<Props> = ({
         { featureEn: 'Sample Aliquot Volume', featureAr: 'حجم العينة المطلوب', val: '20 – 50 µL Direct Micro-Sample Tube' },
         { featureEn: 'Analysis Turnaround Time', featureAr: 'زمن التحليل الفردي', val: '45 – 75 Seconds per Run' },
         { featureEn: 'Calibration Traceability', featureAr: 'معايرة المحاليل المرجعية', val: '100, 300 & 900 mOsm/kg NIST NaCl Standards' },
-        { featureEn: 'Regulatory Compliance', featureAr: 'الامتثال الدستوري القياسي', val: 'USP <785>, EP 2.2.35, CLSI C34-A' },
+        { featureEn: 'Regulatory Compliance', featureAr: 'الامتثال الدستوري القياسي', val: 'USP <785>, EP 2.2.35' },
       ]
     : isPowderFlowTester
     ? [
@@ -6755,7 +6755,7 @@ export const Hplc3DViewer: React.FC<Props> = ({
         { featureEn: 'Test Procedures & Ramp', featureAr: 'إجراءات التدرج الحراري', val: 'Proc. A (5–6 °C/min) & Proc. B (1.0–1.5 °C/min)' },
         { featureEn: 'Flash Ignition & Detection', featureAr: 'الإشعال وكشف الوميض', val: 'Electric Coil/Gas Igniter + Dual Ion/Thermal Sensor' },
         { featureEn: 'Barometric Compensation', featureAr: 'تصحيح الضغط الجوي', val: 'Integrated Barometer Correcting to 101.3 kPa' },
-        { featureEn: 'Standard Methods', featureAr: 'المعايير المعتمدة', val: 'ASTM D93, ISO 2719, EP 2.2.4, IP 34' },
+        { featureEn: 'Standard Methods', featureAr: 'المعايير المعتمدة', val: 'ASTM D93, ISO 2719, IP 34' },
       ]
     : isAstmDistillation
     ? [
@@ -7760,7 +7760,7 @@ export const Hplc3DViewer: React.FC<Props> = ({
     if (isTurbidityMeter) return isArabic ? 'مقياس عكارة المياه النفيلومتري بالليزر 90° (EPA 180.1 / ISO 7027 / USP <855>)' : 'Nephelometric 90° Scattering Turbidity & Haze Meter (EPA 180.1 / ISO 7027)';
     if (isXrfAnalyzer) return isArabic ? 'مطياف الأشعة السينية المشتت للطاقة لتحليل الكبريت والمعادن (ED-XRF / ASTM D4294)' : 'Energy-Dispersive X-Ray Fluorescence Spectrometer (ED-XRF — ASTM D4294 / EPA 6200)';
     if (isBombCalorimeter) return isArabic ? 'المسعر الحراري الأكسجيني الأيزوبيريبولي للوقود والأغذية (ASTM D240 / D5865)' : 'Isoperibol High-Pressure Oxygen Bomb Calorimeter (ASTM D240 / D5865 / ISO 9831)';
-    if (isFlashPointTester) return isArabic ? 'جهاز اختبار نقطة الوميض بالكأس المغلق لبنسكي-مارتنز (ASTM D93 / EP 2.2.4)' : 'Automated Pensky-Martens Closed-Cup Flash Point Tester (ASTM D93 / ISO 2719)';
+    if (isFlashPointTester) return isArabic ? 'جهاز اختبار نقطة الوميض بالكأس المغلق لبنسكي-مارتنز (ASTM D93 / ISO 2719)' : 'Automated Pensky-Martens Closed-Cup Flash Point Tester (ASTM D93 / ISO 2719)';
     if (isAstmDistillation) return isArabic ? 'جهاز التقطير الجوي الآلي للمشتقات النفطية (ASTM D86 / ISO 3405)' : 'Automated Atmospheric Distillation Analyzer (ASTM D86 / ISO 3405)';
     if (isPourCloudPoint) return isArabic ? 'جهاز نقطة الانسكاب والتغيم والانسداد البارد للوقود (ASTM D97 / D2500 / D6371)' : 'Automated Pour Point, Cloud Point & CFPP Cryo Analyzer (ASTM D97 / D2500 / D6371)';
     if (isRvpVaporPressure) return isArabic ? 'محلل ضغط البخار الجاف للوقود والنفط الخام (Mini-RVP ASTM D5191)' : 'Mini-Method Reid Vapor Pressure (DVPE) Analyzer (ASTM D5191 / D6378)';

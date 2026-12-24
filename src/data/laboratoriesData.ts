@@ -1234,7 +1234,7 @@ export const LABORATORIES_DATA: Laboratory[] = [
           'Differential Scanning Calorimeter (DSC Thermal Analyzer — USP <891> / ASTM D3418 / ISO 11357)',
           'Oscillating U-Tube Density/RI Meter (USP <841>/<831>) & Mini-Method RVP Vapor Pressure Analyzer (ASTM D5191/D6378)',
           'Cryogenic Pour, Cloud Point & CFPP Analyzer (ASTM D97/D2500/D6371) & Automatic 589 nm Polarimeter (USP <781>)',
-          'Freezing-Point Micro-Osmometer (USP <785> / CLSI C34) & Video Optical Automatic Melting Point Apparatus (USP <741>)',
+          'Freezing-Point Micro-Osmometer (USP <785> / EP 2.2.35) & Video Optical Automatic Melting Point Apparatus (USP <741>)',
         ],
         industryDiscrepancies: [
           {

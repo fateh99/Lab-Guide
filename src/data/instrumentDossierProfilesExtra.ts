@@ -2418,7 +2418,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
       'يعتمد على قانون الخصائص الجمعية للمحاليل حيث ينخفض تجمد الماء بمقدار 1.858 °C لكل أسمول واحد مذاب في الكيلوغرام (Osm = ΔTf / 1.858 × 1000). يُبرّد الجهاز العينة فائقاً إلى −7 °C ثم يحرض التبلور بسلك مهتز لقراءة هضبة التجمد بدقة ±0.001 °C.',
     physicochemicalPrincipleEn:
       'Governed by Raoult’s colligative freezing-point depression (ΔTf = Kf · mOsm, Kf = 1.858 °C·kg/mol), thermoelectric Peltier supercooling to −7 °C plus solenoid ice nucleation captures the true exothermic equilibrium plateau.',
-    governingStandards: ['USP <785>', 'EP 2.2.35', 'CLSI C34', 'ISO 15189'],
+    governingStandards: ['USP <785>', 'EP 2.2.35', 'ISO 15189'],
     keyApplications: [
       {
         sectorAr: 'الحقن الوريدية والقطرات العينية الدوائية (USP <785>)',
@@ -2442,7 +2442,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
           'كشف التسمم بالكحوليات السامة (الميثانول والإيثيلين غليكول) عبر الفجوة الأسموزية لأن طريقة التجمد تقيس المتطايرات، إضافة لضبط مشروبات الإماهة الفموية ORS.',
         descriptionEn:
           'Detecting toxic alcohol ingestion via clinical serum osmolal gap (cryoscopy accurately senses volatiles) and verifying oral rehydration / sports beverage tonicity.',
-        standardCode: 'CLSI C34 / ISO 15189',
+        standardCode: 'USP <785> / ISO 15189',
       },
     ],
     operationalCapabilities: [
@@ -2809,12 +2809,12 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
     preciseDefinitionAr:
       'جهاز قياس نقطة الوميض بالكأس المغلق الآلي بنظام بنسكي–مارتنز (Automated Pensky-Martens Closed-Cup Flash Point Tester) هو جهاز سلامة بتروكيميائية ودوائية يحدد أدنى درجة حرارة تُصدر فيها العينة بخاراً كافياً للاشتعال اللحظي عند ملامسة شرارة أو شعلة معايرة.',
     preciseDefinitionEn:
-      'An Automated Pensky-Martens Closed-Cup Flash Point Tester (ambient to 405 °C) determining minimum ignitable vapor temperature under controlled heating and stirring with barometric correction per ASTM D93, ISO 2719, and EP 2.2.4.',
+      'An Automated Pensky-Martens Closed-Cup Flash Point Tester (ambient to 405 °C) determining minimum ignitable vapor temperature under controlled heating and stirring with barometric correction per ASTM D93 and ISO 2719.',
     physicochemicalPrincipleAr:
       'تُسخّن عينة سعتها 75 mL داخل كأس نحاسي مغلق مع تقليب مستمر لتكوين خليط بخار-هواء متوازن. عند كل فاصل حراري تفتح بوابة الكأس وتنخفض شعلة الغاز أو السلك الكهربائي المتوهج لمدة ثانية واحدة حتى يلتقط مستشعر التأين أو الثرموكبل لحظة الوميض وتُصحح القراءة بالضغط الجوي عبر T_c = T_o + 0.25·(101.3 − P_kPa).',
     physicochemicalPrincipleEn:
       'Maintains a 75 mL sample in a stirred enclosed brass cup at 5.5 °C/min (Proc A) or 1.3 °C/min (Proc B), periodically dipping an electric or gas igniter; an ionization detector captures flame front formation and corrects T_obs to 101.3 kPa.',
-    governingStandards: ['ASTM D93', 'ISO 2719', 'EP 2.2.4', 'UN GHS HazMat'],
+    governingStandards: ['ASTM D93', 'ISO 2719', 'UN GHS HazMat'],
     keyApplications: [
       {
         sectorAr: 'مصافي التكرير، الديزل، الطيران وزيوت التشحيم (ASTM D93 / ISO 2719)',
@@ -2829,7 +2829,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
         standardCode: 'ASTM D93 Proc A & B',
       },
       {
-        sectorAr: 'المذيبات الصيدلانية والكيماويات والزيوت النباتية (EP 2.2.4 / UN GHS)',
+        sectorAr: 'المذيبات الصيدلانية والكيماويات والزيوت النباتية (ISO 2719 / UN GHS)',
         sectorEn: 'Pharma Solvents, Flavor Extracts & UN Transport Classification',
         icon: '⚠️',
         titleAr: 'تصنيف خطورة الاشتعال للشحن والتخزين الدوائي (GHS Categories 1–3)',
@@ -2838,7 +2838,7 @@ export const EXTRA_INSTRUMENT_PROFILES: Record<string, InstrumentProfileData> = 
           'تحديد فئة خطورة النقل للمذيبات والراتنجات والمستخلصات العطرية والتحقق من إزالة الهكسان المتبقي في الزيوت النباتية المستخلصة بالمذيبات.',
         descriptionEn:
           'Assigning UN GHS Flammable Liquid categories for chemical logistics and detecting residual extraction hexane in commercial edible oils.',
-        standardCode: 'ISO 2719 / EP 2.2.4 / UN GHS',
+        standardCode: 'ISO 2719 / UN GHS',
       },
     ],
     operationalCapabilities: [

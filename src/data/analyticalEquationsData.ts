@@ -6681,7 +6681,7 @@ const INSTRUMENT_EQUATIONS_BY_ID: Record<string, InstrumentEquationSpec[]> = {
       id: 'osmometer_cryoscopic_eq',
       titleAr: 'معادلة خفض نقطة التجمد للأسمولية الكلية (USP <785>)',
       titleEn: 'Cryoscopic Freezing-Point Osmolality Equation (USP <785>)',
-      compendialRef: 'USP <785> / EP 2.2.35 / CLSI C34',
+      compendialRef: 'USP <785> / EP 2.2.35',
       summaryAr:
         'تحوّل مقدار انخفاض نقطة التجمد ΔTf المقاس بدقة ±0.001 °C إلى التركيز الأسموزي الكلي بوحدة mOsm/kg H₂O للتحقق من تساوي التوتر للحقن والقطرات العينية.',
       summaryEn:
@@ -7412,7 +7412,7 @@ const INSTRUMENT_EQUATIONS_BY_ID: Record<string, InstrumentEquationSpec[]> = {
       id: 'astm_d93_barometric_eq',
       titleAr: 'معادلة تصحيح الضغط الجوي لنقطة الوميض بالكأس المغلق (ASTM D93 / ISO 2719)',
       titleEn: 'ASTM D93 Barometric-Corrected Closed-Cup Flash Point',
-      compendialRef: 'ASTM D93 / ISO 2719 / EP 2.2.4',
+      compendialRef: 'ASTM D93 / ISO 2719',
       summaryAr:
         'تصحح درجة حرارة الوميض المرصودة T_o في الكأس المغلق من الضغط الجوي المحلي للمختبر إلى الضغط البحري القياسي 101.3 kPa لتفادي فروق الارتفاع الجغرافي.',
       summaryEn:

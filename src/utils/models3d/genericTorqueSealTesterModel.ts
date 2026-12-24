@@ -30,7 +30,7 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     roleEn:
       'Circular clamping chuck equipped with four knurled rubber-tipped pegs locking the capped pharmaceutical bottle firmly against torque twist.',
     specsAr: '4 أصابع تثبيت محززة • مدى أقطار واسع • عبوة اختبارية',
-    specsEn: '4-Peg Rubber Chuck • Wide Bottle Grip • USP <671>',
+    specsEn: '4-Peg Rubber Chuck • Wide Bottle Grip • ASTM D2063',
     accentHex: '#0D9488',
     explodeOffset: [-0.14, 0.04, 0.22],
   },
@@ -68,8 +68,8 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
       'مقياس ميكرومتر رقمي فائق الدقة لفحص سماكة رقائق الألمنيوم (µm)، متصل بشاشة عرض رقمية موحدة تقرأ N·m وN وµm.',
     roleEn:
       'Precision digital foil micrometer gauge (µm) paired with the unified front readout reporting cap torque (N·m), peel force (N), and foil thickness.',
-    specsAr: 'N·m / N / µm • USP <671> • دقة ميكرومترية 1 µm',
-    specsEn: 'N·m / N / µm Readout • Digital Foil Gauge • USP <671>',
+    specsAr: 'N·m / N / µm • ASTM D2063 / F88 • دقة ميكرومترية 1 µm',
+    specsEn: 'N·m / N / µm Readout • Digital Foil Gauge • ASTM D2063 / F88',
     accentHex: '#0284C7',
     explodeOffset: [0.14, 0.02, 0.22],
   },
@@ -99,7 +99,7 @@ function createTorqueScreenTexture(): THREE.CanvasTexture {
     ctx.fillRect(18, 18, 444, 34);
     ctx.fillStyle = '#f8fafc';
     ctx.font = 'bold 16px ui-monospace, monospace';
-    ctx.fillText('TORQUE • SEAL • FOIL   |   USP <671>', 26, 40);
+    ctx.fillText('TORQUE • SEAL • FOIL   |   ASTM D2063', 26, 40);
 
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 34px ui-monospace, monospace';

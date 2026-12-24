@@ -4,12 +4,12 @@ export const WATER_ACTIVITY_METER_DATA: Instrument = {
   "id": "generic_water_activity_meter",
   "nameEn": "Chilled-Mirror Dew-Point Water Activity Meter (aw)",
   "nameAr": "جهاز قياس النشاط المائي بالمرآة المبرّدة ونقطة الندى (aw)",
-  "techniqueEn": "Chilled-Mirror Dew-Point / USP <1112> / ISO 18787",
-  "techniqueAr": "المرآة المبردة ونقطة الندى (USP <1112> / ISO 18787)",
+  "techniqueEn": "Chilled-Mirror Dew-Point / USP <922> / <1112> / ISO 18787",
+  "techniqueAr": "المرآة المبردة ونقطة الندى (USP <922> / <1112> / ISO 18787)",
   "taglineEn": "Primary thermodynamic water activity (0.030–1.000 aw) for microbial growth & moisture stability control",
   "taglineAr": "قياس ترموديناميكي أولي للنشاط المائي (0.030–1.000 aw) لضبط النمو الميكروبي وثبات الصياغات الجافة والغذائية",
-  "descriptionEn": "A chilled-mirror dew-point analyzer measuring free, thermodynamically available water (aw = p/p0) inside sealed pharmaceutical capsules, lyophilized powders, cosmetics, and dry/semi-moist food products. Unlike total moisture (%LOD), aw predicts microbial proliferation limits (aw > 0.60) and capsule shell brittleness per USP <1112> and ISO 18787.",
-  "descriptionAr": "محلل نقطة الندى بالمرآة المبردة لقياس النشاط المائي الحر المتاح ميكروبيولوجياً وكيميائياً (aw = p/p0) داخل الكبسولات، المساحيق الجافة، المستحضرات التجميلية، والأغذية المجففة. يتنبأ مباشرة بحدود نمو الفطور والبكتيريا (aw > 0.60) وتقصف أغلفة الجيلاتين وفق USP <1112> و ISO 18787.",
+  "descriptionEn": "A chilled-mirror dew-point analyzer measuring free, thermodynamically available water (aw = p/p0) inside sealed pharmaceutical capsules, lyophilized powders, cosmetics, and dry/semi-moist food products. Unlike total moisture (%LOD), aw predicts microbial proliferation limits (aw > 0.60) and capsule shell brittleness per USP <922>, USP <1112>, and ISO 18787.",
+  "descriptionAr": "محلل نقطة الندى بالمرآة المبردة لقياس النشاط المائي الحر المتاح ميكروبيولوجياً وكيميائياً (aw = p/p0) داخل الكبسولات، المساحيق الجافة، المستحضرات التجميلية، والأغذية المجففة. يتنبأ مباشرة بحدود نمو الفطور والبكتيريا (aw > 0.60) وتقصف أغلفة الجيلاتين وفق USP <922> و USP <1112> و ISO 18787.",
   "workflowStepsEn": [
     "Verify instrument accuracy with certified saturated salt verification standards (e.g., 0.753 NaCl, 0.250 LiCl).",
     "Fill disposable sample cup half-full (flat layer, avoiding rim contamination) and lock inside the sealed chamber.",
@@ -325,11 +325,11 @@ export const OSMOMETER_DATA: Instrument = {
   "nameEn": "Freezing-Point Depression Micro-Osmometer",
   "nameAr": "جهاز قياس الأسمولية بخفض نقطة التجمد (Micro-Osmometer)",
   "techniqueEn": "Freezing-Point Cryoscopy / USP <785> / EP 2.2.35",
-  "techniqueAr": "تعيين الأسمولية بانخفاض نقطة التجمد (USP <785> / EP 2.2.35 / CLSI C34)",
+  "techniqueAr": "تعيين الأسمولية بانخفاض نقطة التجمد (USP <785> / EP 2.2.35)",
   "taglineEn": "Isotonicity & osmolality verification (0–4000 mOsm/kg) for parenterals, eye drops, serum, & sports drinks",
   "taglineAr": "ضبط توتر المحاليل (0–4000 mOsm/kg) للحقن الوريدية والقطرات العينية والمصل السريري والمشروبات الغذائية",
   "descriptionEn": "A cryoscopic freezing-point depression micro-osmometer requiring only 20–50 µL of liquid sample. By supercooling the sample to −7 °C and triggering instant ice nucleation, it reads the exothermic heat-of-fusion freezing plateau via a high-precision thermistor probe to verify isotonicity (270–310 mOsm/kg) per USP <785> and EP 2.2.35.",
-  "descriptionAr": "جهاز قياس الأسمولية بالاعتماد على انخفاض نقطة التجمد (ΔTf = Kf · Osm) لعينات صغيرة الحجم (20–50 ميكرولتر). يبرد العينة فائقاً حتى −7 °C ثم يحرض التبلور اللحظي ويلتقط هضبة حرارة التجمد بدقة الألف من الدرجة للتحقق من تساوي التوتر (270–310 mOsm/kg) للحقن والقطرات العينية والمصول وفق USP <785> و CLSI C34.",
+  "descriptionAr": "جهاز قياس الأسمولية بالاعتماد على انخفاض نقطة التجمد (ΔTf = Kf · Osm) لعينات صغيرة الحجم (20–50 ميكرولتر). يبرد العينة فائقاً حتى −7 °C ثم يحرض التبلور اللحظي ويلتقط هضبة حرارة التجمد بدقة الألف من الدرجة للتحقق من تساوي التوتر (270–310 mOsm/kg) للحقن والقطرات العينية والمصول وفق USP <785> و EP 2.2.35.",
   "workflowStepsEn": [
     "Calibrate across multi-point NIST NaCl reference standards (e.g., 100, 290, 850 mOsm/kg H2O).",
     "Pipette exact 20 µL or 50 µL bubble-free aliquot into a clean disposable polypropylene sample microtube.",
@@ -425,7 +425,7 @@ export const OSMOMETER_DATA: Instrument = {
       "descriptionEn": "Single-use flame-sealed ampoules prevent evaporative concentration drift, guaranteeing strict bracketing around isotonic 290 mOsm/kg formulations and clinical serum assays.",
       "descriptionAr": "تمنع الأمبولات المختومة التبخر المغير للتركيز وتضمن تحققاً موثوقاً حول نقطة التوتر الفيزيولوجي 290 mOsm/kg.",
       "technicalSpecs": {
-        "compliance": "USP <785> / EP 2.2.35 / CLSI C34"
+        "compliance": "USP <785> / EP 2.2.35"
       },
       "informationSections": [
         {
@@ -954,13 +954,13 @@ export const SUBVISIBLE_PARTICLE_COUNTER_DATA: Instrument = {
 export const TORQUE_SEAL_TESTER_DATA: Instrument = {
   "id": "generic_torque_seal_tester",
   "nameEn": "Digital Cap Torque, Peel/Seal Strength & Foil Thickness Tester",
-  "nameAr": "جهاز قياس عزم أغطية العبوات ومتانة اللحام وسماكة القصدير (USP <671>)",
+  "nameAr": "جهاز قياس عزم أغطية العبوات ومتانة اللحام وسماكة القصدير (ASTM D2063 / F88)",
   "techniqueEn": "Container Closure Torque, ASTM F88 Seal Peel & Micrometry",
   "techniqueAr": "اختبار عزم الغلق (ASTM D2063)، متانة اللحام (ASTM F88) وسماكة الرقائق",
   "taglineEn": "Evaluates CRC bottle opening/application torque, pouch/blister heat-seal peel force, & foil thickness",
   "taglineAr": "قياس عزم فتح وإحكام أغطية العبوات، قوة تقشير اللحام الحراري للأكياس والأشرطة، وسماكة الألمنيوم والتغليف الدوائي والغذائي",
-  "descriptionEn": "A dual-station packaging QC platform pairing a digital bidirectional cap torque gauge (ASTM D2063 / USP <671>) with a 90°/180° motorized heat-seal peel strength tester (ASTM F88) and ball-anvil foil micrometer. Used across pharmaceutical bottles/blisters, food retort pouches, and lubricant/solvent container closures.",
-  "descriptionAr": "محطة فحص متكاملة لجودة مواد التعبئة والتغليف، تجمع بين مقياس عزم الأغطية اللولبية الرقمي (فتح/إغلاق وفق ASTM D2063 و USP <671>)، وجهاز شد وقشر اللحام الحراري للأشرطة والأكياس (ASTM F88)، وميكرومتر قياس سماكة رقائق الألمنيوم وPVC في الصناعات الدوائية والغذائية والكيماوية.",
+  "descriptionEn": "A dual-station packaging QC platform pairing a digital bidirectional cap torque gauge (ASTM D2063) with a 90°/180° motorized heat-seal peel strength tester (ASTM F88) and ball-anvil foil micrometer. Supports broader pharmaceutical container-closure qualification alongside USP <671> performance testing.",
+  "descriptionAr": "محطة فحص متكاملة لجودة مواد التعبئة والتغليف، تجمع بين مقياس عزم الأغطية اللولبية الرقمي (فتح/إغلاق وفق ASTM D2063)، وجهاز شد وقشر اللحام الحراري للأشرطة والأكياس (ASTM F88)، وميكرومتر قياس سماكة رقائق الألمنيوم وPVC الداعمة لاختبارات أداء العبوات الدوائية (ضمن إطار USP <671>).",
   "workflowStepsEn": [
     "Clamp bottle squarely between the four rubberized chuck pegs and zero the torque sensor.",
     "Twist cap smoothly at constant angular motion to capture peak Release/Bridge Torque (N·m or lbf·in).",
@@ -1056,7 +1056,7 @@ export const TORQUE_SEAL_TESTER_DATA: Instrument = {
       "descriptionEn": "Monitors torque relaxation over ICH stability months—verifying desiccant canister closures and induction seals retain moisture-barrier force.",
       "descriptionAr": "يتابع ارتخاء عزم الأغطية على مدار أشهر الثباتية لضمان بقاء حاجز الرطوبة سليماً.",
       "technicalSpecs": {
-        "compliance": "USP <671> / ASTM F88 / ASTM D2063"
+        "compliance": "ASTM D2063 / ASTM F88 (Packaging QC; USP <671> context)"
       },
       "informationSections": [
         {
@@ -1744,12 +1744,12 @@ export const FLASH_POINT_TESTER_DATA: Instrument = {
   "id": "generic_flash_point_tester",
   "nameEn": "Automated Pensky-Martens Closed-Cup Flash Point Tester",
   "nameAr": "جهاز قياس نقطة الوميض بالكأس المغلق الآلي (Pensky-Martens ASTM D93)",
-  "techniqueEn": "Pensky-Martens Closed Cup / ASTM D93 / ISO 2719 / EP 2.2.4",
-  "techniqueAr": "قياس نقطة الوميض بالكأس المغلق (ASTM D93 / ISO 2719 / EP 2.2.4)",
+  "techniqueEn": "Pensky-Martens Closed Cup / ASTM D93 / ISO 2719",
+  "techniqueAr": "قياس نقطة الوميض بالكأس المغلق (ASTM D93 / ISO 2719)",
   "taglineEn": "Determines lowest ignition flash temperature (to 400 °C) for fuels, lube oils, pharma solvents, & edible oils",
   "taglineAr": "تحديد أدنى درجة حرارة وميض واشتعال للمذيبات الصيدلانية، الديزل، زيوت التشحيم، والأغذية الدهنية بدقة معيارية",
-  "descriptionEn": "An automated Pensky-Martens closed-cup flash point analyzer operating up to 400 °C under programmable heating ramps (5–6 °C/min Method A; 1.0–1.5 °C/min Method B) with standardized twin-paddle stirring, dual electric/gas ignition source, ionization flash ring detector, and built-in barometric pressure compensation to 101.3 kPa per ASTM D93, ISO 2719, and EP 2.2.4.",
-  "descriptionAr": "جهاز قياس نقطة الوميض بالكأس المغلق (Pensky-Martens Closed-Cup) يعمل حتى 400 °C بمعدلات تسخين قياسية (5–6 °C/min للطريقة A أو 1–1.5 °C/min للطريقة B) مع خلاط ذي شفرتين وإشعال مزدوج (شعلة غاز أو سلك كهربائي)، وكاشف وميض أيوني مع تصحيح آلي للضغط الجوي وفق ASTM D93 و ISO 2719 و EP 2.2.4 لتقييم سلامة الوقود والمذيبات والمستخلصات الزيتية.",
+  "descriptionEn": "An automated Pensky-Martens closed-cup flash point analyzer operating up to 400 °C under programmable heating ramps (5–6 °C/min Method A; 1.0–1.5 °C/min Method B) with standardized twin-paddle stirring, dual electric/gas ignition source, ionization flash ring detector, and built-in barometric pressure compensation to 101.3 kPa per ASTM D93 and ISO 2719.",
+  "descriptionAr": "جهاز قياس نقطة الوميض بالكأس المغلق (Pensky-Martens Closed-Cup) يعمل حتى 400 °C بمعدلات تسخين قياسية (5–6 °C/min للطريقة A أو 1–1.5 °C/min للطريقة B) مع خلاط ذي شفرتين وإشعال مزدوج (شعلة غاز أو سلك كهربائي)، وكاشف وميض أيوني مع تصحيح آلي للضغط الجوي وفق ASTM D93 و ISO 2719 لتقييم سلامة الوقود والمذيبات والمستخلصات الزيتية.",
   "workflowStepsEn": [
     "Fill clean dry brass cup exactly to internal etched fill line (~75 mL) with chilled or ambient liquid fuel/solvent.",
     "Mount cover assembly with synchronized stirrer, shutter gate, igniter arm, and Pt100 sample probe.",
@@ -1844,7 +1844,7 @@ export const FLASH_POINT_TESTER_DATA: Instrument = {
       "descriptionEn": "Flash point determines whether solvents, extracts, and fuels fall into GHS Flammable Category 1 (< 23 °C, BP ≤ 35 °C), Category 2 (< 23 °C), or Category 3 (23–60 °C).",
       "descriptionAr": "يحدد الجهاز تصنيف المواد الكيميائية القابلة للاشتعال للشحن والتخزين الآمن في المستودعات.",
       "technicalSpecs": {
-        "compliance": "ASTM D93 / ISO 2719 / EP 2.2.4 / UN GHS"
+        "compliance": "ASTM D93 / ISO 2719 / UN GHS"
       },
       "informationSections": [
         {

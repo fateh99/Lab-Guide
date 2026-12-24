@@ -508,7 +508,7 @@ export const PhysicalTestingOverviewModal: React.FC<Props> = ({
       case 'generic_osmometer':
         return {
           titleEn: 'Freezing-Point Depression Micro-Osmometry (USP <785> / EP 2.2.35)',
-          titleAr: 'قياس الأسمولية بخفض نقطة التجمد (USP <785> / CLSI C34)',
+          titleAr: 'قياس الأسمولية بخفض نقطة التجمد (USP <785> / EP 2.2.35)',
           subtitleEn: 'Colligative Cryoscopy & Parenteral Isotonicity Control',
           subtitleAr: 'الخواص الجمعية والتبريد الفائق لضبط توتر الحقن والمصول السريرية',
           equationTitleEn: 'Raoult Cryoscopic Osmolality Formula',
@@ -1080,7 +1080,7 @@ export const PhysicalTestingOverviewModal: React.FC<Props> = ({
                   },
                   {
                     color: 'text-rose-500',
-                    titleAr: 'المختبرات السريرية والمشروبات الرياضية (CLSI C34)',
+                    titleAr: 'المختبرات السريرية والمشروبات الرياضية (USP <785>)',
                     titleEn: 'Clinical Serum/Urine Osmolality & Beverage QC',
                     descAr: 'تقييم الفجوة الأسموزية في المصل لكشف الكحوليات السامة ومراقبة مشروبات الإماهة.',
                     descEn: 'Detecting toxic alcohols via clinical serum osmolal gap and profiling isotonic sports drinks.',

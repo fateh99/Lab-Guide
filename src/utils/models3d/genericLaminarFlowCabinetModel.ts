@@ -78,11 +78,11 @@ export const partsMeta: Record<string, Instrument3DPartMetadata> = {
     nameAr: 'لوحة التحكم العلوية ومروحة الدفع',
     nameEn: 'Control Panel & Blower Plenum — 0.45 / 0.36 m/s',
     roleAr:
-      'وحدة التحكم الرقمية ومروحة الدفع العلوية التي تضبط سرعات التدفق الصفائحي (0.45 m/s Inflow / 0.36 m/s Downflow) ومراقبة انسداد المرشح.',
+      'وحدة التحكم الرقمية ومروحة الدفع العلوية لكابينة BSC Class II A2 التي تراقب سرعة السحب الأمامي (0.45 m/s Inflow؛ الحد الأدنى ≥ 0.40 m/s في EN 12469 و ≥ 0.50 m/s في NSF/ANSI 49) والتدفق السفلي (0.36 m/s Downflow)، علماً أن سرعة التدفق الصفائحي في كابينة LAF هي 0.45 m/s (±20%).',
     roleEn:
-      'Upper angled control fascia and EC blower plenum displaying certified inflow (0.45 m/s) and laminar downflow (0.36 m/s) velocities.',
-    specsAr: '0.45 m/s Inflow • 0.36 m/s Downflow • EN 12469',
-    specsEn: '0.45 m/s Inflow • 0.36 m/s Downflow • EC Blower',
+      'Upper angled control fascia and EC blower plenum for BSC Class II A2 displaying inflow (0.45 m/s; min ≥ 0.40 m/s under EN 12469 / ≥ 0.50 m/s under NSF/ANSI 49) and downflow (0.36 m/s) velocities (whereas LAF unidirectional flow is 0.45 m/s ±20%).',
+    specsAr: 'Inflow 0.45 m/s • Downflow 0.36 m/s • EN 12469',
+    specsEn: 'Inflow 0.45 m/s • Downflow 0.36 m/s • EN 12469 / EC Blower',
     accentHex: '#0284C7',
     explodeOffset: [0, 0.14, 0.20],
   },
