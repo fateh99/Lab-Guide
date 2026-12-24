@@ -32,23 +32,23 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
   const { isMobile } = useResponsiveViewport();
 
   return (
-    <div className="relative z-10 w-full min-h-full flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-20 sm:pb-14 max-w-7xl mx-auto transition-colors duration-200">
+    <div className="relative z-10 w-full min-h-full flex flex-col justify-between px-4 sm:px-6 lg:px-8 pt-2 sm:pt-5 pb-4 sm:pb-8 max-w-7xl mx-auto transition-colors duration-200">
 
       {/* Hero Header Section */}
-      <div className={`flex flex-col items-center text-center mt-1 sm:mt-4 max-w-3xl mx-auto w-full ${isMobile ? 'min-h-[calc(100dvh-132px)] justify-center pb-2' : ''}`}>
-        
+      <div className="flex-1 flex flex-col items-center justify-center text-center max-w-3xl mx-auto w-full py-1 sm:py-3">
+
         {/* Hero Core Block with Centered Biotech Emblem Watermark */}
-        <div className="relative isolate flex flex-col items-center w-full py-5 sm:py-8">
+        <div className="relative isolate flex flex-col items-center w-full py-2.5 sm:py-7">
           <img
             src="/biotech-emblem.png"
             alt=""
             aria-hidden="true"
             draggable={false}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[390px] aspect-square object-contain pointer-events-none select-none z-0 opacity-[0.18] mix-blend-multiply dark:opacity-[0.16] dark:mix-blend-screen"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[270px] sm:w-[370px] max-w-[88vw] aspect-square object-contain pointer-events-none select-none z-0 bg-transparent border-0 opacity-[0.14] mix-blend-multiply dark:opacity-[0.13] dark:mix-blend-screen [mask-image:radial-gradient(circle,black_50%,transparent_74%)] [-webkit-mask-image:radial-gradient(circle,black_50%,transparent_74%)]"
           />
 
           {/* Clean typographic kicker harmonized with emblem */}
-          <p className="relative z-10 inline-flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-teal-800 dark:text-teal-300 tracking-tight mb-3.5 sm:mb-4 clinical-stagger-item">
+          <p className="relative z-10 inline-flex items-center gap-1.5 sm:gap-2 text-[11.5px] sm:text-[13px] font-semibold text-teal-800 dark:text-teal-300 tracking-tight mb-2 sm:mb-3.5 clinical-stagger-item">
             <Sparkles className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400 shrink-0" />
             <span>
               {isAr
@@ -59,7 +59,7 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
 
           {/* Headline */}
           <h1
-            className="relative z-10 text-[1.95rem] sm:text-5xl lg:text-[3.4rem] font-black text-[#0f172a] dark:text-white tracking-tight leading-[1.22] mb-3.5 sm:mb-4 clinical-stagger-item [text-wrap:balance]"
+            className="relative z-10 text-[1.72rem] sm:text-5xl lg:text-[3.4rem] font-black text-[#0f172a] dark:text-white tracking-tight leading-[1.2] sm:leading-[1.22] mb-2.5 sm:mb-4 clinical-stagger-item [text-wrap:balance]"
             style={{ '--stagger-index': 1 } as React.CSSProperties}
           >
             {isAr ? (
@@ -81,7 +81,7 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
 
           {/* Subtitle */}
           <p
-            className="relative z-10 text-sm sm:text-base lg:text-lg font-medium text-[#334155] dark:text-slate-200 max-w-2xl leading-relaxed mb-6 sm:mb-7 clinical-stagger-item"
+            className="relative z-10 text-[13px] sm:text-base lg:text-lg font-medium text-[#334155] dark:text-slate-200 max-w-2xl leading-[1.55] sm:leading-relaxed mb-4 sm:mb-7 clinical-stagger-item"
             style={{ '--stagger-index': 2 } as React.CSSProperties}
           >
             {isAr
@@ -97,7 +97,7 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
             <button
               data-tour="landing-3d-start"
               onClick={onStartSimulation}
-              className="adaptive-hover-btn shiny-spec-badge w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#0B3C5D] via-sky-700 to-teal-600 hover:from-[#0E4D75] hover:via-sky-600 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-teal-900/20 dark:shadow-teal-500/15 border border-cyan-400/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+              className="adaptive-hover-btn shiny-spec-badge w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-[#0B3C5D] via-sky-700 to-teal-600 hover:from-[#0E4D75] hover:via-sky-600 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-teal-900/20 dark:shadow-teal-500/15 border border-cyan-400/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
             >
               <span>{isAr ? 'ابدأ الجولة المخبرية التفاعلية' : 'Enter 3D Laboratory Simulation'}</span>
               <Arrow className="w-5 h-5 shrink-0" />
@@ -106,17 +106,17 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
         </div>
 
         {/* Key Compendial Metrics */}
-        <div data-tour="landing-metrics" className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-5 mt-5 sm:mt-7 w-full max-w-2xl text-center">
+        <div data-tour="landing-metrics" className="relative z-10 grid grid-cols-3 gap-2 sm:gap-5 mt-3 sm:mt-6 w-full max-w-2xl text-center">
           <SpotlightCard
             staggerIndex={2}
             spotlightColor="rgba(2, 132, 199, 0.12)"
             spotlightBorderColor="rgba(56, 189, 248, 0.45)"
-            className="adaptive-hover-card bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-3 sm:p-4"
+            className="adaptive-hover-card flex flex-col items-center justify-center bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-2.5 sm:p-4"
           >
-            <span className="block text-xl sm:text-2xl font-black text-sky-700 dark:text-sky-400 font-mono tabular-nums">
+            <span className="block text-lg sm:text-2xl font-black text-sky-700 dark:text-sky-400 font-mono tabular-nums leading-tight">
               <NumberTicker value={10} durationMs={650} />
             </span>
-            <span className="text-[11px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium">
+            <span className="block text-[10.5px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium leading-tight mt-0.5">
               {isAr ? 'غرف مخبرية معتمدة' : 'Standardized Lab Rooms'}
             </span>
           </SpotlightCard>
@@ -125,12 +125,12 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
             staggerIndex={3}
             spotlightColor="rgba(20, 184, 166, 0.12)"
             spotlightBorderColor="rgba(45, 212, 191, 0.45)"
-            className="adaptive-hover-card bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-3 sm:p-4"
+            className="adaptive-hover-card flex flex-col items-center justify-center bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-2.5 sm:p-4"
           >
-            <span className="block text-xl sm:text-2xl font-black text-teal-600 dark:text-teal-400 font-mono tabular-nums">
+            <span className="block text-lg sm:text-2xl font-black text-teal-600 dark:text-teal-400 font-mono tabular-nums leading-tight">
               <NumberTicker value={100} suffix="%" durationMs={780} />
             </span>
-            <span className="text-[11px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium">
+            <span className="block text-[10.5px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium leading-tight mt-0.5">
               {isAr ? 'مجسمات تفاعلية 3D' : 'Interactive 3D Models'}
             </span>
           </SpotlightCard>
@@ -139,21 +139,23 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
             staggerIndex={4}
             spotlightColor="rgba(14, 116, 144, 0.12)"
             spotlightBorderColor="rgba(34, 211, 238, 0.42)"
-            className="adaptive-hover-card bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-3 sm:p-4"
+            className="adaptive-hover-card flex flex-col items-center justify-center bg-white/85 dark:bg-[#0E1729]/85 border border-slate-200/80 dark:border-teal-400/15 shadow-sm shadow-slate-900/5 dark:shadow-black/25 rounded-2xl p-2.5 sm:p-4"
           >
-            <span className="shiny-spec-badge inline-flex px-2 py-0.5 rounded-lg text-base sm:text-xl font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums">
+            <span className="shiny-spec-badge inline-flex items-center justify-center whitespace-nowrap px-1 sm:px-2 py-0.5 rounded-lg text-[13px] min-[390px]:text-[15px] sm:text-lg lg:text-xl font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums leading-tight">
               USP / ISO
             </span>
-            <span className="block text-[11px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium mt-0.5">
+            <span className="block text-[10.5px] sm:text-xs text-[#334155] dark:text-slate-300 font-medium leading-tight mt-0.5">
               {isAr ? 'مطابقة للدساتير' : 'Pharmacopeial Compliant'}
             </span>
           </SpotlightCard>
         </div>
+
+        {/* Slot reserved for optional lightweight static 2-WebP instrument preview strip (zero WebGL/Three.js) */}
       </div>
 
       {/* Sector Preview Cards (Desktop only: hidden on Mobile <= 768px) */}
       {!isMobile && (
-        <div className="mt-12 sm:mt-16 pt-8 border-t border-slate-200/80 dark:border-white/10">
+        <div className="mt-8 sm:mt-10 pt-2">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               {isAr ? 'القطاعات المخبرية المتاحة في المنصة' : 'Available Laboratory Sectors'}
@@ -255,27 +257,27 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
         </div>
       )}
 
-      {/* Centered Framed Designer Signature Footer (Revealed on scroll down) */}
+      {/* Compact Designer Signature Badge */}
       <footer
         data-testid="designer-signature-card"
-        className="mt-10 sm:mt-14 pt-8 border-t border-slate-200/80 dark:border-white/10 flex justify-center"
+        className="mt-4 sm:mt-8 mb-14 sm:mb-0 flex justify-center w-full"
       >
-        <div className="w-full max-w-md rounded-2xl p-[1.5px] bg-gradient-to-r from-[#0B3C5D]/45 via-teal-500/60 to-cyan-500/45 shadow-md shadow-teal-900/10">
-          <div className="rounded-[14.5px] bg-white/88 dark:bg-[#0E1729]/88 px-6 py-5 text-center flex flex-col items-center">
-            <div className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/25 text-teal-700 dark:text-teal-300 text-xs font-bold mb-2.5">
-              <Award className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span>{isAr ? 'مصمم الموقع' : 'Website Designer'}</span>
+        <div className="inline-flex max-w-full rounded-2xl p-[1px] bg-gradient-to-r from-[#0B3C5D]/35 via-teal-500/50 to-cyan-500/35 shadow-sm shadow-teal-900/10">
+          <div className="rounded-[15px] bg-white/90 dark:bg-[#0E1729]/90 px-4 py-2.5 flex flex-col items-center text-center gap-0.5">
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs sm:text-[13px] leading-snug">
+              <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 font-bold">
+                <Award className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                <span>{isAr ? 'مصمم الموقع' : 'Website Designer'}</span>
+              </span>
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-600 font-bold">·</span>
+              <span className="font-black text-slate-900 dark:text-white tracking-tight">
+                {isAr ? 'المهندس محمد فاتح مكتبي' : 'Eng. Mohammad Fateh Maktabi'}
+              </span>
             </div>
 
-            <p className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
-              {isAr ? 'المهندس محمد فاتح مكتبي' : 'Eng. Mohammad Fateh Maktabi'}
-            </p>
-
-            <div className="w-20 h-0.5 mx-auto my-2.5 rounded-full bg-gradient-to-r from-sky-500 via-teal-500 to-indigo-500 opacity-80" />
-
-            <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-[10.5px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 leading-tight">
               {isAr
-                ? 'اجازة في الهندسة التقنية - تقانات حيوية'
+                ? 'إجازة في الهندسة التقنية - تقانات حيوية'
                 : 'B.Sc. in Technical Engineering - Biotechnology'}
             </p>
           </div>
