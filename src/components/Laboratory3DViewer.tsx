@@ -544,10 +544,145 @@ const isInstrumentInIndustry = (instrumentId: string, industryId: IndustryFilter
 
 type EquipLabelVisualState = 'default' | 'hovered' | 'active';
 
-const EQUIP_LABEL_CANVAS_W = 512;
-const EQUIP_LABEL_CANVAS_H = 124;
-const EQUIP_LABEL_WORLD_W = 1.24;
-const EQUIP_LABEL_WORLD_H = (EQUIP_LABEL_WORLD_W * EQUIP_LABEL_CANVAS_H) / EQUIP_LABEL_CANVAS_W;
+const EQUIP_LABEL_SPRITE_H_ONE_LINE = 0.38;
+const EQUIP_LABEL_SPRITE_H_TWO_LINE = 0.50;
+
+// Concise 1-2 word Arabic labels strictly for 3D scene sprites (full names appear in details card on tap)
+const EQUIP_SHORT_AR_LABELS: Readonly<Record<string, string>> = {
+  // Chemical Lab (67 spots / 67 instruments)
+  generic_pharma_refrigerator: 'ثلاجة 2–8°C',
+  generic_ir_thermometer: 'حرارة IR',
+  generic_vacuum_desiccator: 'مجفف فراغي',
+  generic_analytical_balance: 'ميزان تحليلي',
+  generic_micro_balance: 'ميزان ميكرو',
+  generic_antistatic_ionizer: 'مؤين شحنات',
+  generic_thermo_hygrometer: 'حرارة/رطوبة',
+  generic_precision_top_loading_balance: 'ميزان علوي',
+  generic_moisture_analyzer_balance: 'محلل رطوبة',
+  generic_gravimetric_diluter: 'مخفف وزني',
+  generic_calibration_weights: 'أوزان معايرة',
+  generic_fume_hood: 'هود غازات',
+  generic_rotary_evaporator: 'مبخر دوّار',
+  generic_solvent_filtration: 'ترشيح مذيبات',
+  generic_centrifuge: 'طرد مركزي',
+  generic_ultrasonic_bath: 'حمام أمواج',
+  generic_spe_manifold: 'استخلاص SPE',
+  generic_vortex_mixer: 'خلاط فورتكس',
+  generic_magnetic_stirrer: 'محرك مغناطيسي',
+  generic_bottle_top_dispenser: 'موزع محاليل',
+  generic_soxhlet_fat_extractor: 'سوكسلت',
+  generic_ultrapure_water: 'مياه Milli-Q',
+  generic_karl_fischer_titrator: 'كارل فيشر',
+  generic_kf_oven: 'فرن KF',
+  generic_potentiometric_titrator: 'معاير جهدي',
+  generic_photometric_titrator: 'معاير ضوئي',
+  generic_conductometric_titrator: 'معاير توصيل',
+  generic_digital_burette: 'السحاحة',
+  generic_ph_meter: 'pH',
+  generic_conductivity_meter: 'الموصلية',
+  generic_ise_meter: 'ISE',
+  generic_toc_analyzer: 'TOC',
+  generic_dissolved_oxygen_meter: 'LDO',
+  generic_thermostatic_water_bath: 'حمام مائي',
+  generic_density_refractometer: 'الانكسار',
+  generic_turbidity_meter: 'العكارة',
+  generic_cod_reactor_photometer: 'COD',
+  generic_hplc: 'HPLC',
+  generic_lc_ms_ms: 'LC-MS/MS',
+  generic_uhplc: 'UHPLC',
+  generic_gc: 'GC',
+  generic_ic: 'IC',
+  generic_gas_generator: 'مولد غازات',
+  generic_gc_ms: 'GC-MS',
+  generic_uv_vis: 'UV-Vis',
+  generic_ftir: 'FTIR',
+  generic_raman: 'رامان',
+  generic_aas: 'AAS',
+  generic_mercury_analyzer: 'محلل زئبق',
+  generic_icp: 'ICP-MS',
+  generic_xrf_analyzer: 'ED-XRF',
+  generic_nir_food_analyzer: 'FT-NIR',
+  generic_octane_cetane_analyzer: 'أوكتان/سيتان',
+  generic_dumas_analyzer: 'دوماس N₂',
+  generic_kjeldahl_system: 'كلدال',
+  generic_microwave_digester: 'هضم ميكروويف',
+  generic_fiber_analyzer: 'محلل ألياف',
+  generic_muffle_furnace: 'فرن ترميد',
+  generic_bomb_calorimeter: 'مسعر حراري',
+  generic_astm_distillation: 'تقطير D86',
+  generic_flash_point_tester: 'نقطة وميض',
+  generic_ich_climatic_chamber: 'حجرة ثبات',
+  generic_rancimat_stability: 'رانسمات',
+  generic_photostability_chamber: 'ثبات ضوئي',
+  generic_thermal_cycling_chamber: 'دورات حرارية',
+  generic_bod_respirometer: 'نظام BOD5',
+  generic_glassware_washer: 'غسالة زجاجيات',
+  // Physical Lab
+  generic_hardness: 'الصلابة',
+  generic_texture_analyzer: 'القوام TPA',
+  generic_friability: 'الهشاشة',
+  generic_disintegration: 'التفتت',
+  generic_water_activity_meter: 'نشاط الماء',
+  generic_weight_variation_balance: 'تباين الوزن',
+  generic_dissolution: 'الذوبان',
+  generic_franz_diffusion_tester: 'فرانز IVRT',
+  generic_media_degasser: 'نزع الغاز',
+  generic_jar_tester: 'اختبار التلبيد',
+  generic_viscometer: 'اللزوجة',
+  generic_capillary_viscometer: 'لزوجة شعرية',
+  generic_pour_cloud_point: 'نقطة انسكاب',
+  generic_polarimeter: 'الاستقطاب',
+  generic_osmometer: 'الأسموزية',
+  generic_melting_point: 'نقطة الانصهار',
+  generic_dsc_thermal_analyzer: 'DSC حراري',
+  generic_rvp_vapor_pressure: 'ضغط بخار',
+  generic_particle_size: 'حجم الجسيمات',
+  generic_tapped_density_sieve: 'كثافة مدكوكة',
+  generic_powder_flow_tester: 'انسياب المساحيق',
+  generic_helium_pycnometer: 'بيكنومتر He',
+  generic_subvisible_particle_counter: 'عداد HIAC',
+  generic_dls_zeta_analyzer: 'DLS / زيتا',
+  generic_vacuum_leak_tester: 'اختبار تسرب',
+  generic_headspace_gas_analyzer: 'غاز العبوة',
+  generic_torque_seal_tester: 'عزم الإغلاق',
+  // Medical & Genetics Lab
+  generic_abg_ise_analyzer: 'غازات الدم',
+  generic_cbc_hematology: 'عد دم CBC',
+  generic_blood_bank_analyzer: 'بنك الدم',
+  generic_coagulation_analyzer: 'التخثر',
+  generic_clinical_chemistry: 'كيمياء سريرية',
+  generic_clia_elisa_analyzer: 'هرمونات CLIA',
+  generic_urinalysis_analyzer: 'تحليل بول',
+  generic_dna_rna_extractor: 'استخلاص DNA',
+  generic_nanodrop_fluorometer: 'نانودروب',
+  generic_pcr_thermal_cycler: 'PCR حراري',
+  generic_qpcr_cycler: 'qPCR فوري',
+  generic_ngs_sequencer: 'تسلسل NGS',
+  generic_sanger_sequencer: 'سانغر CE',
+  generic_electrophoresis_system: 'ترحيل كهربائي',
+  // Microbiology Lab
+  generic_orbital_shaker: 'رجّاج مداري',
+  generic_steam_autoclave: 'أوتوكلاف',
+  generic_dry_heat_oven: 'فرن تعقيم',
+  generic_bi_auto_reader: 'قارئ BI',
+  generic_microbial_incubator: 'حاضنة 35°C',
+  generic_anaerobic_chamber: 'نظام لاهوائي',
+  generic_colony_counter: 'عداد مستعمرات',
+  generic_antibiotic_zone_reader: 'قارئ الهالة',
+  generic_biological_microscope: 'مجهر ضوئي',
+  generic_atp_bioluminometer: 'كاشف ATP',
+  generic_laminar_flow_cabinet: 'كابينة LAF',
+  generic_media_preparator_pourer: 'موزع آغار',
+  generic_airborne_particle_counter: 'جسيمات هواء',
+  generic_membrane_filtration_manifold: 'ترشيح غشائي',
+  generic_lal_endotoxin_reader: 'سموم LAL',
+  generic_microbial_air_sampler: 'أخذ هواء',
+  generic_stomacher_homogenizer: 'ستوماكر',
+  generic_microbial_id_system: 'تعريف ميكروبي',
+  generic_steritest_pump: 'مضخة عقامة',
+  generic_filter_integrity_tester: 'سلامة الفلتر',
+  generic_vhp_biodecontamination_unit: 'عازل VHP',
+};
 
 function getEquipmentLabelText(
   spot: EquipmentLocation,
@@ -555,10 +690,18 @@ function getEquipmentLabelText(
   isArabic: boolean
 ): string {
   if (isArabic) {
-    const regAr = getInstrument3DRegistryEntry(spot.instrumentId)?.labelAr?.trim();
-    if (regAr) return regAr;
-    const instAr = instrument?.nameAr?.trim();
-    if (instAr) return instAr;
+    const shortAr = EQUIP_SHORT_AR_LABELS[spot.instrumentId];
+    if (shortAr) return shortAr;
+    const regAr = getInstrument3DRegistryEntry(spot.instrumentId)?.labelAr?.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    if (regAr) {
+      const words = regAr.split(/\s+/).filter(Boolean);
+      return words.slice(0, 2).join(' ');
+    }
+    const instAr = instrument?.nameAr?.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    if (instAr) {
+      const words = instAr.split(/\s+/).filter(Boolean);
+      return words.slice(0, 2).join(' ');
+    }
   }
   return spot.shortLabel;
 }
@@ -585,111 +728,104 @@ function drawRoundedRectPath(
   ctx.closePath();
 }
 
-function wrapLabelIntoTwoLines(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number
-): string[] {
-  if (ctx.measureText(text).width <= maxWidth) return [text];
-  const words = text.split(/\s+/).filter(Boolean);
-  if (words.length <= 1) return [text];
+function splitIntoTwoBalancedLines(text: string): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return [text.trim()];
+  if (words.length === 2 && text.length <= 13) return [text.trim()];
+  const mid = Math.ceil(words.length / 2);
+  return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+}
 
-  let bestSplit = Math.ceil(words.length / 2);
-  let bestDiff = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const l1 = words.slice(0, i).join(' ');
-    const l2 = words.slice(i).join(' ');
-    const w1 = ctx.measureText(l1).width;
-    const w2 = ctx.measureText(l2).width;
-    const diff = Math.abs(w1 - w2) + (w1 > maxWidth || w2 > maxWidth ? 500 : 0);
-    if (diff < bestDiff) {
-      bestDiff = diff;
-      bestSplit = i;
-    }
-  }
-  return [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+interface LabelTextureResult {
+  texture: THREE.CanvasTexture;
+  aspect: number;
+  worldHeight: number;
 }
 
 function createEquipmentLabelCanvasTexture(
   text: string,
   isArabic: boolean,
   isDark: boolean,
-  state: EquipLabelVisualState
-): THREE.CanvasTexture {
+  state: EquipLabelVisualState,
+  maxAnisotropy: number
+): LabelTextureResult {
+  const fontStack = `"Cairo", "Tajawal", "Noto Sans Arabic", "IBM Plex Sans Arabic", Arial, sans-serif`;
+  const lines = splitIntoTwoBalancedLines(text);
+  const isTwoLine = lines.length === 2;
+
+  const canvasHeight = isTwoLine ? 176 : 128;
+  const fontSize = isTwoLine ? 58 : 66;
+  const padX = 36;
+  const borderWidth = state === 'default' ? 5 : 6;
+  const borderInset = 6;
+
+  // Measure actual rendered text width FIRST so canvas aspect matches text 100% (ZERO maxWidth compression!)
+  const measureCanvas = document.createElement('canvas');
+  const mCtx = measureCanvas.getContext('2d');
+  let maxLineW = 140;
+  if (mCtx) {
+    mCtx.font = `700 ${fontSize}px ${fontStack}`;
+    mCtx.direction = isArabic ? 'rtl' : 'ltr';
+    for (const line of lines) {
+      const w = mCtx.measureText(line).width;
+      if (w > maxLineW) maxLineW = w;
+    }
+  }
+
+  const canvasWidth = Math.max(isTwoLine ? 220 : 176, Math.ceil(maxLineW + padX * 2 + borderInset * 2));
   const canvas = document.createElement('canvas');
-  canvas.width = EQUIP_LABEL_CANVAS_W;
-  canvas.height = EQUIP_LABEL_CANVAS_H;
+  canvas.width = canvasWidth;
+  canvas.height = canvasHeight;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-    // Palette per theme & state (crisp soft semi-opaque surface, no heavy shadows)
-    let bgFill = isDark ? 'rgba(11, 19, 32, 0.92)' : 'rgba(255, 255, 255, 0.93)';
-    let borderStroke = isDark ? 'rgba(56, 189, 248, 0.72)' : 'rgba(14, 148, 136, 0.62)';
-    let textColor = isDark ? '#e0f2fe' : '#0f172a';
-    let borderWidth = 4;
+    // Solid crisp high-contrast pill surface
+    let bgFill = isDark ? '#0f172a' : '#ffffff';
+    let borderStroke = isDark ? '#22d3ee' : '#0891b2';
+    let textColor = isDark ? '#f8fafc' : '#0f172a';
 
     if (state === 'active') {
-      bgFill = 'rgba(251, 191, 36, 0.97)';
-      borderStroke = '#b45309';
+      bgFill = '#fbbf24';
+      borderStroke = '#92400e';
       textColor = '#0f172a';
-      borderWidth = 5;
     } else if (state === 'hovered') {
-      bgFill = 'rgba(2, 132, 199, 0.95)';
-      borderStroke = '#bae6fd';
+      bgFill = '#0284c7';
+      borderStroke = '#e0f2fe';
       textColor = '#ffffff';
-      borderWidth = 5;
     }
 
-    const padX = 10;
-    const padY = 10;
-    const boxW = canvas.width - padX * 2;
-    const boxH = canvas.height - padY * 2;
-
-    drawRoundedRectPath(ctx, padX, padY, boxW, boxH, 26);
+    drawRoundedRectPath(
+      ctx,
+      borderInset,
+      borderInset,
+      canvasWidth - borderInset * 2,
+      canvasHeight - borderInset * 2,
+      isTwoLine ? 34 : 30
+    );
     ctx.fillStyle = bgFill;
     ctx.fill();
     ctx.lineWidth = borderWidth;
     ctx.strokeStyle = borderStroke;
     ctx.stroke();
 
-    const fontStack = `'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif`;
-    const maxTextWidth = boxW - 44;
-
     ctx.direction = isArabic ? 'rtl' : 'ltr';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.font = `700 ${fontSize}px ${fontStack}`;
     ctx.fillStyle = textColor;
 
-    // Try single line crisp sizing first, then graceful balanced 2-line wrap
-    let fontSize = isArabic ? 38 : 36;
-    ctx.font = `700 ${fontSize}px ${fontStack}`;
-    let lines: string[] = [text];
+    const centerX = canvasWidth / 2;
+    const centerY = canvasHeight / 2 + (isArabic ? 2 : 0);
 
-    if (ctx.measureText(text).width > maxTextWidth) {
-      fontSize = isArabic ? 32 : 30;
-      ctx.font = `700 ${fontSize}px ${fontStack}`;
-    }
-    if (ctx.measureText(text).width > maxTextWidth) {
-      fontSize = isArabic ? 27 : 26;
-      ctx.font = `700 ${fontSize}px ${fontStack}`;
-      lines = wrapLabelIntoTwoLines(ctx, text, maxTextWidth);
-      if (lines.length === 2 && (ctx.measureText(lines[0]).width > maxTextWidth || ctx.measureText(lines[1]).width > maxTextWidth)) {
-        fontSize = 23;
-        ctx.font = `700 ${fontSize}px ${fontStack}`;
-      }
-    }
-
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2 + (isArabic ? 1 : 0);
-
+    // Strictly NO maxWidth parameter so Arabic glyph shaping stays 100% crisp and natural
     if (lines.length === 1) {
-      ctx.fillText(lines[0], centerX, centerY, maxTextWidth);
+      ctx.fillText(lines[0], centerX, centerY);
     } else {
-      const lineGap = fontSize * 1.24;
-      ctx.fillText(lines[0], centerX, centerY - lineGap / 2, maxTextWidth);
-      ctx.fillText(lines[1], centerX, centerY + lineGap / 2, maxTextWidth);
+      const lineGap = 72;
+      ctx.fillText(lines[0], centerX, centerY - lineGap / 2);
+      ctx.fillText(lines[1], centerX, centerY + lineGap / 2);
     }
   }
 
@@ -698,8 +834,14 @@ function createEquipmentLabelCanvasTexture(
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = false;
+  texture.anisotropy = Math.min(4, Math.max(1, maxAnisotropy));
   texture.needsUpdate = true;
-  return texture;
+
+  return {
+    texture,
+    aspect: canvasWidth / canvasHeight,
+    worldHeight: isTwoLine ? EQUIP_LABEL_SPRITE_H_TWO_LINE : EQUIP_LABEL_SPRITE_H_ONE_LINE,
+  };
 }
 
 interface Equipment3DEntry {
@@ -1508,7 +1650,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     const isSoftwareGl = detectSoftwareWebGL(renderer);
     const isConstrained = isSoftwareGl || isConstrainedBase;
 
-    renderer.setPixelRatio(getOptimalPixelRatio(isSoftwareGl));
+    const labelPixelRatio = isSoftwareGl
+      ? 1
+      : Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 1.5);
+    renderer.setPixelRatio(labelPixelRatio);
     renderer.setSize(initWidth, initHeight, false);
     renderer.shadowMap.enabled = false;
     renderer.toneMapping = isConstrained ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
@@ -6752,30 +6897,34 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       stemLine.renderOrder = 18;
       labelGroup.add(stemLine);
 
-      // Real 3D Sprite nameplate (sizeAttenuation: true, depthTest: true, depthWrite: false)
+      // Real 3D Sprite nameplate (exact dynamic aspect, sizeAttenuation: true, depthTest: true, depthWrite: false)
       const labelText = getEquipmentLabelText(entry.spot, entry.instrument, isArabicRef.current);
-      const initialTex = createEquipmentLabelCanvasTexture(
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+      const builtTex = createEquipmentLabelCanvasTexture(
         labelText,
         isArabicRef.current,
         isDarkModeRef.current,
-        'default'
+        'default',
+        maxAniso
       );
       const spriteMat = new THREE.SpriteMaterial({
-        map: initialTex,
+        map: builtTex.texture,
         transparent: true,
+        alphaTest: 0.05,
         depthTest: true,
         depthWrite: false,
         sizeAttenuation: true,
       });
       spriteMat.userData = { dynamicMaterial: true };
       const sprite = new THREE.Sprite(spriteMat);
-      sprite.position.set(0, stemH + EQUIP_LABEL_WORLD_H * 0.5, 0);
-      sprite.scale.set(EQUIP_LABEL_WORLD_W, EQUIP_LABEL_WORLD_H, 1);
+      sprite.position.set(0, stemH + builtTex.worldHeight * 0.5, 0);
+      sprite.scale.set(builtTex.worldHeight * builtTex.aspect, builtTex.worldHeight, 1);
       sprite.renderOrder = 20;
       sprite.userData = {
         type: 'equipment',
         spot: entry.spot,
         instrument: entry.instrument,
+        stemH,
         dynamicMaterial: true,
       };
       labelGroup.add(sprite);
@@ -6796,6 +6945,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       const isAr = isArabicRef.current;
       const isDark = isDarkModeRef.current;
       const showRoomStage = tourStageRef.current !== 'exterior';
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
       equipmentEntriesRef.current.forEach((entry) => {
         const isInActiveRoom =
@@ -6817,11 +6967,16 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           entry.labelVisualKey = nextKey;
           const spriteMat = entry.labelSprite.material as THREE.SpriteMaterial;
           const oldMap = spriteMat.map;
-          spriteMat.map = createEquipmentLabelCanvasTexture(labelText, isAr, isDark, state);
+          const nextTex = createEquipmentLabelCanvasTexture(labelText, isAr, isDark, state, maxAniso);
+          spriteMat.map = nextTex.texture;
           spriteMat.needsUpdate = true;
           if (oldMap) oldMap.dispose();
 
-          const accentHex = isActive ? 0xf59e0b : isHovered ? 0x0284c7 : isDark ? 0x38bdf8 : 0x0d9488;
+          const stemH = typeof entry.labelSprite.userData?.stemH === 'number' ? entry.labelSprite.userData.stemH : 0.24;
+          entry.labelSprite.scale.set(nextTex.worldHeight * nextTex.aspect, nextTex.worldHeight, 1);
+          entry.labelSprite.position.set(0, stemH + nextTex.worldHeight * 0.5, 0);
+
+          const accentHex = isActive ? 0xf59e0b : isHovered ? 0x0284c7 : isDark ? 0x22d3ee : 0x0891b2;
           (entry.labelStem.material as THREE.LineBasicMaterial).color.setHex(accentHex);
           (entry.labelDot.material as THREE.MeshBasicMaterial).color.setHex(accentHex);
           entry.labelSprite.renderOrder = isActive ? 24 : isHovered ? 22 : 20;
@@ -7655,7 +7810,9 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     let resizeRafId: number | null = null;
     let lastObservedWidth = initWidth;
     let lastObservedHeight = initHeight;
-    let lastPixelRatio = getOptimalPixelRatio(isSoftwareGl);
+    let lastPixelRatio = isSoftwareGl
+      ? 1
+      : Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 1.5);
 
     const applyResize = () => {
       resizeRafId = null;
@@ -7663,7 +7820,9 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       const w = mount.clientWidth;
       const h = mount.clientHeight;
       if (w <= 0 || h <= 0) return;
-      const nextPixelRatio = getOptimalPixelRatio(isSoftwareGl);
+      const nextPixelRatio = isSoftwareGl
+        ? 1
+        : Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 1.5);
       if (w === lastObservedWidth && h === lastObservedHeight && nextPixelRatio === lastPixelRatio) return;
 
       lastObservedWidth = w;
