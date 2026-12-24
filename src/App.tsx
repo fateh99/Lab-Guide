@@ -1253,37 +1253,11 @@ export default function App() {
   return (
     <div
       className={`fixed inset-0 w-full max-w-full h-[100dvh] min-h-[100dvh] flex flex-col ${
-        isDarkMode ? 'bg-[#090D16] text-slate-100' : 'bg-[#F4F7F9] text-slate-900'
+        isDarkMode
+          ? 'bg-[#090D16] text-slate-100'
+          : 'bg-gradient-to-b from-white to-[#f2f8f9] text-[#0f172a]'
       } overflow-x-hidden overflow-y-hidden transition-colors duration-200 select-none box-border`}
     >
-      {/* 0. FIXED SUBTLE BIOTECH EMBLEM WATERMARK (Hidden when full-screen 3D modal is open) */}
-      {!is3DModalOpen && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden"
-        >
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: isDarkMode
-                ? 'radial-gradient(circle at 50% 48%, rgba(20, 184, 166, 0.085) 0%, rgba(14, 116, 144, 0.045) 38%, transparent 66%)'
-                : 'radial-gradient(circle at 50% 48%, rgba(13, 148, 136, 0.06) 0%, rgba(2, 132, 199, 0.04) 38%, transparent 66%)',
-            }}
-          />
-          <img
-            src="/biotech-emblem.png"
-            alt=""
-            draggable={false}
-            className="w-[72vw] max-w-[420px] aspect-square object-contain opacity-[0.055] dark:opacity-[0.085]"
-            style={{
-              filter: isDarkMode
-                ? 'drop-shadow(0 0 28px rgba(45, 212, 191, 0.14))'
-                : 'drop-shadow(0 0 18px rgba(13, 148, 136, 0.09))',
-            }}
-          />
-        </div>
-      )}
-
       {/* 1. UNIVERSAL SPATIAL BREADCRUMBS BAR (Instant mount — zero data dependency) */}
       <SpatialBreadcrumbs
         currentLevel={activeLevel}
