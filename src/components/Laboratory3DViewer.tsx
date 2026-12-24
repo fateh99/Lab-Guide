@@ -53,6 +53,7 @@ import {
   INDUSTRY_OPTIONS,
   IndustryFilterId,
 } from '../utils/industryRoomAdaptation';
+import { getInstrument3DRegistryEntry } from '../utils/instrument3DRegistry';
 
 interface Props {
   laboratory: Laboratory;
@@ -541,6 +542,166 @@ const isInstrumentInIndustry = (instrumentId: string, industryId: IndustryFilter
   return sectors ? sectors.includes(industryId) : false;
 };
 
+type EquipLabelVisualState = 'default' | 'hovered' | 'active';
+
+const EQUIP_LABEL_CANVAS_W = 512;
+const EQUIP_LABEL_CANVAS_H = 124;
+const EQUIP_LABEL_WORLD_W = 1.24;
+const EQUIP_LABEL_WORLD_H = (EQUIP_LABEL_WORLD_W * EQUIP_LABEL_CANVAS_H) / EQUIP_LABEL_CANVAS_W;
+
+function getEquipmentLabelText(
+  spot: EquipmentLocation,
+  instrument: Instrument | undefined,
+  isArabic: boolean
+): string {
+  if (isArabic) {
+    const regAr = getInstrument3DRegistryEntry(spot.instrumentId)?.labelAr?.trim();
+    if (regAr) return regAr;
+    const instAr = instrument?.nameAr?.trim();
+    if (instAr) return instAr;
+  }
+  return spot.shortLabel;
+}
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function wrapLabelIntoTwoLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string[] {
+  if (ctx.measureText(text).width <= maxWidth) return [text];
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return [text];
+
+  let bestSplit = Math.ceil(words.length / 2);
+  let bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(' ');
+    const l2 = words.slice(i).join(' ');
+    const w1 = ctx.measureText(l1).width;
+    const w2 = ctx.measureText(l2).width;
+    const diff = Math.abs(w1 - w2) + (w1 > maxWidth || w2 > maxWidth ? 500 : 0);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestSplit = i;
+    }
+  }
+  return [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+}
+
+function createEquipmentLabelCanvasTexture(
+  text: string,
+  isArabic: boolean,
+  isDark: boolean,
+  state: EquipLabelVisualState
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = EQUIP_LABEL_CANVAS_W;
+  canvas.height = EQUIP_LABEL_CANVAS_H;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Palette per theme & state (crisp soft semi-opaque surface, no heavy shadows)
+    let bgFill = isDark ? 'rgba(11, 19, 32, 0.92)' : 'rgba(255, 255, 255, 0.93)';
+    let borderStroke = isDark ? 'rgba(56, 189, 248, 0.72)' : 'rgba(14, 148, 136, 0.62)';
+    let textColor = isDark ? '#e0f2fe' : '#0f172a';
+    let borderWidth = 4;
+
+    if (state === 'active') {
+      bgFill = 'rgba(251, 191, 36, 0.97)';
+      borderStroke = '#b45309';
+      textColor = '#0f172a';
+      borderWidth = 5;
+    } else if (state === 'hovered') {
+      bgFill = 'rgba(2, 132, 199, 0.95)';
+      borderStroke = '#bae6fd';
+      textColor = '#ffffff';
+      borderWidth = 5;
+    }
+
+    const padX = 10;
+    const padY = 10;
+    const boxW = canvas.width - padX * 2;
+    const boxH = canvas.height - padY * 2;
+
+    drawRoundedRectPath(ctx, padX, padY, boxW, boxH, 26);
+    ctx.fillStyle = bgFill;
+    ctx.fill();
+    ctx.lineWidth = borderWidth;
+    ctx.strokeStyle = borderStroke;
+    ctx.stroke();
+
+    const fontStack = `'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif`;
+    const maxTextWidth = boxW - 44;
+
+    ctx.direction = isArabic ? 'rtl' : 'ltr';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = textColor;
+
+    // Try single line crisp sizing first, then graceful balanced 2-line wrap
+    let fontSize = isArabic ? 38 : 36;
+    ctx.font = `700 ${fontSize}px ${fontStack}`;
+    let lines: string[] = [text];
+
+    if (ctx.measureText(text).width > maxTextWidth) {
+      fontSize = isArabic ? 32 : 30;
+      ctx.font = `700 ${fontSize}px ${fontStack}`;
+    }
+    if (ctx.measureText(text).width > maxTextWidth) {
+      fontSize = isArabic ? 27 : 26;
+      ctx.font = `700 ${fontSize}px ${fontStack}`;
+      lines = wrapLabelIntoTwoLines(ctx, text, maxTextWidth);
+      if (lines.length === 2 && (ctx.measureText(lines[0]).width > maxTextWidth || ctx.measureText(lines[1]).width > maxTextWidth)) {
+        fontSize = 23;
+        ctx.font = `700 ${fontSize}px ${fontStack}`;
+      }
+    }
+
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2 + (isArabic ? 1 : 0);
+
+    if (lines.length === 1) {
+      ctx.fillText(lines[0], centerX, centerY, maxTextWidth);
+    } else {
+      const lineGap = fontSize * 1.24;
+      ctx.fillText(lines[0], centerX, centerY - lineGap / 2, maxTextWidth);
+      ctx.fillText(lines[1], centerX, centerY + lineGap / 2, maxTextWidth);
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 interface Equipment3DEntry {
   spot: EquipmentLocation;
   instrument?: Instrument;
@@ -551,6 +712,11 @@ interface Equipment3DEntry {
   markerDisc: THREE.Mesh;
   modelGroup: THREE.Group;
   anchorPos: THREE.Vector3;
+  labelGroup: THREE.Group;
+  labelSprite: THREE.Sprite;
+  labelStem: THREE.Line;
+  labelDot: THREE.Mesh;
+  labelVisualKey: string;
 }
 
 type AirlockDoorSlot = 'outer' | 'mid' | 'inner';
@@ -580,8 +746,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
   selectedIndustry: controlledIndustry,
   onChangeIndustry,
 }) => {
-  const { isMobile, width: viewportWidth } = useResponsiveViewport();
-  const isCompactMobile = viewportWidth < 640;
+  const { isMobile } = useResponsiveViewport();
   const mountRef = useRef<HTMLDivElement>(null);
   const industryMenuRef = useRef<HTMLDivElement>(null);
   const initialRoomIdRef = useRef<string | null>(initialRoomId);
@@ -597,7 +762,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
   );
   const [cameraMode, setCameraMode] = useState<'isometric' | 'top'>('isometric');
   const [showRoomLabels, setShowRoomLabels] = useState<boolean>(true);
-  const [showEquipmentLabels, setShowEquipmentLabels] = useState<boolean>(false);
   const [showAirflow, setShowAirflow] = useState<boolean>(true);
   const [activeAirlockDoor, setActiveAirlockDoor] = useState<AirlockDoorSlot | null>(null);
   const [airlockAlertMsg, setAirlockAlertMsg] = useState<string | null>(null);
@@ -633,20 +797,21 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
   const cameraModeRef = useRef<'isometric' | 'top'>('isometric');
   const hasUserInteractedRef = useRef<boolean>(Boolean(resolvedInitialRoom));
   const isDarkModeRef = useRef<boolean>(isDarkMode);
+  const isArabicRef = useRef<boolean>(isArabic);
   const showAirflowRef = useRef<boolean>(true);
-  const showEquipmentLabelsRef = useRef<boolean>(false);
-  const isCompactMobileRef = useRef<boolean>(isCompactMobile);
   const activeAirlockDoorRef = useRef<AirlockDoorSlot | null>(null);
   const airlockAlarmUntilRef = useRef<number>(0);
   const onSelectRoomRef = useRef(onSelectRoom);
   const onSelectInstrumentRef = useRef(onSelectInstrument);
+  const refreshEquipment3DLabelsRef = useRef<((forceRedraw?: boolean) => void) | null>(null);
 
   // Keep callback refs fresh
   useEffect(() => {
     onSelectRoomRef.current = onSelectRoom;
     onSelectInstrumentRef.current = onSelectInstrument;
     isDarkModeRef.current = isDarkMode;
-  }, [onSelectRoom, onSelectInstrument, isDarkMode]);
+    isArabicRef.current = isArabic;
+  }, [onSelectRoom, onSelectInstrument, isDarkMode, isArabic]);
 
   // Refs for Three.js state & DOM labels
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -673,8 +838,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
   const labelRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const labelLineRefs = useRef<{ [key: string]: SVGLineElement | null }>({});
   const labelDotRefs = useRef<{ [key: string]: SVGCircleElement | null }>({});
-  const equipmentPinRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
-  const equipmentDotRefs = useRef<{ [key: string]: SVGCircleElement | null }>({});
   const requestRenderRef = useRef<(() => void) | null>(null);
   const labelsDirtyRef = useRef<boolean>(true);
 
@@ -1133,6 +1296,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       hoveredEquipmentIdRef.current = null;
       setHoveredEquipmentId(null);
     }
+    refreshEquipment3DLabelsRef.current?.(false);
     labelsDirtyRef.current = true;
     requestRenderRef.current?.();
   }, [selectedIndustry, laboratory.id]);
@@ -1286,16 +1450,17 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     [ensureInteriorRevealed, flyCameraTo, laboratory.rooms]
   );
 
-  // Ensure clear/selection/stage toggle triggers an immediate clean label & frame render
+  // Ensure clear/selection/stage/language/theme toggle updates 3D sprites & room badges immediately without rebuilding scene
   useEffect(() => {
     activeEquipmentIdRef.current = activeEquipmentId;
     hoveredEquipmentIdRef.current = hoveredEquipmentId;
     hoveredRoomRef.current = hoveredRoom;
-    showEquipmentLabelsRef.current = showEquipmentLabels;
-    isCompactMobileRef.current = isCompactMobile;
+    isArabicRef.current = isArabic;
+    isDarkModeRef.current = isDarkMode;
+    refreshEquipment3DLabelsRef.current?.(false);
     labelsDirtyRef.current = true;
     requestRenderRef.current?.();
-  }, [activeEquipmentId, hoveredEquipmentId, hoveredRoom, selectedRoom, showRoomLabels, showEquipmentLabels, isCompactMobile, tourStage]);
+  }, [activeEquipmentId, hoveredEquipmentId, hoveredRoom, selectedRoom, showRoomLabels, tourStage, isArabic, isDarkMode]);
 
   // Update scene background and fog on theme change without tearing down Three.js
   useEffect(() => {
@@ -1305,6 +1470,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       if (sceneRef.current.fog) {
         sceneRef.current.fog.color.set(bgColor);
       }
+      refreshEquipment3DLabelsRef.current?.(false);
       requestRenderRef.current?.();
     }
   }, [isDarkMode]);
@@ -6492,6 +6658,12 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(screen);
       }
 
+      const dummyLabelGroup = new THREE.Group();
+      dummyLabelGroup.visible = false;
+      const dummySprite = new THREE.Sprite();
+      const dummyStem = new THREE.Line();
+      const dummyDot = new THREE.Mesh();
+
       equipmentEntriesRef.current.push({
         spot,
         instrument: instObj,
@@ -6502,26 +6674,162 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         markerDisc,
         modelGroup,
         anchorPos: new THREE.Vector3(spot.x, spot.y + 0.36, spot.z),
+        labelGroup: dummyLabelGroup,
+        labelSprite: dummySprite,
+        labelStem: dummyStem,
+        labelDot: dummyDot,
+        labelVisualKey: '',
       });
     });
 
-    // Compute true world-space Box3 top-center anchor once for every placed instrument (zero per-frame overhead)
+    // Compute exact world-space Box3 top-center anchor & attach real 3D Sprite + stem labels in scene space
+    // (ZERO X/Z displacement, ZERO HTML overlay, ZERO vertical repulsion across rooms)
     roomsGroup.updateMatrixWorld(true);
     const equipAnchorBox = new THREE.Box3();
     const equipAnchorCenter = new THREE.Vector3();
+    const sharedAnchorDotGeo = new THREE.SphereGeometry(0.032, 10, 10);
+    const placedLabelAnchorsByRoom: Record<string, { x: number; z: number; topY: number; stemH: number }[]> = {};
+    const labelRootGroup = new THREE.Group();
+    scene.add(labelRootGroup);
+
     equipmentEntriesRef.current.forEach((entry) => {
       equipAnchorBox.setFromObject(entry.modelGroup);
+      let baseX = entry.spot.x;
+      let baseZ = entry.spot.z;
+      let maxY = entry.spot.y + 0.32;
+
       if (!equipAnchorBox.isEmpty()) {
         equipAnchorBox.getCenter(equipAnchorCenter);
-        entry.anchorPos.set(
-          equipAnchorCenter.x,
-          Math.max(equipAnchorBox.max.y + 0.14, entry.spot.y + 0.24),
-          equipAnchorCenter.z
-        );
-      } else {
-        entry.anchorPos.set(entry.spot.x, entry.spot.y + 0.36, entry.spot.z);
+        baseX = equipAnchorCenter.x;
+        baseZ = equipAnchorCenter.z;
+        maxY = Math.max(equipAnchorBox.max.y, entry.spot.y + 0.16);
       }
+
+      // Vertical Y-only gentle stagger if two instruments sit almost identically together on the same bench
+      const roomPlaced = placedLabelAnchorsByRoom[entry.spot.roomId] || (placedLabelAnchorsByRoom[entry.spot.roomId] = []);
+      let stemH = 0.24;
+      for (const prev of roomPlaced) {
+        const dx = baseX - prev.x;
+        const dz = baseZ - prev.z;
+        if (Math.hypot(dx, dz) < 0.92 && Math.abs(maxY + stemH - (prev.topY + prev.stemH)) < 0.28) {
+          stemH = Math.max(stemH, prev.topY + prev.stemH + 0.31 - maxY);
+        }
+      }
+      roomPlaced.push({ x: baseX, z: baseZ, topY: maxY, stemH });
+      entry.anchorPos.set(baseX, maxY, baseZ);
+
+      const labelGroup = new THREE.Group();
+      labelGroup.position.set(baseX, maxY, baseZ);
+      labelGroup.visible = false;
+
+      // Tiny anchor bead directly on instrument Box3 top-center
+      const dotMat = new THREE.MeshBasicMaterial({
+        color: isDarkModeRef.current ? 0x38bdf8 : 0x0d9488,
+        transparent: true,
+        opacity: 0.9,
+        depthTest: true,
+        depthWrite: false,
+      });
+      dotMat.userData = { dynamicMaterial: true };
+      const dotMesh = new THREE.Mesh(sharedAnchorDotGeo, dotMat);
+      dotMesh.renderOrder = 19;
+      labelGroup.add(dotMesh);
+
+      // Thin vertical 3D anchor stem connecting instrument top to bottom of Sprite label
+      const stemGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, stemH, 0),
+      ]);
+      const stemMat = new THREE.LineBasicMaterial({
+        color: isDarkModeRef.current ? 0x38bdf8 : 0x0d9488,
+        transparent: true,
+        opacity: 0.72,
+        depthTest: true,
+        depthWrite: false,
+      });
+      stemMat.userData = { dynamicMaterial: true };
+      const stemLine = new THREE.Line(stemGeo, stemMat);
+      stemLine.renderOrder = 18;
+      labelGroup.add(stemLine);
+
+      // Real 3D Sprite nameplate (sizeAttenuation: true, depthTest: true, depthWrite: false)
+      const labelText = getEquipmentLabelText(entry.spot, entry.instrument, isArabicRef.current);
+      const initialTex = createEquipmentLabelCanvasTexture(
+        labelText,
+        isArabicRef.current,
+        isDarkModeRef.current,
+        'default'
+      );
+      const spriteMat = new THREE.SpriteMaterial({
+        map: initialTex,
+        transparent: true,
+        depthTest: true,
+        depthWrite: false,
+        sizeAttenuation: true,
+      });
+      spriteMat.userData = { dynamicMaterial: true };
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.position.set(0, stemH + EQUIP_LABEL_WORLD_H * 0.5, 0);
+      sprite.scale.set(EQUIP_LABEL_WORLD_W, EQUIP_LABEL_WORLD_H, 1);
+      sprite.renderOrder = 20;
+      sprite.userData = {
+        type: 'equipment',
+        spot: entry.spot,
+        instrument: entry.instrument,
+        dynamicMaterial: true,
+      };
+      labelGroup.add(sprite);
+
+      labelRootGroup.add(labelGroup);
+      entry.labelGroup = labelGroup;
+      entry.labelSprite = sprite;
+      entry.labelStem = stemLine;
+      entry.labelDot = dotMesh;
+      entry.labelVisualKey = `${isArabicRef.current ? 'ar' : 'en'}|${isDarkModeRef.current ? 'd' : 'l'}|default|${labelText}`;
     });
+
+    const refreshEquipment3DLabels = (forceRedraw = false) => {
+      const curRoom = selectedRoomRef.current;
+      const curIndustry = selectedIndustryRef.current;
+      const curActive = activeEquipmentIdRef.current;
+      const curHovered = hoveredEquipmentIdRef.current;
+      const isAr = isArabicRef.current;
+      const isDark = isDarkModeRef.current;
+      const showRoomStage = tourStageRef.current !== 'exterior';
+
+      equipmentEntriesRef.current.forEach((entry) => {
+        const isInActiveRoom =
+          showRoomStage &&
+          curRoom !== null &&
+          entry.spot.roomId === curRoom.id &&
+          isInstrumentInIndustry(entry.spot.instrumentId, curIndustry);
+
+        entry.labelGroup.visible = isInActiveRoom;
+        if (!isInActiveRoom) return;
+
+        const isActive = entry.spot.instrumentId === curActive;
+        const isHovered = entry.spot.instrumentId === curHovered;
+        const state: EquipLabelVisualState = isActive ? 'active' : isHovered ? 'hovered' : 'default';
+        const labelText = getEquipmentLabelText(entry.spot, entry.instrument, isAr);
+        const nextKey = `${isAr ? 'ar' : 'en'}|${isDark ? 'd' : 'l'}|${state}|${labelText}`;
+
+        if (forceRedraw || entry.labelVisualKey !== nextKey) {
+          entry.labelVisualKey = nextKey;
+          const spriteMat = entry.labelSprite.material as THREE.SpriteMaterial;
+          const oldMap = spriteMat.map;
+          spriteMat.map = createEquipmentLabelCanvasTexture(labelText, isAr, isDark, state);
+          spriteMat.needsUpdate = true;
+          if (oldMap) oldMap.dispose();
+
+          const accentHex = isActive ? 0xf59e0b : isHovered ? 0x0284c7 : isDark ? 0x38bdf8 : 0x0d9488;
+          (entry.labelStem.material as THREE.LineBasicMaterial).color.setHex(accentHex);
+          (entry.labelDot.material as THREE.MeshBasicMaterial).color.setHex(accentHex);
+          entry.labelSprite.renderOrder = isActive ? 24 : isHovered ? 22 : 20;
+        }
+      });
+    };
+    refreshEquipment3DLabelsRef.current = refreshEquipment3DLabels;
+    refreshEquipment3DLabels(false);
 
     // 8B. ARCHITECTURAL EXTERIOR BUILDING SHELL (Unified Single Scene: Exterior -> Lobby Fly-Through -> Rooms)
     const {
@@ -6796,8 +7104,11 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     const spotByInstrumentId = new Map<string, EquipmentLocation>();
     facilitySpots.forEach((s) => spotByInstrumentId.set(s.instrumentId, s));
 
-    const padToEntryMap = new Map<THREE.Mesh, Equipment3DEntry>();
-    equipmentEntriesRef.current.forEach((e) => padToEntryMap.set(e.padMesh, e));
+    const padToEntryMap = new Map<THREE.Object3D, Equipment3DEntry>();
+    equipmentEntriesRef.current.forEach((e) => {
+      padToEntryMap.set(e.padMesh, e);
+      padToEntryMap.set(e.labelSprite, e);
+    });
 
     const meshToRoomMap = new Map<THREE.Mesh, LaboratoryRoom>();
     const allRoomMeshes: THREE.Mesh[] = [];
@@ -6864,16 +7175,17 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         return;
       }
 
-      // Check equipment pads first (higher precision priority)
-      const equipMeshes: THREE.Mesh[] = [];
+      // Check equipment pads & visible 3D label sprites first (higher precision priority)
+      const equipTargets: THREE.Object3D[] = [];
       for (let i = 0; i < equipmentEntriesRef.current.length; i++) {
         const entry = equipmentEntriesRef.current[i];
-        if (entry.equipGroup.visible) equipMeshes.push(entry.padMesh);
+        if (entry.equipGroup.visible) equipTargets.push(entry.padMesh);
+        if (entry.labelGroup.visible) equipTargets.push(entry.labelSprite);
       }
-      const equipIntersects = raycaster.intersectObjects(equipMeshes);
+      const equipIntersects = raycaster.intersectObjects(equipTargets, false);
 
       if (equipIntersects.length > 0) {
-        const hit = equipIntersects[0].object as THREE.Mesh;
+        const hit = equipIntersects[0].object;
         const entry = padToEntryMap.get(hit);
         if (entry) {
           if (hoveredEquipmentIdRef.current !== entry.spot.instrumentId) {
@@ -6934,16 +7246,17 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         return;
       }
 
-      // Level 3 Priority: Check visible Equipment Pad Clicks
-      const equipMeshes: THREE.Mesh[] = [];
+      // Level 3 Priority: Check visible Equipment Pad & 3D Label Sprite Clicks
+      const equipTargets: THREE.Object3D[] = [];
       for (let i = 0; i < equipmentEntriesRef.current.length; i++) {
         const entry = equipmentEntriesRef.current[i];
-        if (entry.equipGroup.visible) equipMeshes.push(entry.padMesh);
+        if (entry.equipGroup.visible) equipTargets.push(entry.padMesh);
+        if (entry.labelGroup.visible) equipTargets.push(entry.labelSprite);
       }
-      const equipIntersects = raycaster.intersectObjects(equipMeshes);
+      const equipIntersects = raycaster.intersectObjects(equipTargets, false);
 
       if (equipIntersects.length > 0) {
-        const hit = equipIntersects[0].object as THREE.Mesh;
+        const hit = equipIntersects[0].object;
         const entry = padToEntryMap.get(hit);
         if (entry) {
           zoomInToEquipment(entry.spot);
@@ -7248,57 +7561,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           }
         });
 
-        // Pass 2: 1:1 Box3 world-anchored equipment pins (ZERO vertical repulsion / NO off-screen clamping)
-        const curIndustry = selectedIndustryRef.current;
-        const compactPinMode = isCompactMobileRef.current && !showEquipmentLabelsRef.current;
-
-        equipmentEntriesRef.current.forEach((entry) => {
-          const pinKey = `${entry.spot.roomId}__${entry.spot.instrumentId}__${entry.spot.stationCode}`;
-          const el = equipmentPinRefs.current[pinKey];
-          const dotEl = equipmentDotRefs.current[pinKey] || null;
-          if (!el) return;
-
-          if (
-            !curSelectedRoom ||
-            entry.spot.roomId !== curSelectedRoom.id ||
-            !isInstrumentInIndustry(entry.spot.instrumentId, curIndustry)
-          ) {
-            el.style.display = 'none';
-            if (dotEl) dotEl.style.display = 'none';
-            return;
-          }
-
-          tempVec.copy(entry.anchorPos);
-          tempVec.project(camera);
-
-          const inFront = tempVec.z >= -1 && tempVec.z <= 1;
-          const screenX = (tempVec.x * 0.5 + 0.5) * width;
-          const screenY = (-tempVec.y * 0.5 + 0.5) * height;
-          const insideCanvas = screenX >= 0 && screenX <= width && screenY >= 0 && screenY <= height;
-
-          if (inFront && insideCanvas) {
-            el.style.display = 'flex';
-            const isActiveOrHover =
-              entry.spot.instrumentId === curActiveEquipmentId ||
-              entry.spot.instrumentId === curHoveredEquipmentId;
-            if (compactPinMode && !isActiveOrHover) {
-              // Exact 1:1 centered numbered circular pin over the instrument Box3 top
-              el.style.transform = `translate(-50%, -50%) translate3d(${screenX}px, ${screenY}px, 0)`;
-              if (dotEl) dotEl.style.display = 'none';
-            } else {
-              // Exact 1:1 anchored label directly above the instrument Box3 top dot
-              el.style.transform = `translate(-50%, -100%) translate3d(${screenX}px, ${screenY - 4}px, 0)`;
-              if (dotEl) {
-                dotEl.style.display = 'block';
-                dotEl.setAttribute('cx', String(screenX));
-                dotEl.setAttribute('cy', String(screenY));
-              }
-            }
-          } else {
-            el.style.display = 'none';
-            if (dotEl) dotEl.style.display = 'none';
-          }
-        });
+        // Equipment names are true in-scene 3D THREE.Sprite objects (zero HTML projection/repulsion)
       }
 
       renderer.render(scene, camera);
@@ -7440,9 +7703,20 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleResize);
 
+    // Re-render Arabic/English 3D sprite labels once web fonts finish loading
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!isDisposed) {
+          refreshEquipment3DLabelsRef.current?.(true);
+          scheduleRenderFn();
+        }
+      }).catch(() => {});
+    }
+
     return () => {
       isDisposed = true;
       requestRenderRef.current = null;
+      refreshEquipment3DLabelsRef.current = null;
       killActiveCameraTweens();
       pauseLabRenderLoop();
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -7457,6 +7731,13 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
+      equipmentEntriesRef.current.forEach((entry) => {
+        const spriteMat = entry.labelSprite?.material as THREE.SpriteMaterial | undefined;
+        if (spriteMat?.map) {
+          spriteMat.map.dispose();
+          spriteMat.map = null;
+        }
+      });
       controls.dispose();
       disposeThreeScene(scene);
       if (scene.environment) {
@@ -7677,123 +7958,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         </div>
       )}
 
-      {/* =========================================================================
-          EQUIPMENT 3D ANCHOR PINS (1:1 Box3 TOP-CENTER — NUMBERED DOTS ON MOBILE < 640px)
-          ========================================================================= */}
-      {selectedRoom && tourStage !== 'exterior' && (() => {
-        const roomSpots = (FACILITY_EQUIPMENT_LOCATIONS[laboratory.id] || []).filter(
-          (spot) =>
-            spot.roomId === selectedRoom.id &&
-            isInstrumentInIndustry(spot.instrumentId, selectedIndustry)
-        );
-        const compactPinMode = isCompactMobile && !showEquipmentLabels;
-
-        return (
-          <div className="absolute inset-0 pointer-events-none overflow-hidden z-15">
-            <svg className="absolute inset-0 w-full h-full pointer-events-none">
-              {roomSpots.map((spot) => {
-                const pinKey = `${spot.roomId}__${spot.instrumentId}__${spot.stationCode}`;
-                const isHighlighted = spot.instrumentId === activeEquipmentId;
-                return (
-                  <circle
-                    key={`eqdot_${pinKey}`}
-                    ref={(el) => {
-                      equipmentDotRefs.current[pinKey] = el;
-                    }}
-                    r={isHighlighted ? 4.5 : 3}
-                    fill={isHighlighted ? '#f59e0b' : '#0ea5e9'}
-                    stroke={isDarkMode ? '#090D16' : '#ffffff'}
-                    strokeWidth={1.3}
-                    style={{ display: 'none' }}
-                  />
-                );
-              })}
-            </svg>
-
-            {roomSpots.map((spot, idx) => {
-              const pinKey = `${spot.roomId}__${spot.instrumentId}__${spot.stationCode}`;
-              const isHighlighted = spot.instrumentId === activeEquipmentId;
-              const isHovered = spot.instrumentId === hoveredEquipmentId;
-              const renderAsDot = compactPinMode && !isHighlighted && !isHovered;
-
-              return (
-                <div
-                  key={pinKey}
-                  ref={(el) => {
-                    equipmentPinRefs.current[pinKey] = el;
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    zoomInToEquipment(spot);
-                  }}
-                  onMouseEnter={() => setHoveredEquipmentId(spot.instrumentId)}
-                  onMouseLeave={() => setHoveredEquipmentId(null)}
-                  title={spot.shortLabel}
-                  aria-label={spot.shortLabel}
-                  className={`absolute top-0 left-0 pointer-events-auto cursor-pointer flex flex-col items-center group ${
-                    isHighlighted ? 'z-30' : isHovered ? 'z-20' : 'z-10'
-                  }`}
-                  style={{
-                    display: 'none',
-                    willChange: 'transform',
-                    transformOrigin: renderAsDot ? 'center center' : 'bottom center',
-                  }}
-                >
-                  {renderAsDot ? (
-                    <div
-                      className={`w-[21px] h-[21px] rounded-full border-[1.5px] shadow-md flex items-center justify-center font-mono text-[9.5px] font-black leading-none transition-transform active:scale-95 ${
-                        isDarkMode
-                          ? 'bg-[#0B1320]/95 text-sky-300 border-sky-400 shadow-black/50'
-                          : 'bg-sky-600 text-white border-white shadow-sky-900/25'
-                      }`}
-                    >
-                      {idx + 1}
-                    </div>
-                  ) : (
-                    <>
-                      <div
-                        className={`px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-lg shadow-md border flex items-center gap-1 whitespace-nowrap transition-all ${
-                          isHighlighted
-                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-black ring-2 ring-amber-400/45 shadow-amber-500/35'
-                            : isHovered
-                            ? 'bg-sky-500 text-white border-sky-300 font-bold ring-2 ring-sky-300/60 shadow-sky-500/25'
-                            : isDarkMode
-                            ? 'bg-[#0B1320]/92 text-sky-200 border-sky-400/45 hover:border-sky-300'
-                            : 'bg-white/94 text-slate-900 border-sky-500/50 shadow-slate-900/10 hover:border-sky-600'
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            isHighlighted
-                              ? 'bg-slate-950'
-                              : isHovered
-                              ? 'bg-white'
-                              : 'bg-sky-500'
-                          }`}
-                        />
-                        <span className="font-mono text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-tight leading-none">
-                          {spot.shortLabel}
-                        </span>
-                      </div>
-                      <div
-                        className={`w-1.5 h-1.5 rotate-45 -mt-0.5 ${
-                          isHighlighted
-                            ? 'bg-amber-400'
-                            : isHovered
-                            ? 'bg-sky-500'
-                            : isDarkMode
-                            ? 'bg-[#0B1320]'
-                            : 'bg-white'
-                        }`}
-                      />
-                    </>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        );
-      })()}
+      {/* Equipment labels are rendered directly inside the 3D scene as THREE.Sprite + CanvasTexture objects (zero floating HTML pins) */}
 
       {/* =========================================================================
           FLOATING ZOOM OUT / RETURN TO FULL LAB (ROOMS VIEW) + ACTIVE ROOM CHIP
@@ -7950,22 +8115,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           <Tag className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
           <span>{isArabic ? 'الغرف' : 'Rooms'}</span>
         </button>
-
-        {/* TOGGLE FULL EQUIPMENT NAMES ON COMPACT MOBILE (< 640px) */}
-        {selectedRoom && isCompactMobile && (
-          <button
-            onClick={() => setShowEquipmentLabels((prev) => !prev)}
-            className={`flex items-center gap-1 px-2 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
-              showEquipmentLabels
-                ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10'
-            }`}
-            title={isArabic ? 'التبديل بين الدبابيس المرقّمة والأسماء الكاملة' : 'Toggle Numbered Pins / Full Names'}
-          >
-            <Tag className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-            <span>{isArabic ? 'الأسماء' : 'Labels'}</span>
-          </button>
-        )}
 
         {/* TOGGLE ANIMATED AIRFLOW CASCADE VECTORS */}
         <button
