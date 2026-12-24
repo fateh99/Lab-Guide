@@ -33,6 +33,7 @@ import {
   ChevronUp,
   Check,
   DoorOpen,
+  AlertTriangle,
 } from 'lucide-react';
 import { Laboratory, LaboratoryRoom } from '../types/laboratoryModels';
 import { Instrument } from '../types/models';
@@ -40,7 +41,6 @@ import { ANALYTICAL_TECHNIQUES } from '../data/laboratoriesData';
 import {
   detectSoftwareWebGL,
   disposeThreeScene,
-  getOptimalPixelRatio,
   getOptimalShadowMapSize,
   isLowEndDevice,
   isMobileDevice,
@@ -749,7 +749,7 @@ function createEquipmentLabelCanvasTexture(
   state: EquipLabelVisualState,
   maxAnisotropy: number
 ): LabelTextureResult {
-  const fontStack = `"Cairo", "Tajawal", "Noto Sans Arabic", "IBM Plex Sans Arabic", Arial, sans-serif`;
+  const fontStack = `"IBM Plex Sans Arabic", Arial, sans-serif`;
   const lines = splitIntoTwoBalancedLines(text);
   const isTwoLine = lines.length === 2;
 
@@ -926,6 +926,8 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
   // Equipment Highlight and Inspection State (defaults to null to prevent popups on launch)
   const [activeEquipmentId, setActiveEquipmentId] = useState<string | null>(null);
   const [hoveredEquipmentId, setHoveredEquipmentId] = useState<string | null>(null);
+  const [webglContextLost, setWebglContextLost] = useState<boolean>(false);
+  const [viewerReloadKey, setViewerReloadKey] = useState<number>(0);
 
   // Synchronized refs to decouple Three.js render loop from React state re-renders
   const tourStageRef = useRef<'exterior' | 'rooms' | 'equipment'>(
@@ -1694,7 +1696,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
     const dirLight = new THREE.DirectionalLight(0xffffff, isDarkMode ? 1.4 : 2.0);
     dirLight.position.set(18, 30, 20);
-    dirLight.castShadow = !isConstrained;
     const shadowSize = getOptimalShadowMapSize(isConstrained);
     if (shadowSize > 0) {
       dirLight.shadow.mapSize.width = shadowSize;
@@ -1723,7 +1724,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.position.set(3.5, -0.2, 0);
-    ground.receiveShadow = true;
     scene.add(ground);
 
     // Grid Floor Overlay
@@ -1794,7 +1794,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       cab.add(body);
       const glassFront = new THREE.Mesh(
         new THREE.BoxGeometry(1.42, 1.44, 0.04),
-        new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.28, depthWrite: false })
+        new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.28, depthWrite: false })
       );
       glassFront.position.set(0, 0.81, 0.25);
       cab.add(glassFront);
@@ -1940,7 +1940,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Tempered glass sliding sash
         const sash = new THREE.Mesh(
           new THREE.BoxGeometry(w - 0.16, 0.62, 0.02),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.34, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.34, depthWrite: false })
         );
         sash.position.set(0, 0.66, d / 2 - 0.03);
         hoodGroup.add(sash);
@@ -1949,7 +1949,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       // Overhead sloped hood canopy + exhaust plenum collar
       const canopy = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, d), steelMat);
       canopy.position.set(0, withEnclosure ? 1.12 : 1.05, 0);
-      canopy.castShadow = !isConstrained;
       hoodGroup.add(canopy);
 
       const duct = new THREE.Mesh(
@@ -1993,7 +1992,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       );
       corridorSlab.rotation.x = -Math.PI / 2;
       corridorSlab.position.set(4.0, 0.018, 0);
-      corridorSlab.receiveShadow = !isConstrained;
       roomsGroup.add(corridorSlab);
 
       const corridorCenterStripe = new THREE.Mesh(
@@ -2034,7 +2032,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       // Vertical stanchion pipe
       const stanchion = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 2.35, 12), yellowPipeMat);
       stanchion.position.set(-0.28, 1.18, -0.25);
-      stanchion.castShadow = !isConstrained;
       showerGroup.add(stanchion);
 
       // Overhead shower horizontal arm + flared green deluge shower head + pull triangle
@@ -2107,7 +2104,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: cyl.bodyColor, metalness: 0.45, roughness: 0.28 })
         );
         cBody.position.set(0.02, 0.74, cyl.zOff);
-        cBody.castShadow = !isConstrained;
         gasBay.add(cBody);
 
         const cDome = new THREE.Mesh(
@@ -2166,7 +2162,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       );
       corridorSlab.rotation.x = -Math.PI / 2;
       corridorSlab.position.set(0.25, 0.018, 0);
-      corridorSlab.receiveShadow = !isConstrained;
       roomsGroup.add(corridorSlab);
 
       const corridorCenterStripe = new THREE.Mesh(
@@ -2223,7 +2218,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       );
       corridorSlab.rotation.x = -Math.PI / 2;
       corridorSlab.position.set(1.5, 0.018, 0);
-      corridorSlab.receiveShadow = !isConstrained;
       roomsGroup.add(corridorSlab);
 
       const corridorCenterStripe = new THREE.Mesh(
@@ -2293,7 +2287,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.28 })
       );
       ssBenchBase.position.set(0.65, 0.425, 0);
-      ssBenchBase.castShadow = !isConstrained;
       bslBay.add(ssBenchBase);
 
       // High-Pressure Steam Autoclave Chamber (North Side of Bay)
@@ -2302,7 +2295,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.25 })
       );
       autoBody.position.set(-0.65, 0.625, -0.78);
-      autoBody.castShadow = !isConstrained;
       bslBay.add(autoBody);
 
       const autoDoor = new THREE.Mesh(
@@ -2366,7 +2358,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       );
       corridorSlab.rotation.x = -Math.PI / 2;
       corridorSlab.position.set(1.0, 0.018, 0);
-      corridorSlab.receiveShadow = !isConstrained;
       roomsGroup.add(corridorSlab);
 
       const corridorCenterStripe = new THREE.Mesh(
@@ -2445,7 +2436,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         doorPivot.position.set(ax, 0.02, 5.22);
         const doorLeaf = new THREE.Mesh(
           new THREE.BoxGeometry(0.06, 1.34, 1.12),
-          new THREE.MeshPhysicalMaterial({ color: idx === 0 ? 0x6366f1 : 0x10b981, transparent: true, opacity: 0.52 })
+          new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x6366f1 : 0x10b981, transparent: true, opacity: 0.52 })
         );
         doorLeaf.position.set(0, 0.67, 0.56);
         doorPivot.add(doorLeaf);
@@ -2502,7 +2493,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       });
       const floorMesh = new THREE.Mesh(floorGeo, floorMat);
       floorMesh.position.set(x, 0.02, z);
-      floorMesh.receiveShadow = !isConstrained;
       floorMesh.userData = { type: 'room', room, dynamicMaterial: true };
       roomsGroup.add(floorMesh);
 
@@ -2578,15 +2568,11 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             [z - depth * 0.33, z + depth * 0.33].forEach((segZ) => {
               const segWall = new THREE.Mesh(new THREE.BoxGeometry(wallThickness, wallHeight, depth * 0.32), wallMat);
               segWall.position.set(x + sideSign * (width / 2 - wallThickness / 2), wallHeight / 2, segZ);
-              segWall.castShadow = true;
-              segWall.receiveShadow = true;
               roomsGroup.add(segWall);
             });
           } else {
             const sideWall = new THREE.Mesh(new THREE.BoxGeometry(wallThickness, wallHeight, depth), wallMat);
             sideWall.position.set(x + sideSign * (width / 2 - wallThickness / 2), wallHeight / 2, z);
-            sideWall.castShadow = true;
-            sideWall.receiveShadow = true;
             roomsGroup.add(sideWall);
           }
         });
@@ -2595,13 +2581,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         if (isNorthWing) {
           const backWall = new THREE.Mesh(new THREE.BoxGeometry(width, wallHeight, wallThickness), wallMat);
           backWall.position.set(x, wallHeight / 2, exteriorWallZ);
-          backWall.castShadow = true;
-          backWall.receiveShadow = true;
           roomsGroup.add(backWall);
         } else {
           const dwarfWall = new THREE.Mesh(new THREE.BoxGeometry(width, wallHeight * 0.38, wallThickness), wallMat);
           dwarfWall.position.set(x, (wallHeight * 0.38) / 2, exteriorWallZ);
-          dwarfWall.castShadow = true;
           roomsGroup.add(dwarfWall);
 
           const glassPanel = new THREE.Mesh(
@@ -2619,7 +2602,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         ].forEach(({ lr, segW, segX }) => {
           const lowerSeg = new THREE.Mesh(new THREE.BoxGeometry(segW, wallHeight * 0.42, wallThickness), wallMat);
           lowerSeg.position.set(segX, (wallHeight * 0.42) / 2, corridorWallZ);
-          lowerSeg.castShadow = true;
           roomsGroup.add(lowerSeg);
 
           const glassWindow = new THREE.Mesh(
@@ -2691,15 +2673,12 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const northWallGeo = new THREE.BoxGeometry(width, wallHeight, wallThickness);
         const northWall = new THREE.Mesh(northWallGeo, wallMat);
         northWall.position.set(x, wallHeight / 2, z - depth / 2 + wallThickness / 2);
-        northWall.castShadow = true;
-        northWall.receiveShadow = true;
         roomsGroup.add(northWall);
 
         // South Wall with Glass Partition Cutout
         const southWallGeo = new THREE.BoxGeometry(width, wallHeight * 0.4, wallThickness);
         const southWall = new THREE.Mesh(southWallGeo, wallMat);
         southWall.position.set(x, (wallHeight * 0.4) / 2, z + depth / 2 - wallThickness / 2);
-        southWall.castShadow = true;
         roomsGroup.add(southWall);
 
         const glassGeo = new THREE.BoxGeometry(width * 0.7, wallHeight * 0.6, wallThickness * 0.5);
@@ -2711,15 +2690,12 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const westWallGeo = new THREE.BoxGeometry(wallThickness, wallHeight, depth);
         const westWall = new THREE.Mesh(westWallGeo, wallMat);
         westWall.position.set(x - width / 2 + wallThickness / 2, wallHeight / 2, z);
-        westWall.castShadow = true;
-        westWall.receiveShadow = true;
         roomsGroup.add(westWall);
 
         // East Wall with Door Opening (gap)
         const eastWallGeo = new THREE.BoxGeometry(wallThickness, wallHeight, depth * 0.6);
         const eastWall = new THREE.Mesh(eastWallGeo, wallMat);
         eastWall.position.set(x + width / 2 - wallThickness / 2, wallHeight / 2, z - depth * 0.2);
-        eastWall.castShadow = true;
         roomsGroup.add(eastWall);
       }
 
@@ -2738,13 +2714,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       const addBench = (bx: number, bz: number, bW: number, bD: number, bH: number = 0.85) => {
         const base = new THREE.Mesh(new THREE.BoxGeometry(bW, bH, bD), benchMat);
         base.position.set(bx, bH / 2, bz);
-        base.castShadow = true;
-        base.receiveShadow = true;
         roomsGroup.add(base);
 
         const top = new THREE.Mesh(new THREE.BoxGeometry(bW + 0.08, 0.08, bD + 0.08), benchTopMat);
         top.position.set(bx, bH + 0.04, bz);
-        top.castShadow = true;
         roomsGroup.add(top);
       };
 
@@ -2800,7 +2773,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x334155 : 0xcbd5e1, metalness: 0.4, roughness: 0.3 })
           );
           cab.position.set(cx, 0.79, -8.05);
-          cab.castShadow = true;
           roomsGroup.add(cab);
         });
       } else if (room.id === 'room_documentation_standards') {
@@ -2811,7 +2783,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x1e293b : 0xe2e8f0, roughness: 0.35 })
         );
         bookcase.position.set(-6.45, 0.84, -8.15);
-        bookcase.castShadow = true;
         roomsGroup.add(bookcase);
         [0.52, 0.98, 1.40].forEach((by, rowIdx) => {
           [0x0284c7, 0x10b981, 0xef4444, 0x6366f1, 0xf59e0b].forEach((bCol, bi) => {
@@ -2830,7 +2801,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x312e81, metalness: 0.55, roughness: 0.28 })
         );
         stdSafe.position.set(-3.45, 0.82, -8.10);
-        stdSafe.castShadow = true;
         roomsGroup.add(stdSafe);
         const safeLock = new THREE.Mesh(
           new THREE.CylinderGeometry(0.08, 0.08, 0.04, 12),
@@ -2867,7 +2837,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x1e293b : 0x334155, roughness: 0.25, metalness: 0.2 })
           );
           gBase.position.set(gx, 0.42, -7.2);
-          gBase.castShadow = true;
           roomsGroup.add(gBase);
 
           const marbleSlab = new THREE.Mesh(
@@ -2875,7 +2844,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.45 })
           );
           marbleSlab.position.set(gx, 0.85 + 0.04, -7.2);
-          marbleSlab.castShadow = true;
           roomsGroup.add(marbleSlab);
         });
 
@@ -2925,7 +2893,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.45, roughness: 0.25 })
         );
         colCab.position.set(-7.1, 0.79, 8.2);
-        colCab.castShadow = true;
         roomsGroup.add(colCab);
 
         // Gas Generator Stack Utility Bench (South-West Corner) + GC-MS Bench (South-Center)
@@ -2948,7 +2915,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         desiccator.position.set(4.45, 0.93, 3.8);
         const descBase = new THREE.Mesh(
           new THREE.CylinderGeometry(0.14, 0.11, 0.14, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.65, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.65, depthWrite: false })
         );
         descBase.position.y = 0.07;
         desiccator.add(descBase);
@@ -2960,13 +2927,13 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         desiccator.add(descSilica);
         const descDome = new THREE.Mesh(
           new THREE.SphereGeometry(0.14, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.65, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.65, depthWrite: false })
         );
         descDome.position.y = 0.14;
         desiccator.add(descDome);
         const descKnob = new THREE.Mesh(
           new THREE.CylinderGeometry(0.025, 0.025, 0.04, 10),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.75 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.75 })
         );
         descKnob.position.y = 0.29;
         desiccator.add(descKnob);
@@ -3019,7 +2986,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.32, metalness: 0.28 })
           );
           cabBody.position.set(c.cx, 0.76, c.cz);
-          cabBody.castShadow = true;
           roomsGroup.add(cabBody);
         });
 
@@ -3065,7 +3031,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x334155 : 0xcbd5e1, metalness: 0.38, roughness: 0.3 })
           );
           cab.position.set(cx, 0.79, -6.95);
-          cab.castShadow = true;
           roomsGroup.add(cab);
         });
 
@@ -3093,7 +3058,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x1e293b : 0x334155, roughness: 0.25, metalness: 0.2 })
           );
           mBase.position.set(0.0, 0.42, mz);
-          mBase.castShadow = true;
           roomsGroup.add(mBase);
 
           const marbleTop = new THREE.Mesh(
@@ -3101,7 +3065,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.45 })
           );
           marbleTop.position.set(0.0, 0.89, mz);
-          marbleTop.castShadow = true;
           roomsGroup.add(marbleTop);
         });
       } else if (room.id === 'room_dissolution_testing') {
@@ -3186,7 +3149,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.65, roughness: 0.22 })
         );
         orPedestal.position.set(-3.1, 0.36, -5.2);
-        orPedestal.castShadow = !isConstrained;
         roomsGroup.add(orPedestal);
         const orTop = new THREE.Mesh(
           new THREE.BoxGeometry(0.95, 0.14, 2.25),
@@ -3265,7 +3227,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.45, roughness: 0.3 })
         );
         icuFrame.position.set(-9.6, 0.25, 4.8);
-        icuFrame.castShadow = !isConstrained;
         roomsGroup.add(icuFrame);
         const icuMattress = new THREE.Mesh(
           new THREE.BoxGeometry(1.06, 0.16, 2.02),
@@ -3574,13 +3535,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const benchH = 0.85;
         const benchBase = new THREE.Mesh(new THREE.BoxGeometry(benchW, benchH, benchD), benchMat);
         benchBase.position.set(x, benchH / 2, z - 0.4);
-        benchBase.castShadow = true;
-        benchBase.receiveShadow = true;
         roomsGroup.add(benchBase);
 
         const benchTop = new THREE.Mesh(new THREE.BoxGeometry(benchW + 0.1, 0.08, benchD + 0.1), benchTopMat);
         benchTop.position.set(x, benchH + 0.04, z - 0.4);
-        benchTop.castShadow = true;
         roomsGroup.add(benchTop);
       }
     });
@@ -3609,8 +3567,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       });
       const padMesh = new THREE.Mesh(sharedPadGeo, padMat);
       padMesh.position.set(0, 0.03, 0);
-      padMesh.castShadow = !isConstrained;
-      padMesh.receiveShadow = !isConstrained;
       padMesh.userData = { type: 'equipment', spot, instrument: instObj, dynamicMaterial: true };
       equipGroup.add(padMesh);
 
@@ -3665,7 +3621,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             })
           );
           mod.position.set(0, 0.08 + i * 0.17, 0);
-          mod.castShadow = true;
           modelGroup.add(mod);
         }
       } else if (spot.instrumentId === 'generic_gc') {
@@ -3675,7 +3630,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xbae6fd, metalness: 0.3, roughness: 0.3 })
         );
         gcMain.position.set(0, 0.23, 0);
-        gcMain.castShadow = true;
         modelGroup.add(gcMain);
 
         const gcTower = new THREE.Mesh(
@@ -3691,7 +3645,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.2 })
         );
         balBase.position.set(0, 0.07, 0.02);
-        balBase.castShadow = true;
         modelGroup.add(balBase);
 
         const balSlope = new THREE.Mesh(
@@ -3777,7 +3730,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3, metalness: 0.3 })
         );
         topLoadBase.position.set(0, 0.10, 0);
-        topLoadBase.castShadow = true;
         modelGroup.add(topLoadBase);
 
         // Large rectangular stainless steel weighing pan (No glass draft shield needed)
@@ -3786,7 +3738,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.9 })
         );
         largePan.position.set(0, 0.22, -0.06);
-        largePan.castShadow = true;
         modelGroup.add(largePan);
 
         // Front display terminal with green SmartTrac bar
@@ -3801,7 +3752,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.35 })
         );
         maBase.position.set(0, 0.11, 0);
-        maBase.castShadow = true;
         modelGroup.add(maBase);
 
         // Upper Halogen Heating Hood (Cylindrical hood dome)
@@ -3810,7 +3760,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.25, metalness: 0.5 })
         );
         hoodDome.position.set(0, 0.35, -0.06);
-        hoodDome.castShadow = true;
         modelGroup.add(hoodDome);
 
         // Glowing halogen ring glow inside
@@ -3834,7 +3783,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.2 })
         );
         gdBase.position.set(-0.10, 0.07, 0);
-        gdBase.castShadow = true;
         modelGroup.add(gdBase);
 
         const gdChamber = new THREE.Mesh(
@@ -3860,7 +3808,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const bottle = new THREE.Mesh(
           new THREE.CylinderGeometry(0.065, 0.065, 0.18, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
         );
         bottle.position.set(0.24, 0.37, -0.02);
         modelGroup.add(bottle);
@@ -3876,7 +3824,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 })
         );
         caseBottom.position.set(-0.04, 0.05, 0.04);
-        caseBottom.castShadow = true;
         modelGroup.add(caseBottom);
 
         const caseLid = new THREE.Mesh(
@@ -3928,7 +3875,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x334155 : 0xe2e8f0, roughness: 0.3, metalness: 0.3 })
         );
         hoodCabinet.position.set(0, 0.31, 0);
-        hoodCabinet.castShadow = true;
         modelGroup.add(hoodCabinet);
 
         const sashGlass = new THREE.Mesh(
@@ -3944,7 +3890,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.4 })
         );
         bathBase.position.set(-0.16, 0.08, 0);
-        bathBase.castShadow = true;
         modelGroup.add(bathBase);
 
         const glassCondenser = new THREE.Mesh(
@@ -3960,7 +3905,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x1e293b : 0xf1f5f9, roughness: 0.2, metalness: 0.4 })
         );
         cfChassis.position.set(0, 0.14, 0);
-        cfChassis.castShadow = true;
         modelGroup.add(cfChassis);
 
         const domeCap = new THREE.Mesh(
@@ -3976,7 +3920,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.8 })
         );
         bathBox.position.set(0, 0.16, 0);
-        bathBox.castShadow = true;
         modelGroup.add(bathBox);
 
         const innerTank = new THREE.Mesh(
@@ -4007,7 +3950,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x0f172a : 0x475569, roughness: 0.4, metalness: 0.6 })
         );
         vortexBody.position.set(0, 0.11, 0);
-        vortexBody.castShadow = true;
         modelGroup.add(vortexBody);
 
         const rubberCup = new THREE.Mesh(
@@ -4023,7 +3965,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x1e293b : 0xe2e8f0, roughness: 0.3, metalness: 0.3 })
         );
         stirrerBase.position.set(0, 0.07, 0);
-        stirrerBase.castShadow = true;
         modelGroup.add(stirrerBase);
 
         const ceramicPlate = new THREE.Mesh(
@@ -4031,7 +3972,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.1 })
         );
         ceramicPlate.position.set(0, 0.155, 0.02);
-        ceramicPlate.castShadow = true;
         modelGroup.add(ceramicPlate);
 
         // Glass beaker with solution
@@ -4063,7 +4003,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false })
         );
         filterFlask.position.set(0, 0.15, 0);
-        filterFlask.castShadow = true;
         modelGroup.add(filterFlask);
 
         const frittedBase = new THREE.Mesh(
@@ -4083,10 +4022,9 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Bottle-Top Dispenser: Amber GL45 reagent bottle + dispensing tower & spout
         const amberBottle = new THREE.Mesh(
           new THREE.CylinderGeometry(0.16, 0.16, 0.32, 20),
-          new THREE.MeshPhysicalMaterial({ color: 0x78350f, transparent: true, opacity: 0.75, roughness: 0.2 })
+          new THREE.MeshStandardMaterial({ color: 0x78350f, transparent: true, opacity: 0.75, roughness: 0.2 })
         );
         amberBottle.position.set(0, 0.16, 0);
-        amberBottle.castShadow = true;
         modelGroup.add(amberBottle);
 
         const dispenserHead = new THREE.Mesh(
@@ -4094,7 +4032,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.3, roughness: 0.3 })
         );
         dispenserHead.position.set(0, 0.44, 0);
-        dispenserHead.castShadow = true;
         modelGroup.add(dispenserHead);
 
         const dischargeSpout = new THREE.Mesh(
@@ -4118,7 +4055,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x1e293b : 0xf8fafc, roughness: 0.2, metalness: 0.3 })
         );
         waterChassis.position.set(0, 0.26, 0);
-        waterChassis.castShadow = true;
         modelGroup.add(waterChassis);
 
         const screen = new THREE.Mesh(
@@ -4156,7 +4092,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.85 })
         );
         washerBody.position.set(0, 0.29, 0);
-        washerBody.castShadow = true;
         modelGroup.add(washerBody);
 
         const glassDoor = new THREE.Mesh(
@@ -4186,7 +4121,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.2 })
         );
         kfBody.position.set(-0.1, 0.14, 0);
-        kfBody.castShadow = true;
         modelGroup.add(kfBody);
 
         // Touchscreen
@@ -4217,7 +4151,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Desiccant tube (Drying tube) with silica gel
         const dryingTube = new THREE.Mesh(
           new THREE.CylinderGeometry(0.02, 0.02, 0.14, 12),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 })
         );
         dryingTube.position.set(0.22, 0.26, -0.06);
         modelGroup.add(dryingTube);
@@ -4236,7 +4170,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.4 })
         );
         ovenChassis.position.set(-0.06, 0.16, 0);
-        ovenChassis.castShadow = true;
         modelGroup.add(ovenChassis);
 
         // Oven Heating Block (Aluminium core)
@@ -4272,7 +4205,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.15 })
         );
         mainBase.position.set(-0.08, 0.13, 0);
-        mainBase.castShadow = true;
         modelGroup.add(mainBase);
 
         // Angled Color Screen
@@ -4317,7 +4249,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 })
         );
         photoChassis.position.set(-0.08, 0.13, 0);
-        photoChassis.castShadow = true;
         modelGroup.add(photoChassis);
 
         const photoScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.13), new THREE.MeshBasicMaterial({ color: 0x6366f1 }));
@@ -4346,7 +4277,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.2, metalness: 0.3 })
         );
         condChassis.position.set(-0.08, 0.12, 0);
-        condChassis.castShadow = true;
         modelGroup.add(condChassis);
 
         const condScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
@@ -4371,10 +4301,9 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Digital Electronic Burette: Direct-mount motorized dispenser atop amber reagent bottle
         const ambBottle = new THREE.Mesh(
           new THREE.CylinderGeometry(0.10, 0.11, 0.26, 20),
-          new THREE.MeshPhysicalMaterial({ color: 0x78350f, transparent: true, opacity: 0.85, roughness: 0.15 })
+          new THREE.MeshStandardMaterial({ color: 0x78350f, transparent: true, opacity: 0.85, roughness: 0.15 })
         );
         ambBottle.position.set(0, 0.13, 0);
-        ambBottle.castShadow = true;
         modelGroup.add(ambBottle);
 
         // Digital Electronic Dispensing Head
@@ -4405,7 +4334,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.15 })
         );
         meterRear.position.set(-0.15, 0.07, -0.02);
-        meterRear.castShadow = true;
         modelGroup.add(meterRear);
 
         const phLcd = new THREE.Mesh(
@@ -4472,7 +4400,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.18 })
         );
         condRear.position.set(-0.16, 0.07, -0.02);
-        condRear.castShadow = true;
         modelGroup.add(condRear);
 
         const condLcd = new THREE.Mesh(
@@ -4501,7 +4428,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Secondary 4-Pole cell in NIST 1413 KCl beaker
         const kclCup = new THREE.Mesh(
           new THREE.CylinderGeometry(0.055, 0.052, 0.11, 14),
-          new THREE.MeshPhysicalMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.48 })
+          new THREE.MeshStandardMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.48 })
         );
         kclCup.position.set(0.29, 0.055, 0.06);
         modelGroup.add(kclCup);
@@ -4512,7 +4439,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.15 })
         );
         iseBody.position.set(-0.18, 0.075, -0.02);
-        iseBody.castShadow = true;
         modelGroup.add(iseBody);
 
         const iseLcd = new THREE.Mesh(
@@ -4574,7 +4500,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.15 })
         );
         tocTower.position.set(-0.04, 0.17, -0.02);
-        tocTower.castShadow = true;
         modelGroup.add(tocTower);
 
         const tocTop = new THREE.Mesh(
@@ -4624,7 +4549,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           const ang = (vi / 6) * Math.PI * 2;
           const vial = new THREE.Mesh(
             new THREE.CylinderGeometry(0.013, 0.013, 0.06, 8),
-            new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 })
+            new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 })
           );
           vial.position.set(0.24 + Math.cos(ang) * 0.068, 0.065, 0.02 + Math.sin(ang) * 0.068);
           modelGroup.add(vial);
@@ -4636,7 +4561,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.14 })
         );
         doConsole.position.set(-0.18, 0.07, 0.0);
-        doConsole.castShadow = true;
         modelGroup.add(doConsole);
 
         const doScreen = new THREE.Mesh(
@@ -4664,7 +4588,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const bodBottle = new THREE.Mesh(
           new THREE.CylinderGeometry(0.056, 0.056, 0.14, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, depthWrite: false })
         );
         bodBottle.position.set(0.12, 0.07, 0.02);
         modelGroup.add(bodBottle);
@@ -4687,7 +4611,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Secondary Clark Probe hydration sleeve on right
         const clarkRack = new THREE.Mesh(
           new THREE.CylinderGeometry(0.032, 0.032, 0.12, 12),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55 })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55 })
         );
         clarkRack.position.set(0.28, 0.06, 0.02);
         modelGroup.add(clarkRack);
@@ -4698,12 +4622,11 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.18 })
         );
         bathBody.position.set(0, 0.10, 0);
-        bathBody.castShadow = true;
         modelGroup.add(bathBody);
 
         const bathWater = new THREE.Mesh(
           new THREE.BoxGeometry(0.44, 0.04, 0.27),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, depthWrite: false })
         );
         bathWater.position.set(0.02, 0.19, 0);
         modelGroup.add(bathWater);
@@ -4740,7 +4663,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Hinged Polycarbonate Gable Lid tilted open at back
         const gableLid = new THREE.Mesh(
           new THREE.BoxGeometry(0.32, 0.015, 0.26),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.45, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.45, depthWrite: false })
         );
         gableLid.position.set(0.07, 0.28, -0.14);
         gableLid.rotation.x = -0.6;
@@ -4752,7 +4675,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.16 })
         );
         cabinet.position.set(-0.03, 0.32, 0);
-        cabinet.castShadow = true;
         modelGroup.add(cabinet);
 
         const topFascia = new THREE.Mesh(
@@ -4772,7 +4694,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Transparent inner glass viewport + 3 stainless shelves + pink stability cartons
         const glassDoor = new THREE.Mesh(
           new THREE.BoxGeometry(0.36, 0.44, 0.015),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, depthWrite: false })
         );
         glassDoor.position.set(-0.03, 0.30, 0.202);
         modelGroup.add(glassDoor);
@@ -4796,7 +4718,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Right-side Type II DI Water Humidifier Bottle
         const diTank = new THREE.Mesh(
           new THREE.CylinderGeometry(0.05, 0.05, 0.26, 14),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, depthWrite: false })
         );
         diTank.position.set(0.26, 0.14, 0.04);
         modelGroup.add(diTank);
@@ -4807,7 +4729,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.18 })
         );
         body.position.set(0, 0.25, 0);
-        body.castShadow = true;
         modelGroup.add(body);
 
         const uvHood = new THREE.Mesh(
@@ -4827,7 +4748,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Amber UV-400 viewport door revealing glowing violet UV-A & white lamps
         const amberDoor = new THREE.Mesh(
           new THREE.BoxGeometry(0.46, 0.34, 0.015),
-          new THREE.MeshPhysicalMaterial({ color: 0xd97706, transparent: true, opacity: 0.38, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xd97706, transparent: true, opacity: 0.38, depthWrite: false })
         );
         amberDoor.position.set(0, 0.24, 0.202);
         modelGroup.add(amberDoor);
@@ -4849,7 +4770,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Quinine quartz cells & foil dark control on mirror shelf
         const quinineCell = new THREE.Mesh(
           new THREE.BoxGeometry(0.06, 0.07, 0.03),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, depthWrite: false })
         );
         quinineCell.position.set(-0.08, 0.15, 0.18);
         modelGroup.add(quinineCell);
@@ -4867,7 +4788,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.18 })
         );
         cryoCabinet.position.set(0, 0.36, 0);
-        cryoCabinet.castShadow = true;
         modelGroup.add(cryoCabinet);
 
         // Lower compressor & copper condenser bay
@@ -4876,7 +4796,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.42, metalness: 0.45 })
         );
         compBay.position.set(0, 0.09, 0);
-        compBay.castShadow = true;
         modelGroup.add(compBay);
 
         const cryoFascia = new THREE.Mesh(
@@ -4903,7 +4822,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const cryoGlass = new THREE.Mesh(
           new THREE.BoxGeometry(0.34, 0.30, 0.018),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, depthWrite: false })
         );
         cryoGlass.position.set(0, 0.37, 0.215);
         modelGroup.add(cryoGlass);
@@ -4921,7 +4840,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.22 })
         );
         dumasChassis.position.y = 0.19;
-        dumasChassis.castShadow = true;
         modelGroup.add(dumasChassis);
 
         const frontScreen = new THREE.Mesh(
@@ -4958,13 +4876,12 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.35 })
         );
         kjelBlock.position.set(-0.19, 0.07, 0);
-        kjelBlock.castShadow = true;
         modelGroup.add(kjelBlock);
 
         [-0.27, -0.19, -0.11].forEach((kx) => {
           const tube = new THREE.Mesh(
             new THREE.CylinderGeometry(0.025, 0.025, 0.26, 10),
-            new THREE.MeshPhysicalMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.72, depthWrite: false })
+            new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.72, depthWrite: false })
           );
           tube.position.set(kx, 0.24, 0);
           modelGroup.add(tube);
@@ -4975,7 +4892,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.22 })
         );
         steamUnit.position.set(0.20, 0.27, 0);
-        steamUnit.castShadow = true;
         modelGroup.add(steamUnit);
 
         const kjelFascia = new THREE.Mesh(
@@ -4987,7 +4903,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const receiverFlask = new THREE.Mesh(
           new THREE.CylinderGeometry(0.024, 0.055, 0.12, 12),
-          new THREE.MeshPhysicalMaterial({ color: 0x34d399, transparent: true, opacity: 0.75, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x34d399, transparent: true, opacity: 0.75, depthWrite: false })
         );
         receiverFlask.position.set(0.24, 0.11, 0.15);
         modelGroup.add(receiverFlask);
@@ -4998,7 +4914,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: isDarkMode ? 0x334155 : 0xd1d5db, metalness: 0.62, roughness: 0.30 })
         );
         kilnOuter.position.y = 0.28;
-        kilnOuter.castShadow = true;
         modelGroup.add(kilnOuter);
 
         const glowingCore = new THREE.Mesh(
@@ -5028,12 +4943,11 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.45 })
         );
         mwBody.position.y = 0.23;
-        mwBody.castShadow = true;
         modelGroup.add(mwBody);
 
         const mwWindow = new THREE.Mesh(
           new THREE.BoxGeometry(0.26, 0.24, 0.018),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, depthWrite: false })
         );
         mwWindow.position.set(-0.08, 0.24, 0.24);
         modelGroup.add(mwWindow);
@@ -5058,7 +4972,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.22 })
         );
         refBody.position.y = 0.81;
-        refBody.castShadow = true;
         modelGroup.add(refBody);
 
         const refHeader = new THREE.Mesh(
@@ -5077,7 +4990,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const refGlassDoor = new THREE.Mesh(
           new THREE.BoxGeometry(0.70, 1.24, 0.025),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.48, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.48, depthWrite: false })
         );
         refGlassDoor.position.set(0, 0.74, 0.395);
         modelGroup.add(refGlassDoor);
@@ -5132,7 +5045,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Borosilicate Glass Vacuum Desiccator w/ Cobalt Blue Silica Gel & PTFE Stopcock
         const dBase = new THREE.Mesh(
           new THREE.CylinderGeometry(0.22, 0.16, 0.17, 18),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.56, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.56, depthWrite: false })
         );
         dBase.position.y = 0.085;
         modelGroup.add(dBase);
@@ -5153,7 +5066,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
         const dDome = new THREE.Mesh(
           new THREE.SphereGeometry(0.22, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.50, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.50, depthWrite: false })
         );
         dDome.position.y = 0.17;
         modelGroup.add(dDome);
@@ -5216,7 +5129,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
             new THREE.MeshStandardMaterial({ color: idx === 1 ? 0xf8fafc : 0x334155, roughness: 0.25, metalness: 0.35 })
           );
           tower.position.set(gx, 0.25, 0);
-          tower.castShadow = true;
           modelGroup.add(tower);
 
           const led = new THREE.Mesh(
@@ -5233,14 +5145,13 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.2 })
         );
         hBase.position.set(0, 0.10, 0);
-        hBase.castShadow = true;
         modelGroup.add(hBase);
         const hScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.12), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
         hScreen.position.set(-0.12, 0.11, 0.214);
         modelGroup.add(hScreen);
         const hJawChamber = new THREE.Mesh(
           new THREE.BoxGeometry(0.20, 0.18, 0.22),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55, depthWrite: false })
         );
         hJawChamber.position.set(0.13, 0.29, 0);
         modelGroup.add(hJawChamber);
@@ -5257,7 +5168,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.35 })
         );
         fStand.position.set(0, 0.11, 0);
-        fStand.castShadow = true;
         modelGroup.add(fStand);
         const fLcd = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
         fLcd.position.set(0, 0.12, 0.164);
@@ -5265,7 +5175,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         [-0.14, 0.14].forEach((dx) => {
           const drum = new THREE.Mesh(
             new THREE.CylinderGeometry(0.14, 0.14, 0.08, 18),
-            new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.52, depthWrite: false })
+            new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.52, depthWrite: false })
           );
           drum.rotation.z = Math.PI / 2;
           drum.position.set(dx, 0.36, 0);
@@ -5282,7 +5192,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // USP <701> 2-Basket Disintegration Bath Apparatus
         const dBath = new THREE.Mesh(
           new THREE.BoxGeometry(0.58, 0.24, 0.38),
-          new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45, depthWrite: false })
         );
         dBath.position.set(0, 0.12, 0.04);
         modelGroup.add(dBath);
@@ -5316,7 +5226,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(wBase);
         const wShield = new THREE.Mesh(
           new THREE.BoxGeometry(0.32, 0.28, 0.32),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.42, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.42, depthWrite: false })
         );
         wShield.position.set(0, 0.24, -0.02);
         modelGroup.add(wShield);
@@ -5336,7 +5246,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.72, roughness: 0.24 })
         );
         degBody.position.set(-0.08, 0.21, 0);
-        degBody.castShadow = true;
         modelGroup.add(degBody);
         const degConsole = new THREE.Mesh(
           new THREE.BoxGeometry(0.22, 0.32, 0.30),
@@ -5379,7 +5288,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(vScreen);
         const vBeaker = new THREE.Mesh(
           new THREE.CylinderGeometry(0.09, 0.085, 0.16, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.52, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.52, depthWrite: false })
         );
         vBeaker.position.set(0, 0.13, 0.04);
         modelGroup.add(vBeaker);
@@ -5390,7 +5299,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.18 })
         );
         drChassis.position.set(0, 0.11, 0);
-        drChassis.castShadow = true;
         modelGroup.add(drChassis);
         const drScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
         drScreen.rotation.x = -0.35;
@@ -5409,7 +5317,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.24, metalness: 0.22 })
         );
         polBase.position.set(0, 0.09, 0);
-        polBase.castShadow = true;
         modelGroup.add(polBase);
         const polTrough = new THREE.Mesh(
           new THREE.BoxGeometry(0.38, 0.12, 0.18),
@@ -5427,7 +5334,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.3 })
         );
         mpBody.position.set(0, 0.11, 0);
-        mpBody.castShadow = true;
         modelGroup.add(mpBody);
         const mpLens = new THREE.Mesh(
           new THREE.CylinderGeometry(0.055, 0.055, 0.08, 14),
@@ -5446,7 +5352,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.22 })
         );
         psdBench.position.set(-0.04, 0.14, 0);
-        psdBench.castShadow = true;
         modelGroup.add(psdBench);
         const laserStripe = new THREE.Mesh(
           new THREE.BoxGeometry(0.64, 0.03, 0.02),
@@ -5456,7 +5361,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(laserStripe);
         const dispTank = new THREE.Mesh(
           new THREE.CylinderGeometry(0.09, 0.09, 0.24, 14),
-          new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.58, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.58, depthWrite: false })
         );
         dispTank.position.set(0.28, 0.12, 0.05);
         modelGroup.add(dispTank);
@@ -5478,7 +5383,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         });
         const tapCol = new THREE.Mesh(
           new THREE.CylinderGeometry(0.045, 0.045, 0.34, 14),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.6, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.6, depthWrite: false })
         );
         tapCol.position.set(0.22, 0.21, 0);
         modelGroup.add(tapCol);
@@ -5492,7 +5397,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(vlChassis);
         const vlChamber = new THREE.Mesh(
           new THREE.BoxGeometry(0.46, 0.26, 0.34),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, depthWrite: false })
         );
         vlChamber.position.set(0, 0.29, 0);
         modelGroup.add(vlChamber);
@@ -5509,7 +5414,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.18 })
         );
         cbcMain.position.set(-0.04, 0.24, 0);
-        cbcMain.castShadow = true;
         modelGroup.add(cbcMain);
         const cbcAccent = new THREE.Mesh(
           new THREE.BoxGeometry(0.65, 0.08, 0.49),
@@ -5533,11 +5437,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.24, metalness: 0.2 })
         );
         cgChassis.position.set(0, 0.17, 0);
-        cgChassis.castShadow = true;
         modelGroup.add(cgChassis);
         const cgShield = new THREE.Mesh(
           new THREE.BoxGeometry(0.44, 0.12, 0.30),
-          new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45, depthWrite: false })
         );
         cgShield.position.set(0, 0.38, -0.02);
         modelGroup.add(cgShield);
@@ -5551,7 +5454,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.25 })
         );
         chDeck.position.set(0, 0.19, 0);
-        chDeck.castShadow = true;
         modelGroup.add(chDeck);
         const chWheel1 = new THREE.Mesh(
           new THREE.CylinderGeometry(0.16, 0.16, 0.05, 20),
@@ -5575,11 +5477,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.35 })
         );
         clBody.position.set(0, 0.22, 0);
-        clBody.castShadow = true;
         modelGroup.add(clBody);
         const clHood = new THREE.Mesh(
           new THREE.BoxGeometry(0.56, 0.16, 0.38),
-          new THREE.MeshPhysicalMaterial({ color: 0xa855f7, transparent: true, opacity: 0.45, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xa855f7, transparent: true, opacity: 0.45, depthWrite: false })
         );
         clHood.position.set(0, 0.50, 0);
         modelGroup.add(clHood);
@@ -5593,7 +5494,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.2 })
         );
         abgBody.position.set(0, 0.14, 0);
-        abgBody.castShadow = true;
         modelGroup.add(abgBody);
         const abgScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.15), new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }));
         abgScreen.rotation.x = -0.3;
@@ -5612,11 +5512,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.22 })
         );
         extCab.position.set(0, 0.25, 0);
-        extCab.castShadow = true;
         modelGroup.add(extCab);
         const extSash = new THREE.Mesh(
           new THREE.BoxGeometry(0.56, 0.28, 0.02),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, depthWrite: false })
         );
         extSash.position.set(0, 0.32, 0.242);
         modelGroup.add(extSash);
@@ -5633,7 +5532,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.28, metalness: 0.2 })
         );
         gBase.position.set(0, 0.12, 0);
-        gBase.castShadow = true;
         modelGroup.add(gBase);
         const gLid = new THREE.Mesh(
           new THREE.BoxGeometry(0.38, 0.11, 0.30),
@@ -5652,7 +5550,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.35 })
         );
         qpBase.position.set(0, 0.14, 0);
-        qpBase.castShadow = true;
         modelGroup.add(qpBase);
         const qpLid = new THREE.Mesh(
           new THREE.BoxGeometry(0.40, 0.10, 0.32),
@@ -5668,7 +5565,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Agarose Gel Electrophoresis Tank + 300V HV PSU + Blue-LED DNA Bands
         const tank = new THREE.Mesh(
           new THREE.BoxGeometry(0.52, 0.14, 0.38),
-          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
         );
         tank.position.set(-0.10, 0.08, 0);
         modelGroup.add(tank);
@@ -5683,7 +5580,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.3, metalness: 0.35 })
         );
         psu.position.set(0.32, 0.12, 0);
-        psu.castShadow = true;
         modelGroup.add(psu);
         const psuLed = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.07), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
         psuLed.position.set(0.32, 0.17, 0.175);
@@ -5695,7 +5591,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.22 })
         );
         ngsChassis.position.set(0, 0.20, 0);
-        ngsChassis.castShadow = true;
         modelGroup.add(ngsChassis);
         const ngsFlowHood = new THREE.Mesh(
           new THREE.BoxGeometry(0.32, 0.08, 0.28),
@@ -5713,7 +5608,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.18 })
         );
         ndBase.position.set(0, 0.08, 0);
-        ndBase.castShadow = true;
         modelGroup.add(ndBase);
         const ndArm = new THREE.Mesh(
           new THREE.BoxGeometry(0.08, 0.14, 0.24),
@@ -5735,11 +5629,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.2 })
         );
         sgTower.position.set(0, 0.24, 0);
-        sgTower.castShadow = true;
         modelGroup.add(sgTower);
         const sgDoor = new THREE.Mesh(
           new THREE.BoxGeometry(0.42, 0.34, 0.03),
-          new THREE.MeshPhysicalMaterial({ color: 0x6366f1, transparent: true, opacity: 0.42, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0x6366f1, transparent: true, opacity: 0.42, depthWrite: false })
         );
         sgDoor.position.set(-0.08, 0.25, 0.245);
         modelGroup.add(sgDoor);
@@ -5753,7 +5646,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.22 })
         );
         urBase.position.set(0, 0.18, 0);
-        urBase.castShadow = true;
         modelGroup.add(urBase);
         const urScope = new THREE.Mesh(
           new THREE.BoxGeometry(0.32, 0.14, 0.34),
@@ -5771,11 +5663,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.22 })
         );
         bbBody.position.set(0, 0.13, 0);
-        bbBody.castShadow = true;
         modelGroup.add(bbBody);
         const bbHood = new THREE.Mesh(
           new THREE.BoxGeometry(0.74, 0.24, 0.44),
-          new THREE.MeshPhysicalMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.32, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.32, depthWrite: false })
         );
         bbHood.position.set(0, 0.38, 0);
         modelGroup.add(bbHood);
@@ -5789,7 +5680,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.2 })
         );
         awBase.position.set(0, 0.08, 0);
-        awBase.castShadow = true;
         modelGroup.add(awBase);
         const awChamber = new THREE.Mesh(
           new THREE.CylinderGeometry(0.11, 0.12, 0.09, 20),
@@ -5808,11 +5698,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.35 })
         );
         cvCtrl.position.set(0, 0.09, 0);
-        cvCtrl.castShadow = true;
         modelGroup.add(cvCtrl);
         const cvBath = new THREE.Mesh(
           new THREE.CylinderGeometry(0.14, 0.14, 0.32, 20),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, depthWrite: false })
         );
         cvBath.position.set(-0.08, 0.34, 0);
         modelGroup.add(cvBath);
@@ -5832,7 +5721,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.22 })
         );
         osBody.position.set(0, 0.11, 0);
-        osBody.castShadow = true;
         modelGroup.add(osBody);
         const osWell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.07, 0.07, 0.14, 16),
@@ -5877,7 +5765,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.24, metalness: 0.3 })
         );
         hpBody.position.set(0, 0.14, 0);
-        hpBody.castShadow = true;
         modelGroup.add(hpBody);
         const hpCell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.07, 0.07, 0.11, 16),
@@ -5901,11 +5788,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.35 })
         );
         spBody.position.set(0, 0.17, 0);
-        spBody.castShadow = true;
         modelGroup.add(spBody);
         const spSyringe = new THREE.Mesh(
           new THREE.CylinderGeometry(0.03, 0.03, 0.24, 14),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.7, depthWrite: false })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.7, depthWrite: false })
         );
         spSyringe.position.set(-0.11, 0.42, 0.06);
         modelGroup.add(spSyringe);
@@ -5925,7 +5811,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.35 })
         );
         tqBase.position.set(0, 0.07, 0);
-        tqBase.castShadow = true;
         modelGroup.add(tqBase);
         const tqChuck = new THREE.Mesh(
           new THREE.CylinderGeometry(0.11, 0.12, 0.07, 18),
@@ -5949,12 +5834,11 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 })
         );
         sxFrame.position.set(0, 0.26, -0.05);
-        sxFrame.castShadow = true;
         modelGroup.add(sxFrame);
         [-0.20, 0.0, 0.20].forEach((bx) => {
           const sxCol = new THREE.Mesh(
             new THREE.CylinderGeometry(0.04, 0.04, 0.34, 12),
-            new THREE.MeshPhysicalMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.65, depthWrite: false })
+            new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.65, depthWrite: false })
           );
           sxCol.position.set(bx, 0.32, 0.12);
           modelGroup.add(sxCol);
@@ -5969,7 +5853,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.2 })
         );
         tbBody.position.set(0, 0.09, 0);
-        tbBody.castShadow = true;
         modelGroup.add(tbBody);
         const tbWell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.05, 0.05, 0.12, 16),
@@ -5987,7 +5870,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.28, metalness: 0.45 })
         );
         xfBody.position.set(0, 0.18, 0);
-        xfBody.castShadow = true;
         modelGroup.add(xfBody);
         const xfLid = new THREE.Mesh(
           new THREE.CylinderGeometry(0.22, 0.25, 0.12, 20),
@@ -6005,7 +5887,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.25, metalness: 0.3 })
         );
         bcBody.position.set(0, 0.21, 0);
-        bcBody.castShadow = true;
         modelGroup.add(bcBody);
         const bcWell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.16, 0.16, 0.10, 20),
@@ -6029,7 +5910,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 })
         );
         fpBody.position.set(0, 0.15, 0);
-        fpBody.castShadow = true;
         modelGroup.add(fpBody);
         const fpCup = new THREE.Mesh(
           new THREE.CylinderGeometry(0.10, 0.10, 0.12, 18),
@@ -6059,11 +5939,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.18 })
         );
         dHeaterCab.position.set(-0.22, 0.27, -0.02);
-        dHeaterCab.castShadow = true;
         modelGroup.add(dHeaterCab);
         const dFlask = new THREE.Mesh(
           new THREE.SphereGeometry(0.065, 14, 12),
-          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.5 })
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.5 })
         );
         dFlask.position.set(-0.22, 0.22, 0.06);
         modelGroup.add(dFlask);
@@ -6084,11 +5963,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.18 })
         );
         dRecCab.position.set(0.24, 0.27, -0.02);
-        dRecCab.castShadow = true;
         modelGroup.add(dRecCab);
         const dCyl = new THREE.Mesh(
           new THREE.CylinderGeometry(0.032, 0.032, 0.20, 12),
-          new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.7 })
+          new THREE.MeshStandardMaterial({ color: 0xfef08a, transparent: true, opacity: 0.7 })
         );
         dCyl.position.set(0.24, 0.19, 0.06);
         modelGroup.add(dCyl);
@@ -6102,7 +5980,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.15 })
         );
         pcBody.position.set(0, 0.11, 0);
-        pcBody.castShadow = true;
         modelGroup.add(pcBody);
         const pcDeck = new THREE.Mesh(
           new THREE.BoxGeometry(0.64, 0.03, 0.44),
@@ -6135,7 +6012,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.18 })
         );
         rvBase.position.set(0, 0.12, 0);
-        rvBase.castShadow = true;
         modelGroup.add(rvBase);
         const rvPiston = new THREE.Mesh(
           new THREE.CylinderGeometry(0.095, 0.105, 0.20, 18),
@@ -6166,7 +6042,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.38 })
         );
         ocBody.position.set(0, 0.10, 0);
-        ocBody.castShadow = true;
         modelGroup.add(ocBody);
         const ocWell = new THREE.Mesh(
           new THREE.CylinderGeometry(0.13, 0.14, 0.08, 20),
@@ -6176,7 +6051,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(ocWell);
         const ocCup = new THREE.Mesh(
           new THREE.CylinderGeometry(0.085, 0.085, 0.10, 16),
-          new THREE.MeshPhysicalMaterial({ color: 0xfde047, transparent: true, opacity: 0.72 })
+          new THREE.MeshStandardMaterial({ color: 0xfde047, transparent: true, opacity: 0.72 })
         );
         ocCup.position.set(-0.12, 0.29, -0.02);
         modelGroup.add(ocCup);
@@ -6204,7 +6079,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.2 })
         );
         gcBox.position.set(-0.25, 0.22, -0.02);
-        gcBox.castShadow = true;
         modelGroup.add(gcBox);
         const gcDoor = new THREE.Mesh(
           new THREE.BoxGeometry(0.28, 0.22, 0.02),
@@ -6230,7 +6104,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.25 })
         );
         msdBox.position.set(0.22, 0.18, -0.02);
-        msdBox.castShadow = true;
         modelGroup.add(msdBox);
         const vacCyl = new THREE.Mesh(
           new THREE.CylinderGeometry(0.11, 0.11, 0.26, 18),
@@ -6249,7 +6122,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(codDeck);
         const reactorBlock = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.32), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28 }));
         reactorBlock.position.set(-0.18, 0.15, 0);
-        reactorBlock.castShadow = true;
         modelGroup.add(reactorBlock);
         const reactorTrim = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.04, 0.33), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.3 }));
         reactorTrim.position.set(-0.18, 0.26, 0);
@@ -6264,14 +6136,13 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         });
         const blastLid = new THREE.Mesh(
           new THREE.BoxGeometry(0.28, 0.03, 0.26),
-          new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55 })
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55 })
         );
         blastLid.rotation.x = -0.35;
         blastLid.position.set(-0.18, 0.39, -0.04);
         modelGroup.add(blastLid);
         const photoUnit = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.34), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.26 }));
         photoUnit.position.set(0.18, 0.15, 0);
-        photoUnit.castShadow = true;
         modelGroup.add(photoUnit);
         const wellCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 14), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 }));
         wellCyl.position.set(0.18, 0.29, -0.06);
@@ -6284,21 +6155,20 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // BOD5 20C Incubator Chamber + 6 Amber Bottles + Telemetry Display
         const bodBody = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.44), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28 }));
         bodBody.position.set(-0.08, 0.24, 0);
-        bodBody.castShadow = true;
         modelGroup.add(bodBody);
         const bodBand = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 }));
         bodBand.position.set(-0.08, 0.48, 0);
         modelGroup.add(bodBand);
         const bodDoorGlass = new THREE.Mesh(
           new THREE.BoxGeometry(0.42, 0.36, 0.03),
-          new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.35 })
+          new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.35 })
         );
         bodDoorGlass.position.set(-0.08, 0.22, 0.22);
         modelGroup.add(bodDoorGlass);
         [-0.18, -0.08, 0.02].forEach((bx) => {
           const btl = new THREE.Mesh(
             new THREE.CylinderGeometry(0.038, 0.04, 0.18, 12),
-            new THREE.MeshPhysicalMaterial({ color: 0x92400e, transparent: true, opacity: 0.78 })
+            new THREE.MeshStandardMaterial({ color: 0x92400e, transparent: true, opacity: 0.78 })
           );
           btl.position.set(bx, 0.18, 0.04);
           modelGroup.add(btl);
@@ -6317,7 +6187,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // 6-Paddle Flocculation Jar Tester (ASTM D2035)
         const jtBase = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.07, 0.38), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 }));
         jtBase.position.set(0, 0.035, 0);
-        jtBase.castShadow = true;
         modelGroup.add(jtBase);
         const jtGlow = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.02, 0.16), new THREE.MeshBasicMaterial({ color: 0xbae6fd }));
         jtGlow.position.set(0.05, 0.075, 0.04);
@@ -6336,7 +6205,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         [-0.18, -0.04, 0.10, 0.24].forEach((jx, idx) => {
           const jar = new THREE.Mesh(
             new THREE.CylinderGeometry(0.048, 0.048, 0.20, 14),
-            new THREE.MeshPhysicalMaterial({ color: idx < 2 ? 0xb45309 : 0x38bdf8, transparent: true, opacity: 0.65 })
+            new THREE.MeshStandardMaterial({ color: idx < 2 ? 0xb45309 : 0x38bdf8, transparent: true, opacity: 0.65 })
           );
           jar.position.set(jx, 0.18, 0.04);
           modelGroup.add(jar);
@@ -6355,13 +6224,12 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(lcmDeck);
         const lcTower = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.40, 0.36), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26 }));
         lcTower.position.set(-0.27, 0.24, -0.02);
-        lcTower.castShadow = true;
         modelGroup.add(lcTower);
         const lcStripe = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.04, 0.37), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25 }));
         lcStripe.position.set(-0.27, 0.42, -0.02);
         modelGroup.add(lcStripe);
         [0x38bdf8, 0x10b981, 0xf59e0b].forEach((bCol, bi) => {
-          const sb = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 10), new THREE.MeshPhysicalMaterial({ color: bCol, transparent: true, opacity: 0.72 }));
+          const sb = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 10), new THREE.MeshStandardMaterial({ color: bCol, transparent: true, opacity: 0.72 }));
           sb.position.set(-0.34 + bi * 0.07, 0.49, -0.02);
           modelGroup.add(sb);
         });
@@ -6371,7 +6239,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(esiBridge);
         const qqqBox = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.36, 0.40), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.22 }));
         qqqBox.position.set(0.21, 0.22, -0.02);
-        qqqBox.castShadow = true;
         modelGroup.add(qqqBox);
         const qqqWin = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.10, 0.02), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
         qqqWin.position.set(0.20, 0.30, 0.185);
@@ -6384,10 +6251,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const hgDeck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.04, 0.44), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 }));
         hgDeck.position.set(0, 0.02, 0);
         modelGroup.add(hgDeck);
-        const snclBtl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.15, 12), new THREE.MeshPhysicalMaterial({ color: 0x92400e, transparent: true, opacity: 0.78 }));
+        const snclBtl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.15, 12), new THREE.MeshStandardMaterial({ color: 0x92400e, transparent: true, opacity: 0.78 }));
         snclBtl.position.set(-0.34, 0.115, -0.06);
         modelGroup.add(snclBtl);
-        const glsCol = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.032, 0.19, 12), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
+        const glsCol = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.032, 0.19, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
         glsCol.position.set(-0.14, 0.16, 0);
         modelGroup.add(glsCol);
         const goldTrap = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.28), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28 }));
@@ -6399,7 +6266,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(heaterRing);
         const cvafsOptical = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.32), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.32 }));
         cvafsOptical.position.set(0.28, 0.18, 0);
-        cvafsOptical.castShadow = true;
         modelGroup.add(cvafsOptical);
         const hgUvGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 12), new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x9333ea, emissiveIntensity: 0.9 }));
         hgUvGlow.rotation.z = Math.PI / 2;
@@ -6445,10 +6311,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(rcBlock);
         for (let ch = 0; ch < 6; ch++) {
           const rx = -0.30 + ch * 0.12;
-          const rTube = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.18, 10), new THREE.MeshPhysicalMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.68 }));
+          const rTube = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.68 }));
           rTube.position.set(rx, 0.29, 0.11);
           modelGroup.add(rTube);
-          const cCell = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.14, 10), new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.58 }));
+          const cCell = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.58 }));
           cCell.position.set(rx, 0.24, -0.09);
           modelGroup.add(cCell);
         }
@@ -6468,7 +6334,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         modelGroup.add(fbHood);
         for (let fc = 0; fc < 6; fc++) {
           const cx = -0.32 + fc * 0.128;
-          const fCol = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.28, 10), new THREE.MeshPhysicalMaterial({ color: fc % 2 === 0 ? 0xfbbf24 : 0x38bdf8, transparent: true, opacity: 0.55 }));
+          const fCol = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.28, 10), new THREE.MeshStandardMaterial({ color: fc % 2 === 0 ? 0xfbbf24 : 0x38bdf8, transparent: true, opacity: 0.55 }));
           fCol.position.set(cx, 0.28, 0.08);
           modelGroup.add(fCol);
         }
@@ -6503,7 +6369,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const mpScr = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
         mpScr.position.set(-0.16, 0.15, 0.175);
         modelGroup.add(mpScr);
-        const mpPack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.10, 0.24), new THREE.MeshPhysicalMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.65 }));
+        const mpPack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.10, 0.24), new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.65 }));
         mpPack.position.set(0.24, 0.06, 0.02);
         modelGroup.add(mpPack);
         const mpNeedle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.16, 8), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.7 }));
@@ -6517,7 +6383,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         shPlat.position.set(0, 0.16, 0);
         modelGroup.add(shPlat);
         [-0.12, 0.12].forEach((fx) => {
-          const flask = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.16, 12), new THREE.MeshPhysicalMaterial({ color: 0xfde68a, transparent: true, opacity: 0.65 }));
+          const flask = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xfde68a, transparent: true, opacity: 0.65 }));
           flask.position.set(fx, 0.26, 0);
           modelGroup.add(flask);
         });
@@ -6550,14 +6416,14 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const dhBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.48), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
         dhBody.position.set(0, 0.31, 0);
         modelGroup.add(dhBody);
-        const dhWin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.30, 0.04), new THREE.MeshPhysicalMaterial({ color: 0xfb923c, transparent: true, opacity: 0.5 }));
+        const dhWin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.30, 0.04), new THREE.MeshStandardMaterial({ color: 0xfb923c, transparent: true, opacity: 0.5 }));
         dhWin.position.set(0, 0.30, 0.25);
         modelGroup.add(dhWin);
       } else if (spot.instrumentId === 'generic_microbial_incubator') {
         const incBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.70, 0.50), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28 }));
         incBody.position.set(0, 0.35, 0);
         modelGroup.add(incBody);
-        const incGlass = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.50, 0.04), new THREE.MeshPhysicalMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.45 }));
+        const incGlass = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.50, 0.04), new THREE.MeshStandardMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.45 }));
         incGlass.position.set(0, 0.32, 0.26);
         modelGroup.add(incGlass);
       } else if (spot.instrumentId === 'generic_colony_counter') {
@@ -6568,7 +6434,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         ccRing.rotation.x = Math.PI / 2;
         ccRing.position.set(0, 0.15, 0);
         modelGroup.add(ccRing);
-        const ccLens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.5 }));
+        const ccLens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.5 }));
         ccLens.position.set(0, 0.36, 0);
         modelGroup.add(ccLens);
       } else if (spot.instrumentId === 'generic_laminar_flow_cabinet') {
@@ -6581,7 +6447,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const lafPlenum = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.54), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.25 }));
         lafPlenum.position.set(0, 0.68, 0);
         modelGroup.add(lafPlenum);
-        const lafSash = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.34, 0.03), new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.38 }));
+        const lafSash = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.34, 0.03), new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.38 }));
         lafSash.position.set(0, 0.44, 0.24);
         modelGroup.add(lafSash);
       } else if (spot.instrumentId === 'generic_membrane_filtration_manifold') {
@@ -6589,7 +6455,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         mfBar.position.set(0, 0.06, 0);
         modelGroup.add(mfBar);
         [-0.22, 0, 0.22].forEach((mx) => {
-          const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.05, 0.22, 14), new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55 }));
+          const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.05, 0.22, 14), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55 }));
           funnel.position.set(mx, 0.20, 0);
           modelGroup.add(funnel);
         });
@@ -6611,7 +6477,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         stHead.position.set(-0.06, 0.25, 0);
         modelGroup.add(stHead);
         [-0.10, 0.10].forEach((cz) => {
-          const can = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.24, 12), new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.6 }));
+          const can = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0xfef08a, transparent: true, opacity: 0.6 }));
           can.position.set(0.28, 0.12, cz);
           modelGroup.add(can);
         });
@@ -6654,10 +6520,10 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const mpBase = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.18, 0.44), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26 }));
         mpBase.position.set(0, 0.09, 0);
         modelGroup.add(mpBase);
-        const mpDome = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 16), new THREE.MeshPhysicalMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.42 }));
+        const mpDome = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.24, 16), new THREE.MeshStandardMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.42 }));
         mpDome.position.set(-0.11, 0.30, 0);
         modelGroup.add(mpDome);
-        const mpBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 12), new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.6 }));
+        const mpBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0xfef08a, transparent: true, opacity: 0.6 }));
         mpBottle.position.set(0.20, 0.28, 0);
         modelGroup.add(mpBottle);
       } else if (spot.instrumentId === 'generic_stomacher_homogenizer') {
@@ -6667,7 +6533,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const stBezel = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.06, 0.37), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
         stBezel.position.set(0, 0.36, 0);
         modelGroup.add(stBezel);
-        const stWin = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.03), new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.55 }));
+        const stWin = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.03), new THREE.MeshStandardMaterial({ color: 0xfef08a, transparent: true, opacity: 0.55 }));
         stWin.position.set(0, 0.18, 0.19);
         modelGroup.add(stWin);
       } else if (spot.instrumentId === 'generic_biological_microscope') {
@@ -6694,14 +6560,14 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const densiBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.24), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
         densiBox.position.set(0.28, 0.07, 0.05);
         modelGroup.add(densiBox);
-        const mcfVial = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 10), new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.72 }));
+        const mcfVial = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.72 }));
         mcfVial.position.set(0.28, 0.18, 0.05);
         modelGroup.add(mcfVial);
       } else if (spot.instrumentId === 'generic_anaerobic_chamber') {
         const anaBase = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.10, 0.44), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 }));
         anaBase.position.set(0, 0.05, 0);
         modelGroup.add(anaBase);
-        const anaHood = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.38), new THREE.MeshPhysicalMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.42 }));
+        const anaHood = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.38), new THREE.MeshStandardMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.42 }));
         anaHood.position.set(-0.04, 0.27, 0);
         modelGroup.add(anaHood);
         const anaLock = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.16, 14), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8 }));
@@ -6712,7 +6578,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const zrBase = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.12, 0.44), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28 }));
         zrBase.position.set(0, 0.06, 0);
         modelGroup.add(zrBase);
-        const zrTray = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.32), new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.55 }));
+        const zrTray = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.32), new THREE.MeshStandardMaterial({ color: 0xfef08a, transparent: true, opacity: 0.55 }));
         zrTray.position.set(0, 0.135, 0.02);
         modelGroup.add(zrTray);
         const zrCol = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.10), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
@@ -6729,7 +6595,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         atpMeter.rotation.x = -0.22;
         atpMeter.position.set(-0.08, 0.24, 0);
         modelGroup.add(atpMeter);
-        const atpSwab = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 10), new THREE.MeshPhysicalMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 }));
+        const atpSwab = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 10), new THREE.MeshStandardMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 }));
         atpSwab.position.set(0.18, 0.14, 0.04);
         modelGroup.add(atpSwab);
       } else if (spot.instrumentId === 'generic_franz_diffusion_tester') {
@@ -6737,7 +6603,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         fRack.position.set(0, 0.06, 0);
         modelGroup.add(fRack);
         [-0.22, -0.07, 0.07, 0.22].forEach((fx) => {
-          const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 10), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58 }));
+          const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58 }));
           cell.position.set(fx, 0.22, 0.04);
           modelGroup.add(cell);
         });
@@ -6768,7 +6634,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         const fitConsole = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.32), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.82, roughness: 0.2 }));
         fitConsole.position.set(-0.10, 0.13, 0);
         modelGroup.add(fitConsole);
-        const fitHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.30, 14), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.62 }));
+        const fitHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.30, 14), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.62 }));
         fitHousing.position.set(0.20, 0.18, 0.02);
         modelGroup.add(fitHousing);
       } else if (spot.instrumentId === 'generic_vhp_biodecontamination_unit') {
@@ -6792,7 +6658,6 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
           })
         );
         chassis.position.set(0, 0.16, 0);
-        chassis.castShadow = true;
         modelGroup.add(chassis);
 
         const screen = new THREE.Mesh(
@@ -7024,7 +6889,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       1
     );
     const curtainGlassMat = registerExtMat(
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: isDarkMode ? 0x0ea5e9 : 0xbae6fd,
         roughness: 0.08,
         metalness: 0.15,
@@ -7141,7 +7006,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     });
 
     const doorGlassMat = registerExtMat(
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0x38bdf8,
         roughness: 0.06,
         metalness: 0.1,
@@ -7469,6 +7334,8 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     let animationFrameId: number | null = null;
     let pulseTimeoutId: number | null = null;
     let isDisposed = false;
+    let isContextLost = false;
+    setWebglContextLost(false);
     let lastFrameTime = performance.now();
     let elapsedTime = 0;
     const tempVec = new THREE.Vector3();
@@ -7481,7 +7348,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
 
     const renderFrame = (now: number) => {
       animationFrameId = null;
-      if (isDisposed) return;
+      if (isDisposed || isContextLost) return;
 
       const dt = Math.min(Math.max((now - lastFrameTime) / 1000, 0.001), 0.05);
       lastFrameTime = now;
@@ -7764,7 +7631,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     };
 
     scheduleRenderFn = () => {
-      if (isDisposed || !isPageVisible || !isInViewport) return;
+      if (isDisposed || isContextLost || !isPageVisible || !isInViewport) return;
       if (pulseTimeoutId !== null) {
         clearTimeout(pulseTimeoutId);
         pulseTimeoutId = null;
@@ -7775,6 +7642,20 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       }
     };
     requestRenderRef.current = scheduleRenderFn;
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      isContextLost = true;
+      pauseLabRenderLoop();
+      setWebglContextLost(true);
+    };
+    const onContextRestored = () => {
+      isContextLost = false;
+      setWebglContextLost(false);
+      scheduleRenderFn();
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false);
 
     const onVisibilityChange = () => {
       isPageVisible = !document.hidden;
@@ -7890,6 +7771,8 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       equipmentEntriesRef.current.forEach((entry) => {
         const spriteMat = entry.labelSprite?.material as THREE.SpriteMaterial | undefined;
         if (spriteMat?.map) {
@@ -7918,7 +7801,7 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
         // Ignore if context was already lost
       }
     };
-  }, [laboratory.id]);
+  }, [laboratory.id, viewerReloadKey]);
 
   // Check which rooms have instruments matching selectedTechniqueId
   const activeTechniqueObj = selectedTechniqueId
@@ -7945,6 +7828,39 @@ export const Laboratory3DViewer: React.FC<Props> = React.memo(({
     <div className="relative w-full h-full overflow-hidden select-none" dir={isArabic ? 'rtl' : 'ltr'}>
       {/* 3D CANVAS MOUNT */}
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+
+      {/* WEBGL CONTEXT RECOVERY OVERLAY */}
+      {webglContextLost && (
+        <div
+          role="alert"
+          className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+        >
+          <div className="max-w-sm w-full rounded-2xl border border-amber-500/40 bg-white dark:bg-[#0E1729] p-5 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <h3 className="text-sm font-black text-slate-900 dark:text-white mb-1.5">
+              {isArabic ? 'تم فقدان سياق الرسوميات مؤقتاً' : 'WebGL Graphics Context Lost'}
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              {isArabic
+                ? 'أوقف المتصفح تسريع الرسوميات ثلاثية الأبعاد مؤقتاً لتوفير الذاكرة. يمكنك إعادة تحميل العارض فوراً.'
+                : 'The browser temporarily paused 3D rendering to free memory. Reload the viewer to resume.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setWebglContextLost(false);
+                setViewerReloadKey((prev) => prev + 1);
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 hover:bg-teal-500 px-4 py-2 text-xs font-bold text-white transition cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{isArabic ? 'إعادة تحميل العارض' : 'Reload Viewer'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* =========================================================================
           LEVEL 1 EXTERIOR VIEW: FLOATING "دخول" (ENTER) BUTTON

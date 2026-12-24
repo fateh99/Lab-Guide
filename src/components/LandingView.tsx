@@ -260,10 +260,10 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
       {/* Compact Designer Signature Badge */}
       <footer
         data-testid="designer-signature-card"
-        className="mt-4 sm:mt-8 mb-14 sm:mb-0 flex justify-center w-full"
+        className="mt-3 sm:mt-7 mb-14 sm:mb-0 flex flex-col items-center gap-1.5 w-full"
       >
         <div className="inline-flex max-w-full rounded-2xl p-[1px] bg-gradient-to-r from-[#0B3C5D]/35 via-teal-500/50 to-cyan-500/35 shadow-sm shadow-teal-900/10">
-          <div className="rounded-[15px] bg-white/90 dark:bg-[#0E1729]/90 px-4 py-2.5 flex flex-col items-center text-center gap-0.5">
+          <div className="rounded-[15px] bg-white/90 dark:bg-[#0E1729]/90 px-4 py-2 flex flex-col items-center text-center gap-0.5">
             <div className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs sm:text-[13px] leading-snug">
               <span className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 font-bold">
                 <Award className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
@@ -282,6 +282,11 @@ export const LandingView: React.FC<LandingViewProps> = React.memo(({
             </p>
           </div>
         </div>
+        <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 text-center max-w-lg px-2">
+          {isAr
+            ? 'منصة تعليمية مرجعية — لا تغني عن أدلة التشغيل الرسمية أو نصوص الدساتير المعتمدة.'
+            : 'Educational reference tool — does not replace official OEM manuals or pharmacopoeial monographs.'}
+        </p>
       </footer>
     </div>
   );

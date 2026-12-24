@@ -85,15 +85,56 @@ function safeSetLocalStorage(key: string, value: string): void {
   safeLocalStorage.setItem(key, value);
 }
 
-function safeGetPathname(): string {
+function safeGetCurrentRelativeUrl(): string {
   try {
     if (typeof window !== 'undefined' && window.location) {
-      return window.location.pathname || '/';
+      return `${window.location.pathname || '/'}${window.location.search || ''}${window.location.hash || ''}`;
     }
   } catch {
     // Ignore restricted location access
   }
   return '/';
+}
+
+function safeGetDeviceQueryParam(): string | null {
+  try {
+    if (typeof window !== 'undefined' && window.location) {
+      const value = new URLSearchParams(window.location.search).get('device')?.trim();
+      return value ? value : null;
+    }
+  } catch {
+    // Ignore restricted location access
+  }
+  return null;
+}
+
+function safeSyncDeviceQueryParam(deviceId?: string | null): void {
+  try {
+    if (
+      typeof window === 'undefined' ||
+      !window.location ||
+      !window.history ||
+      typeof window.history.replaceState !== 'function'
+    ) {
+      return;
+    }
+    const url = new URL(window.location.href);
+    const current = url.searchParams.get('device');
+    const next = deviceId ? deviceId.trim() : null;
+    if ((current || null) === (next || null)) return;
+    if (next) {
+      url.searchParams.set('device', next);
+    } else {
+      url.searchParams.delete('device');
+    }
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname || '/'}${url.search}${url.hash || ''}`
+    );
+  } catch {
+    // Ignore restricted history/URL access in sandboxed iframes
+  }
 }
 
 function detectInitialDarkMode(): boolean {
@@ -463,7 +504,7 @@ export default function App() {
         window.history &&
         typeof window.history.pushState === 'function'
       ) {
-        window.history.pushState(stateObj, '', safeGetPathname());
+        window.history.pushState(stateObj, '', safeGetCurrentRelativeUrl());
       }
     } catch {
       // Ignore in strict sandbox or restricted iframe history
@@ -478,7 +519,7 @@ export default function App() {
         window.history &&
         typeof window.history.replaceState === 'function'
       ) {
-        window.history.replaceState(stateObj, '', safeGetPathname());
+        window.history.replaceState(stateObj, '', safeGetCurrentRelativeUrl());
       }
     } catch {
       // Ignore in strict sandbox or restricted iframe history
@@ -559,6 +600,9 @@ export default function App() {
 
     showIndustryComparisonRef.current = Boolean(safeStep.showIndustryComparison);
     setShowIndustryComparison(Boolean(safeStep.showIndustryComparison));
+
+    // Keep ?device=<id> deep link synchronized silently without reloading or breaking Back
+    safeSyncDeviceQueryParam(safeLevel === 4 && safeStep.instrumentId ? safeStep.instrumentId : null);
   }, [ensureFullInstrumentLoaded]);
 
   // Push new step to navigation stack and browser history
@@ -997,6 +1041,51 @@ export default function App() {
     },
     [ensureLabDataLoaded, pushStep, resolveRoomForInstrument]
   );
+
+  // Deep Link bootstrap: read ?device=<id> once on mount and open directly if valid in catalog
+  useEffect(() => {
+    const deepLinkDeviceId = safeGetDeviceQueryParam();
+    if (!deepLinkDeviceId) return;
+
+    let cancelled = false;
+    hasAutoLaunchedTourRef.current = true;
+
+    ensureLabDataLoaded()
+      .then((loaded) => {
+        if (cancelled) return;
+        const catalog = loaded.instruments.length > 0 ? loaded.instruments : allInstrumentsRef.current;
+        const matched = catalog.find((inst) => inst.id === deepLinkDeviceId);
+        if (!matched) {
+          safeSyncDeviceQueryParam(null);
+          return;
+        }
+        const resolved = resolveRoomForInstrument(matched.id, DEFAULT_LAB_ID);
+        const targetStep: NavigationStep = {
+          level: 4,
+          labId: resolved.labId,
+          roomId: resolved.roomId,
+          instrumentId: matched.id,
+        };
+        const stack: NavigationStep[] = [
+          { level: 0, labId: resolved.labId },
+          { level: 1, labId: resolved.labId },
+          { level: 2, labId: resolved.labId },
+        ];
+        if (resolved.roomId) {
+          stack.push({ level: 3, labId: resolved.labId, roomId: resolved.roomId });
+        }
+        stack.push(targetStep);
+        navigationStackRef.current = stack;
+        applyNavigationStep(targetStep);
+      })
+      .catch(() => {
+        // Ignore deep-link lookup failure cleanly without crashing Level 0
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applyNavigationStep, ensureLabDataLoaded, resolveRoomForInstrument]);
 
   const handleSelectInstrumentFrom3D = useCallback(
     (instId: string, roomId?: string) => {
