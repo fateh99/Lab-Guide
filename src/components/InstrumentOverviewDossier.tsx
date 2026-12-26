@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Instrument } from '../types/models';
 import { AnimatedNumericString, NumberTicker, SpotlightCard } from './MotionPrimitives';
+import { RichScientificText } from './RichScientificText';
 import type {
   ApplicationItem,
   InstrumentProfileData,
@@ -2227,8 +2228,13 @@ export const InstrumentOverviewDossier: React.FC<InstrumentOverviewDossierProps>
                   <FileText className="w-4 h-4" />
                   <span>{isAr ? 'التعريف العلمي الدقيق للجهاز' : 'Precise Scientific Definition'}</span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-normal text-start">
-                  {isAr ? profile.preciseDefinitionAr : profile.preciseDefinitionEn}
+                <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-normal text-start ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                  <RichScientificText
+                    text={isAr ? profile.preciseDefinitionAr : profile.preciseDefinitionEn}
+                    isAr={isAr}
+                    maxStandardBadges={4}
+                    maxNumericHighlights={5}
+                  />
                 </p>
               </div>
 
@@ -2241,7 +2247,8 @@ export const InstrumentOverviewDossier: React.FC<InstrumentOverviewDossierProps>
                 {profile.governingStandards.map((std) => (
                   <span
                     key={std}
-                    className="tech-spec-tag font-mono text-[10px]"
+                    dir="ltr"
+                    className="tech-spec-tag font-mono text-[10px] [unicode-bidi:isolate]"
                   >
                     {std}
                   </span>
@@ -2250,14 +2257,19 @@ export const InstrumentOverviewDossier: React.FC<InstrumentOverviewDossierProps>
             </div>
 
             {/* PHYSICOCHEMICAL PRINCIPLE & CAPABILITIES (5 COLS) */}
-            <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-teal-500/5 to-slate-500/5 dark:from-teal-500/10 dark:to-slate-900/40 border border-teal-500/30 dark:border-teal-500/30 p-4 sm:p-5 flex flex-col justify-between">
+            <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-teal-500/5 to-slate-500/5 dark:from-teal-500/10 dark:to-slate-900/40 border border-teal-500/25 dark:border-teal-500/25 border-s-4 border-s-teal-600/75 dark:border-s-teal-400/75 p-4 sm:p-5 flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-2 text-xs font-black text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2">
+                <div className="flex items-center gap-2 text-xs font-black text-teal-700 dark:text-teal-400 uppercase tracking-wider mb-2">
                   <Zap className="w-4 h-4" />
                   <span>{isAr ? 'مبدأ القياس الفيزيوكيميائي الحاكم' : 'Physicochemical Working Principle'}</span>
                 </div>
-                <p className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed text-start mb-4">
-                  {isAr ? profile.physicochemicalPrincipleAr : profile.physicochemicalPrincipleEn}
+                <p className={`text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 font-normal text-start mb-4 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                  <RichScientificText
+                    text={isAr ? profile.physicochemicalPrincipleAr : profile.physicochemicalPrincipleEn}
+                    isAr={isAr}
+                    maxStandardBadges={3}
+                    maxNumericHighlights={5}
+                  />
                 </p>
               </div>
 
@@ -2313,7 +2325,7 @@ export const InstrumentOverviewDossier: React.FC<InstrumentOverviewDossierProps>
                           {isAr ? app.sectorAr : app.sectorEn}
                         </span>
                       </div>
-                      <span className="tech-spec-tag font-mono text-[9px] shrink-0">
+                      <span dir="ltr" className="tech-spec-tag font-mono text-[9px] shrink-0 [unicode-bidi:isolate]">
                         {app.standardCode}
                       </span>
                     </div>
@@ -2324,8 +2336,13 @@ export const InstrumentOverviewDossier: React.FC<InstrumentOverviewDossierProps>
                     </h4>
 
                     {/* Description */}
-                    <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {isAr ? app.descriptionAr : app.descriptionEn}
+                    <p className={`text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 ${isAr ? 'leading-6' : 'leading-relaxed'}`}>
+                      <RichScientificText
+                        text={isAr ? app.descriptionAr : app.descriptionEn}
+                        isAr={isAr}
+                        maxStandardBadges={2}
+                        maxNumericHighlights={3}
+                      />
                     </p>
                   </div>
 

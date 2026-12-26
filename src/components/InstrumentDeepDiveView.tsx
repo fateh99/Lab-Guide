@@ -39,6 +39,10 @@ import { instrumentSupportsFaultCurve } from '../utils/faultCurveSupport';
 import { hasInteractive3DModel } from '../utils/instrument3DRegistry';
 import { LaboratoryRoom } from '../types/laboratoryModels';
 import { Modal3DSkeleton, PanelSkeleton } from './SuspenseFallback';
+import { RichScientificText } from './RichScientificText';
+
+const EXPLICIT_SAFETY_REGEX =
+  /(خطر|سلامة|حروق|حارق|سام|تسمم|انفجار|صدمة|كهربائ|إشعاع|قابل للاشتعال|أبخرة ضارة|تسرب غاز|hazard|safety|toxic|explosion|flammable|corrosive|electric shock|burn|radiation|high voltage|biohazard)/i;
 
 type ExtraTroubleshootingModule = typeof import('../data/instrumentTroubleshootingData');
 let cachedTroubleshootingModule: ExtraTroubleshootingModule | null = null;
@@ -1432,8 +1436,13 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                       {isAr ? selectedComponent.nameAr : selectedComponent.nameEn}
                     </h2>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                      {isAr ? selectedComponent.descriptionAr : selectedComponent.descriptionEn}
+                    <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-2 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                      <RichScientificText
+                        text={isAr ? selectedComponent.descriptionAr : selectedComponent.descriptionEn}
+                        isAr={isAr}
+                        maxStandardBadges={3}
+                        maxNumericHighlights={4}
+                      />
                     </p>
                   </div>
 
@@ -1455,8 +1464,13 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                             <span className="font-bold text-slate-900 dark:text-white block">
                               {isAr ? part.partNameAr : part.partNameEn}
                             </span>
-                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                              {isAr ? part.descriptionAr : part.descriptionEn}
+                            <p className={`text-slate-700 dark:text-slate-300 ${isAr ? 'leading-6' : 'leading-relaxed'}`}>
+                              <RichScientificText
+                                text={isAr ? part.descriptionAr : part.descriptionEn}
+                                isAr={isAr}
+                                maxStandardBadges={2}
+                                maxNumericHighlights={3}
+                              />
                             </p>
                           </div>
                         ))
@@ -1484,7 +1498,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                   </div>
 
                   {/* Engineering Materials Rationale */}
-                  <div className="p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-teal-500/5 to-slate-50 dark:to-white/5 border border-sky-500/20 space-y-3">
+                  <div className="p-5 rounded-3xl bg-gradient-to-br from-sky-500/8 via-teal-500/5 to-slate-50 dark:to-white/5 border border-sky-500/20 border-s-4 border-s-teal-600/65 dark:border-s-teal-400/65 space-y-3">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                         <ShieldCheck className="w-4 h-4" />
@@ -1524,14 +1538,24 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                                 </div>
                               </div>
 
-                              <div className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                                <strong className="text-slate-900 dark:text-white font-medium">{isAr ? 'سبب الاختيار الدستوري: ' : 'Pharmacopeial Rationale: '}</strong>
-                                {isAr ? mat.selectionRationaleAr : mat.selectionRationaleEn}
+                              <div className={`text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                                <strong className="text-slate-900 dark:text-slate-50 font-semibold">{isAr ? 'سبب الاختيار الدستوري: ' : 'Pharmacopeial Rationale: '}</strong>
+                                <RichScientificText
+                                  text={isAr ? mat.selectionRationaleAr : mat.selectionRationaleEn}
+                                  isAr={isAr}
+                                  maxStandardBadges={3}
+                                  maxNumericHighlights={4}
+                                />
                               </div>
 
-                              <div className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed pt-1.5 border-t border-slate-100 dark:border-white/5">
-                                <strong className="text-slate-600 dark:text-slate-300 font-medium">{isAr ? 'الخمول والتوافق الكيميائي: ' : 'Chemical Inertness: '}</strong>
-                                {isAr ? mat.chemicalInertnessAr : mat.chemicalInertnessEn}
+                              <div className={`text-slate-600 dark:text-slate-300/90 text-[11px] sm:text-xs pt-1.5 border-t border-slate-100 dark:border-white/5 ${isAr ? 'leading-6' : 'leading-relaxed'}`}>
+                                <strong className="text-slate-800 dark:text-slate-100 font-semibold">{isAr ? 'الخمول والتوافق الكيميائي: ' : 'Chemical Inertness: '}</strong>
+                                <RichScientificText
+                                  text={isAr ? mat.chemicalInertnessAr : mat.chemicalInertnessEn}
+                                  isAr={isAr}
+                                  maxStandardBadges={2}
+                                  maxNumericHighlights={3}
+                                />
                               </div>
                             </div>
                           ))}
@@ -1540,33 +1564,65 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                         (isAr ? materialsSection.bulletPointsAr : materialsSection.bulletPointsEn)?.map((point: string, idx: number) => (
                           <div key={idx} className="flex items-start gap-2 text-xs">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                            <span className="text-slate-700 dark:text-slate-200 font-medium">{point}</span>
+                            <span className={`text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                              <RichScientificText
+                                text={point}
+                                isAr={isAr}
+                                highlightLeadIn
+                                maxStandardBadges={2}
+                                maxNumericHighlights={3}
+                              />
+                            </span>
                           </div>
                         ))
                       ) : (
                         <>
                           <div className="flex items-start gap-2 text-xs">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                            <span className="text-slate-700 dark:text-slate-200 font-medium">
-                              {isAr
-                                ? 'ستانلس ستيل 316L مصقول كهربائياً (Electropolished 316L): مقاوم للضغوط الهيدروليكية الفائقة (حتى 600 bar) مع خمول تام يمنع امتزاز البروتينات والمركبات الدوائية.'
-                                : 'Electropolished 316L Stainless Steel: Resists 600 bar hydraulic pressure with passivation preventing protein/drug adsorption.'}
+                            <span className={`text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                              <RichScientificText
+                                text={
+                                  isAr
+                                    ? 'ستانلس ستيل 316L مصقول كهربائياً (Electropolished 316L): مقاوم للضغوط الهيدروليكية الفائقة (حتى 600 bar) مع خمول تام يمنع امتزاز البروتينات والمركبات الدوائية.'
+                                    : 'Electropolished 316L Stainless Steel: Resists 600 bar hydraulic pressure with passivation preventing protein/drug adsorption.'
+                                }
+                                isAr={isAr}
+                                highlightLeadIn
+                                maxStandardBadges={2}
+                                maxNumericHighlights={3}
+                              />
                             </span>
                           </div>
                           <div className="flex items-start gap-2 text-xs">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                            <span className="text-slate-700 dark:text-slate-200 font-medium">
-                              {isAr
-                                ? 'بوليمر PEEK عالي النقاوة: خامل كيميائياً بنسبة 100% في المدى الكامل (pH 0–14) وخالٍ تماماً من المعادن لمنع تسميم العينات الحيوية.'
-                                : 'High-Purity PEEK: Biocompatible, completely metal-free inert polymer across the entire pH 0–14 spectrum.'}
+                            <span className={`text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                              <RichScientificText
+                                text={
+                                  isAr
+                                    ? 'بوليمر PEEK عالي النقاوة: خامل كيميائياً بنسبة 100% في المدى الكامل (pH 0–14) وخالٍ تماماً من المعادن لمنع تسميم العينات الحيوية.'
+                                    : 'High-Purity PEEK: Biocompatible, completely metal-free inert polymer across the entire pH 0–14 spectrum.'
+                                }
+                                isAr={isAr}
+                                highlightLeadIn
+                                maxStandardBadges={2}
+                                maxNumericHighlights={3}
+                              />
                             </span>
                           </div>
                           <div className="flex items-start gap-2 text-xs">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                            <span className="text-slate-700 dark:text-slate-200 font-medium">
-                              {isAr
-                                ? 'الكوارتز المصهور فائق النقاوة (Synthetic Fused Quartz): نفاذية ضوئية بنسبة 99% في مجال الأشعة فوق البنفسجية العميقة UV وصولاً إلى 190 nm.'
-                                : 'Synthetic Fused Quartz (Suprasil): 99% optical transmittance down to 190 nm UV without baseline absorbance cutoff.'}
+                            <span className={`text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                              <RichScientificText
+                                text={
+                                  isAr
+                                    ? 'الكوارتز المصهور فائق النقاوة (Synthetic Fused Quartz): نفاذية ضوئية بنسبة 99% في مجال الأشعة فوق البنفسجية العميقة UV وصولاً إلى 190 nm.'
+                                    : 'Synthetic Fused Quartz (Suprasil): 99% optical transmittance down to 190 nm UV without baseline absorbance cutoff.'
+                                }
+                                isAr={isAr}
+                                highlightLeadIn
+                                maxStandardBadges={2}
+                                maxNumericHighlights={3}
+                              />
                             </span>
                           </div>
                         </>
@@ -1585,12 +1641,19 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                       </h3>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 rounded-2xl p-4">
-                      {selectedCentralComponent?.systemSynergyAr
-                        ? (isAr ? selectedCentralComponent.systemSynergyAr : selectedCentralComponent.systemSynergyEn)
-                        : (isAr
-                            ? `يستقبل هذا المكون (${selectedComponent.nameAr}) السوائل أو الإشارات من المرحلة السابقة، ويقوم بمعايرتها بدقة متناهية تحت تحكم المعالج الدقيق لضمان تغذية المرحلة اللاحقة بدون أي ارتداد ضغطي أو تشوه في خط الأساس، مما يضمن كفاءة فصل كروماتوغرافي تتوافق مع اشتراطات USP <621>.`
-                            : `This module (${selectedComponent.nameEn}) synchronizes with upstream fluidic/optical modules to condition flow rate, temperature, or wavelength before delivering analytes to downstream detection cells without signal distortion.`)}
+                    <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 border-s-4 border-s-teal-600/50 dark:border-s-teal-400/50 rounded-2xl p-4 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                      <RichScientificText
+                        text={
+                          selectedCentralComponent?.systemSynergyAr
+                            ? (isAr ? selectedCentralComponent.systemSynergyAr : selectedCentralComponent.systemSynergyEn)
+                            : (isAr
+                                ? `يستقبل هذا المكون (${selectedComponent.nameAr}) السوائل أو الإشارات من المرحلة السابقة، ويقوم بمعايرتها بدقة متناهية تحت تحكم المعالج الدقيق لضمان تغذية المرحلة اللاحقة بدون أي ارتداد ضغطي أو تشوه في خط الأساس، مما يضمن كفاءة فصل كروماتوغرافي تتوافق مع اشتراطات USP <621>.`
+                                : `This module (${selectedComponent.nameEn}) synchronizes with upstream fluidic/optical modules to condition flow rate, temperature, or wavelength before delivering analytes to downstream detection cells without signal distortion.`)
+                        }
+                        isAr={isAr}
+                        maxStandardBadges={3}
+                        maxNumericHighlights={4}
+                      />
                     </p>
                   </div>
                 </div>
@@ -1716,9 +1779,26 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     </h4>
                   </div>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-white/5 border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-3.5">
-                  {isAr ? activeTroubleCase.rootCauseAr : activeTroubleCase.rootCauseEn}
-                </p>
+                {(() => {
+                  const rootText = isAr ? activeTroubleCase.rootCauseAr : activeTroubleCase.rootCauseEn;
+                  const isSafetyRoot = EXPLICIT_SAFETY_REGEX.test(rootText);
+                  return (
+                    <p
+                      className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 border border-[#E2E8F0] dark:border-[#1E293B] border-s-4 rounded-2xl p-3.5 ${
+                        isSafetyRoot
+                          ? 'bg-rose-500/[0.04] dark:bg-rose-500/[0.08] border-s-rose-500/80 dark:border-s-rose-400/80'
+                          : 'bg-slate-50 dark:bg-white/5 border-s-slate-300 dark:border-s-slate-600'
+                      } ${isAr ? 'leading-7' : 'leading-relaxed'}`}
+                    >
+                      <RichScientificText
+                        text={rootText}
+                        isAr={isAr}
+                        maxStandardBadges={3}
+                        maxNumericHighlights={4}
+                      />
+                    </p>
+                  );
+                })()}
               </SpotlightCard>
 
               {/* PANEL 2: INSTRUMENT PERFORMANCE IMPACT */}
@@ -1739,8 +1819,13 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     </h4>
                   </div>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-white/5 border border-[#E2E8F0] dark:border-[#1E293B] rounded-2xl p-3.5">
-                  {isAr ? activeTroubleCase.instrumentImpactAr : activeTroubleCase.instrumentImpactEn}
+                <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-amber-500/[0.04] dark:bg-amber-500/[0.07] border border-amber-500/20 border-s-4 border-s-amber-500/75 dark:border-s-amber-400/75 rounded-2xl p-3.5 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                  <RichScientificText
+                    text={isAr ? activeTroubleCase.instrumentImpactAr : activeTroubleCase.instrumentImpactEn}
+                    isAr={isAr}
+                    maxStandardBadges={3}
+                    maxNumericHighlights={4}
+                  />
                 </p>
               </SpotlightCard>
 
@@ -1762,8 +1847,13 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     </h4>
                   </div>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white/80 dark:bg-black/20 border border-amber-500/20 rounded-2xl p-3.5 font-medium">
-                  {isAr ? activeTroubleCase.analyticalResultImpactAr : activeTroubleCase.analyticalResultImpactEn}
+                <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-white/85 dark:bg-black/20 border border-amber-500/20 border-s-4 border-s-amber-500/85 dark:border-s-amber-400/80 rounded-2xl p-3.5 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                  <RichScientificText
+                    text={isAr ? activeTroubleCase.analyticalResultImpactAr : activeTroubleCase.analyticalResultImpactEn}
+                    isAr={isAr}
+                    maxStandardBadges={3}
+                    maxNumericHighlights={4}
+                  />
                 </p>
               </SpotlightCard>
 
@@ -1785,8 +1875,14 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     </h4>
                   </div>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-white/80 dark:bg-black/20 border border-teal-500/20 rounded-2xl p-3.5 font-medium">
-                  {isAr ? activeTroubleCase.correctiveActionAr : activeTroubleCase.correctiveActionEn}
+                <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-white/85 dark:bg-black/20 border border-teal-500/20 border-s-4 border-s-teal-600/75 dark:border-s-teal-400/75 rounded-2xl p-3.5 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                  <RichScientificText
+                    text={isAr ? activeTroubleCase.correctiveActionAr : activeTroubleCase.correctiveActionEn}
+                    isAr={isAr}
+                    highlightLeadIn
+                    maxStandardBadges={3}
+                    maxNumericHighlights={4}
+                  />
                 </p>
               </SpotlightCard>
 
