@@ -56,12 +56,12 @@ export const SpotlightTourOverlay: React.FC<SpotlightTourOverlayProps> = ({
         {
           id: 'inst_tabs',
           selector: '[data-tour="inst-tabs"]',
-          titleAr: 'التنقل بين التشريح والأعطال والمجسم 3D',
+          titleAr: 'التنقل بين التعريف والمجسم 3D والأعطال',
           titleEn: 'Instrument Deep-Dive Tabs',
           bodyAr:
-            'شكراً لاستكشافك صفحة الجهاز! بدّل هنا فوراً بين التشريح الهندسي ومبدأ العمل، مصفوفة الأعطال التحليلية، أو المجسم التفاعلي ثلاثي الأبعاد.',
+            'شكراً لاستكشافك صفحة الجهاز! بدّل هنا بين التبويبات الثلاثة: «التعريف ومبدأ العمل»، ثم «المجسم 3D والمكونات»، ثم «الأعطال وتأثيرها على النتائج».',
           bodyEn:
-            'Switch seamlessly between Structural Anatomy & Materials, Analytical Troubleshooting Matrix, and the 3D Interactive Model.',
+            'Switch seamlessly between the three tabs: "Overview & Principle", "3D & Components", and "Faults & Impact".',
           requiredLevel4Tab: 'anatomy',
         },
         {
@@ -81,9 +81,9 @@ export const SpotlightTourOverlay: React.FC<SpotlightTourOverlayProps> = ({
           titleAr: 'المخطط الهيكلي التفاعلي للأجزاء',
           titleEn: 'Interactive Structural Blueprint',
           bodyAr:
-            'كبّر وحرك المخطط الهندسي للجهاز، وانقر على أي مكون لاستعراض أجزائه الداخلية وسبب اختيار مواده المصنّعة.',
+            'كبّر وحرك المخطط الهندسي للجهاز، وانقر على أي وحدة للانتقال إلى تفاصيلها وموادها داخل تبويب «المجسم 3D والمكونات».',
           bodyEn:
-            'Zoom and pan across the structural schematic and tap any unit to reveal its sub-parts and engineering materials.',
+            'Zoom and pan across the structural schematic and tap any unit to inspect its sub-parts and engineering materials in "3D & Components".',
           requiredLevel4Tab: 'anatomy',
         },
         {

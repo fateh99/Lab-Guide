@@ -7,6 +7,7 @@ import { SpatialBreadcrumbs, BreadcrumbStep } from './components/SpatialBreadcru
 import { LandingView } from './components/LandingView';
 import { ViewSkeleton } from './components/SuspenseFallback';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { TourInviteToast } from './components/TourInviteToast';
 import { useLenisSmoothScroll } from './hooks/useMotionPrimitives';
 import {
   isLabAudioEnabled,
@@ -66,6 +67,7 @@ export interface NavigationStep {
 const DEFAULT_LAB_ID = 'chemical_lab';
 const DEFAULT_NAVIGATION_STEP: NavigationStep = { level: 0, labId: DEFAULT_LAB_ID };
 const MAX_CACHED_FULL_INSTRUMENTS = isIOSWebKit() ? 6 : 12;
+const TOUR_INVITE_STORAGE_KEY = 'labguide_tour_invite_v1';
 
 const FALLBACK_THEME: CategoryTheme = {
   id: 'pharmaceutical',
@@ -106,6 +108,41 @@ function safeGetDeviceQueryParam(): string | null {
     // Ignore restricted location access
   }
   return null;
+}
+
+function shouldSuppressTourInviteFromUrl(): boolean {
+  try {
+    if (typeof window !== 'undefined' && window.location) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') return true;
+      const device = params.get('device')?.trim();
+      if (device) return true;
+    }
+  } catch {
+    // Ignore restricted location access
+  }
+  return false;
+}
+
+function safeReadTourInviteFlag(): string | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage.getItem(TOUR_INVITE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore restricted storage in private browsing / sandboxed iframes
+  }
+  return null;
+}
+
+function safeWriteTourInviteFlag(value: string): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(TOUR_INVITE_STORAGE_KEY, value);
+    }
+  } catch {
+    // Ignore restricted storage in private browsing / sandboxed iframes
+  }
 }
 
 function safeSyncDeviceQueryParam(deviceId?: string | null): void {
@@ -190,6 +227,7 @@ export default function App() {
   const [isComplaintOpen, setIsComplaintOpen] = useState<boolean>(false);
   const [isComplaintReady, setIsComplaintReady] = useState<boolean>(false);
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
+  const [showTourInvite, setShowTourInvite] = useState<boolean>(false);
   const [isSoundEnabled, setIsSoundEnabled] = useState<boolean>(detectInitialSoundEnabled);
   const [level4TourTabRequest, setLevel4TourTabRequest] = useState<{
     tab: 'anatomy' | 'troubleshooting';
@@ -420,37 +458,41 @@ export default function App() {
     };
   }, []);
 
-  // Defer non-critical UI widgets (complaint button & first-visit tour) until idle.
-  // Strictly DO NOT download lab/instrument datasets on Level 0 startup.
+  // Defer non-critical complaint floating button until idle (never downloads lab data on Level 0)
   useEffect(() => {
     let cancelled = false;
-    let tourTimer: number | null = null;
-
     const cancelIdle = scheduleIdleTask(() => {
       if (cancelled) return;
       setIsComplaintReady(true);
-
-      // Deferred first-visitor Spotlight Tour launch (never blocks initial paint)
-      if (!hasAutoLaunchedTourRef.current) {
-        hasAutoLaunchedTourRef.current = true;
-        const seen = safeGetLocalStorage('lab_guide_tour_seen_v1');
-        if (seen !== 'true') {
-          tourTimer = window.setTimeout(() => {
-            if (cancelled) return;
-            isTourOpenRef.current = true;
-            setIsTourOpen(true);
-            safeSetLocalStorage('lab_guide_tour_seen_v1', 'true');
-          }, 900);
-        }
-      }
     }, 1400);
 
     return () => {
       cancelled = true;
       cancelIdle();
-      if (tourTimer !== null) {
-        window.clearTimeout(tourTimer);
+    };
+  }, []);
+
+  // First-visit non-intrusive tour invite toast (LandingView only, 1.2s delay, respects ?device / ?embed=1)
+  useEffect(() => {
+    if (hasAutoLaunchedTourRef.current) return;
+    hasAutoLaunchedTourRef.current = true;
+
+    if (shouldSuppressTourInviteFromUrl()) return;
+    if (safeReadTourInviteFlag()) return;
+
+    const timerId = window.setTimeout(() => {
+      if (
+        activeLevelRef.current === 0 &&
+        !isTourOpenRef.current &&
+        !shouldSuppressTourInviteFromUrl() &&
+        !safeReadTourInviteFlag()
+      ) {
+        setShowTourInvite(true);
       }
+    }, 1200);
+
+    return () => {
+      window.clearTimeout(timerId);
     };
   }, []);
 
@@ -461,14 +503,23 @@ export default function App() {
     }
   }, [activeLevel, ensureLabDataLoaded]);
 
+  const handleDismissTourInvite = useCallback(() => {
+    safeWriteTourInviteFlag('dismissed');
+    setShowTourInvite(false);
+  }, []);
+
   const handleOpenTour = useCallback(() => {
     playLabStepTone();
+    safeWriteTourInviteFlag('started');
+    setShowTourInvite(false);
     isTourOpenRef.current = true;
     setIsTourOpen(true);
     safeSetLocalStorage('lab_guide_tour_seen_v1', 'true');
   }, []);
 
   const handleCloseTour = useCallback(() => {
+    safeWriteTourInviteFlag('completed');
+    setShowTourInvite(false);
     isTourOpenRef.current = false;
     setIsTourOpen(false);
     safeSetLocalStorage('lab_guide_tour_seen_v1', 'true');
@@ -1530,6 +1581,15 @@ export default function App() {
           />
         </Suspense>
       )}
+      {/* 5.5 NON-INTRUSIVE FIRST-VISIT TOUR INVITE TOAST (LandingView only, clears floating button) */}
+      {activeLevel === 0 && showTourInvite && !isTourOpen && !showExitModal && !isComplaintOpen && (
+        <TourInviteToast
+          language={language}
+          onStartTour={handleOpenTour}
+          onDismiss={handleDismissTourInvite}
+        />
+      )}
+
       {/* 6. NON-INTRUSIVE OFFLINE STATUS BANNER (Renders nothing while online) */}
       <OfflineIndicator language={language} />
     </div>

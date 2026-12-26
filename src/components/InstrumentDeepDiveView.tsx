@@ -26,6 +26,9 @@ import {
   FileCheck,
   Play,
   ExternalLink,
+  MapPin,
+  LayoutGrid,
+  X,
 } from 'lucide-react';
 import { Instrument, Component, CategoryTheme, TroubleshootingEntry } from '../types/models';
 import { isPlayableInLabCraft, getLabCraftSimulationUrl } from '../config/labcraftLink';
@@ -440,9 +443,17 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
     }
   }, [externalTabRequest]);
   const switcherStripRef = useRef<HTMLDivElement>(null);
+  const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const rootContainerRef = useRef<HTMLDivElement>(null);
   const troubleFilterStripRef = useRef<HTMLDivElement>(null);
   useHorizontalSmoothScroll(switcherStripRef);
   useHorizontalSmoothScroll(troubleFilterStripRef);
+
+  const [isRoomSheetOpen, setIsRoomSheetOpen] = useState<boolean>(false);
+  const [stripFade, setStripFade] = useState<{ start: boolean; end: boolean }>({
+    start: false,
+    end: false,
+  });
 
   // Retrieve central gold-standard instrument record from centralized labDatabase
   const centralInstrument = useMemo(() => {
@@ -674,12 +685,13 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
       isDarkMode,
       onSelectComponent: (comp: Component) => {
         setSelectedCompId(comp.id);
+        setActiveTab('3d_model');
         window.setTimeout(() => {
           document.getElementById('module-deep-anatomy-card')?.scrollIntoView({
             behavior: 'smooth',
             block: 'start',
           });
-        }, 60);
+        }, 120);
       },
       onBackTo3D: () => {
         setActiveTab('3d_model');
@@ -783,47 +795,301 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
     return isAr ? inst.nameAr.split('(')[0].trim() : inst.nameEn.split('(')[0].trim();
   };
 
+  const currentRoomIndex = useMemo(
+    () => roomInstruments.findIndex((i) => i.id === instrument.id),
+    [roomInstruments, instrument.id]
+  );
+  const prevRoomInstrument = currentRoomIndex > 0 ? roomInstruments[currentRoomIndex - 1] : null;
+  const nextRoomInstrument =
+    currentRoomIndex >= 0 && currentRoomIndex < roomInstruments.length - 1
+      ? roomInstruments[currentRoomIndex + 1]
+      : null;
+
+  const roomContextTitle = useMemo(() => {
+    const rawName = owningRoom ? (isAr ? owningRoom.nameAr : owningRoom.nameEn).trim() : '';
+    if (!rawName) {
+      return isAr ? 'أجهزة هذه الغرفة' : 'Instruments in this Room';
+    }
+    if (isAr) {
+      return /^غرفة\b/.test(rawName) ? `داخل ${rawName}` : `داخل غرفة ${rawName}`;
+    }
+    return /\broom\b/i.test(rawName) ? `Inside ${rawName}` : `Inside ${rawName} Room`;
+  }, [owningRoom, isAr]);
+
+  const scrollToPageTop = () => {
+    const scrollParent = rootContainerRef.current?.closest('main');
+    if (scrollParent && typeof scrollParent.scrollTo === 'function') {
+      scrollParent.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleRoomInstrumentSwitch = (targetId: string, options?: { scrollTop?: boolean }) => {
+    if (targetId === instrument.id) {
+      setIsRoomSheetOpen(false);
+      return;
+    }
+    setIsRoomSheetOpen(false);
+    onSelectInstrument(targetId);
+    if (options?.scrollTop) {
+      scrollToPageTop();
+    }
+  };
+
+  // Track horizontal strip edges accurately across both LTR and RTL browsers
+  useEffect(() => {
+    const el = switcherStripRef.current;
+    if (!el) return;
+
+    const updateFadeState = () => {
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      if (maxScroll <= 4) {
+        setStripFade({ start: false, end: false });
+        return;
+      }
+      const distFromStart = Math.abs(el.scrollLeft);
+      const nextStart = distFromStart > 4;
+      const nextEnd = distFromStart < maxScroll - 4;
+      setStripFade((prev) =>
+        prev.start === nextStart && prev.end === nextEnd ? prev : { start: nextStart, end: nextEnd }
+      );
+    };
+
+    updateFadeState();
+    el.addEventListener('scroll', updateFadeState, { passive: true });
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateFadeState);
+      resizeObserver.observe(el);
+    } else {
+      window.addEventListener('resize', updateFadeState);
+    }
+
+    return () => {
+      el.removeEventListener('scroll', updateFadeState);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      } else {
+        window.removeEventListener('resize', updateFadeState);
+      }
+    };
+  }, [roomInstruments.length, language]);
+
+  // Smoothly center active chip inside the switcher strip whenever instrument changes
+  useEffect(() => {
+    const activeChip = chipRefs.current[instrument.id];
+    if (!activeChip || typeof activeChip.scrollIntoView !== 'function') return;
+    const rafId = window.requestAnimationFrame(() => {
+      try {
+        activeChip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      } catch {
+        // Fallback for older browsers without smooth scroll options
+        activeChip.scrollIntoView();
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [instrument.id, roomInstruments.length]);
+
+  // Close room instruments bottom sheet on Escape
+  useEffect(() => {
+    if (!isRoomSheetOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsRoomSheetOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isRoomSheetOpen]);
+
+  const PrevChevron = isAr ? ChevronRight : ChevronLeft;
+  const NextChevron = isAr ? ChevronLeft : ChevronRight;
+
   return (
-    <div className="w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto px-4 py-6 pb-28 transition-colors duration-200 box-border overflow-x-hidden" dir={isAr ? 'rtl' : 'ltr'}>
+    <div
+      ref={rootContainerRef}
+      className="w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto px-4 py-6 pb-28 transition-colors duration-200 box-border overflow-x-hidden"
+      dir={isAr ? 'rtl' : 'ltr'}
+    >
       
-      {/* 1. TOP HEADER & BREADCRUMB JUMP */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-6 border-b border-slate-200/80 dark:border-white/10">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            {onBackTo3DRoom && openedFrom3DModel && (
+      {/* 1. BACK BUTTONS ROW */}
+      <div className="flex items-center gap-2 mb-4 flex-wrap">
+        {onBackTo3DRoom && openedFrom3DModel && (
+          <button
+            type="button"
+            onClick={onBackTo3DRoom}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition cursor-pointer border border-teal-500 shadow-sm shadow-teal-600/20"
+          >
+            {isAr ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            <Box className="w-3.5 h-3.5 shrink-0" />
+            <span>{isAr ? 'رجوع لنموذج الغرفة 3D' : 'Back to 3D Room'}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onBackToRoom}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold transition cursor-pointer border border-[#E2E8F0] dark:border-[#1E293B]"
+        >
+          {isAr ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          <span>{isAr ? 'الرجوع إلى الغرفة' : 'Back to Room'}</span>
+        </button>
+        {onBackTo3DRoom && !openedFrom3DModel && (
+          <button
+            type="button"
+            onClick={onBackTo3DRoom}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-bold transition cursor-pointer border border-teal-500/30"
+          >
+            <Box className="w-3.5 h-3.5 shrink-0" />
+            <span>{isAr ? 'رجوع لنموذج الغرفة 3D' : 'Back to 3D Room'}</span>
+          </button>
+        )}
+        <span className="tech-spec-tag shiny-spec-badge">
+          {isAr ? 'المستوى 4: تشريح الجهاز الدقيق' : 'Level 4: Instrument Deep Anatomy'}
+        </span>
+      </div>
+
+      {/* 1.5 DEDICATED ROOM SWITCHER CARD (Anchored directly beneath back buttons, above device title) */}
+      {owningRoom && roomInstruments.length > 0 && (
+        <section
+          aria-label={roomContextTitle}
+          className="mb-5 rounded-2xl border border-teal-500/30 dark:border-teal-400/25 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/65 dark:from-[#0E1B29] dark:via-[#111D30] dark:to-[#0C1926] p-3 sm:p-4 shadow-sm shadow-teal-900/5 dark:shadow-black/25"
+        >
+          {/* Card Header: Room Identity + Clickable Position Counter ("1 / 9 · عرض الكل") */}
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-7 h-7 rounded-lg bg-teal-500/15 dark:bg-teal-400/15 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                <MapPin className="w-3.5 h-3.5" />
+              </span>
+              <div className="min-w-0">
+                <span className="block text-xs sm:text-[13px] font-extrabold text-slate-900 dark:text-white truncate">
+                  {roomContextTitle}
+                </span>
+              </div>
+            </div>
+
+            {roomInstruments.length > 1 ? (
               <button
                 type="button"
-                onClick={onBackTo3DRoom}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition cursor-pointer border border-teal-500 shadow-sm shadow-teal-600/20"
+                onClick={() => setIsRoomSheetOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-[#162236] border border-teal-500/30 dark:border-teal-400/30 hover:border-teal-500 text-[11px] font-bold text-slate-700 dark:text-slate-200 shadow-xs transition cursor-pointer shrink-0"
               >
-                {isAr ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-                <Box className="w-3.5 h-3.5 shrink-0" />
-                <span>{isAr ? 'رجوع لنموذج الغرفة 3D' : 'Back to 3D Room'}</span>
+                <span className="font-mono tabular-nums font-black text-teal-700 dark:text-teal-300">
+                  {currentRoomIndex >= 0 ? currentRoomIndex + 1 : 1} / {roomInstruments.length}
+                </span>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
+                <span>{isAr ? 'عرض الكل' : 'View all'}</span>
+                <LayoutGrid className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
               </button>
+            ) : (
+              <span className="font-mono tabular-nums text-[11px] font-bold text-teal-700 dark:text-teal-300 px-2 py-0.5 rounded-lg bg-teal-500/10 shrink-0">
+                1 / 1
+              </span>
             )}
-            <button
-              type="button"
-              onClick={onBackToRoom}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold transition cursor-pointer border border-[#E2E8F0] dark:border-[#1E293B]"
-            >
-              {isAr ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-              <span>{isAr ? 'الرجوع إلى الغرفة' : 'Back to Room'}</span>
-            </button>
-            {onBackTo3DRoom && !openedFrom3DModel && (
-              <button
-                type="button"
-                onClick={onBackTo3DRoom}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-bold transition cursor-pointer border border-teal-500/30"
-              >
-                <Box className="w-3.5 h-3.5 shrink-0" />
-                <span>{isAr ? 'رجوع لنموذج الغرفة 3D' : 'Back to 3D Room'}</span>
-              </button>
-            )}
-            <span className="tech-spec-tag shiny-spec-badge">
-              {isAr ? 'المستوى 4: تشريح الجهاز الدقيق' : 'Level 4: Instrument Deep Anatomy'}
-            </span>
           </div>
 
+          {/* Horizontal Instrument Switcher Strip with Prev/Next Arrows & Edge Fade Gradients */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {roomInstruments.length > 1 && (
+              <button
+                type="button"
+                disabled={!prevRoomInstrument}
+                onClick={() => prevRoomInstrument && handleRoomInstrumentSwitch(prevRoomInstrument.id)}
+                aria-label={isAr ? 'الجهاز السابق في الغرفة' : 'Previous instrument in room'}
+                title={
+                  prevRoomInstrument
+                    ? `${isAr ? 'السابق' : 'Previous'}: ${getSwitcherLabel(prevRoomInstrument)}`
+                    : isAr
+                      ? 'أول جهاز في الغرفة'
+                      : 'First instrument in room'
+                }
+                className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-white dark:bg-[#162236] border border-teal-500/30 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-500/15 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition cursor-pointer"
+              >
+                <PrevChevron className="w-4 h-4" />
+              </button>
+            )}
+
+            <div className="relative flex-1 min-w-0">
+              {/* Leading (inline-start) fade gradient */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0 bottom-0 start-0 w-8 sm:w-12 z-10 transition-opacity duration-200 ${
+                  isAr
+                    ? 'bg-gradient-to-l from-teal-50 via-teal-50/85 to-transparent dark:from-[#0E1B29] dark:via-[#0E1B29]/85 dark:to-transparent'
+                    : 'bg-gradient-to-r from-teal-50 via-teal-50/85 to-transparent dark:from-[#0E1B29] dark:via-[#0E1B29]/85 dark:to-transparent'
+                } ${stripFade.start ? 'opacity-100' : 'opacity-0'}`}
+              />
+
+              <div
+                ref={switcherStripRef}
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 scroll-smooth"
+              >
+                {roomInstruments.map((inst, idx) => {
+                  const isCurrent = inst.id === instrument.id;
+                  return (
+                    <button
+                      key={inst.id}
+                      type="button"
+                      ref={(el) => {
+                        chipRefs.current[inst.id] = el;
+                      }}
+                      aria-current={isCurrent ? 'true' : undefined}
+                      onClick={() => handleRoomInstrumentSwitch(inst.id)}
+                      className={`adaptive-hover-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${
+                        isCurrent
+                          ? 'bg-teal-600 text-white border border-teal-600 shadow-md shadow-teal-600/25 ring-2 ring-teal-500/25'
+                          : 'bg-white dark:bg-[#162236] border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-teal-500/50 hover:text-teal-700 dark:hover:text-teal-300 shadow-xs'
+                      }`}
+                    >
+                      <span
+                        className={`font-mono tabular-nums text-[10px] font-black px-1.5 py-0.5 rounded-md leading-none ${
+                          isCurrent
+                            ? 'bg-white/20 text-white'
+                            : 'bg-teal-500/10 text-teal-700 dark:text-teal-300'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span>{getSwitcherLabel(inst)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Trailing (inline-end) fade gradient */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0 bottom-0 end-0 w-8 sm:w-12 z-10 transition-opacity duration-200 ${
+                  isAr
+                    ? 'bg-gradient-to-r from-cyan-50 via-cyan-50/85 to-transparent dark:from-[#0C1926] dark:via-[#0C1926]/85 dark:to-transparent'
+                    : 'bg-gradient-to-l from-cyan-50 via-cyan-50/85 to-transparent dark:from-[#0C1926] dark:via-[#0C1926]/85 dark:to-transparent'
+                } ${stripFade.end ? 'opacity-100' : 'opacity-0'}`}
+              />
+            </div>
+
+            {roomInstruments.length > 1 && (
+              <button
+                type="button"
+                disabled={!nextRoomInstrument}
+                onClick={() => nextRoomInstrument && handleRoomInstrumentSwitch(nextRoomInstrument.id)}
+                aria-label={isAr ? 'الجهاز التالي في الغرفة' : 'Next instrument in room'}
+                title={
+                  nextRoomInstrument
+                    ? `${isAr ? 'التالي' : 'Next'}: ${getSwitcherLabel(nextRoomInstrument)}`
+                    : isAr
+                      ? 'آخر جهاز في الغرفة'
+                      : 'Last instrument in room'
+                }
+                className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-white dark:bg-[#162236] border border-teal-500/30 dark:border-teal-400/25 text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-500/15 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition cursor-pointer"
+              >
+                <NextChevron className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 1.8 INSTRUMENT TITLE & COMPENDIAL BADGES */}
+      <div className="mb-5 pb-5 border-b border-slate-200/80 dark:border-white/10">
+        <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight break-words">
               {isAr ? instrument.nameAr : instrument.nameEn}
@@ -881,90 +1147,50 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
             </div>
           )}
         </div>
-
-        {/* Quick Room Instrument Switcher Pills */}
-        <div className="flex flex-col gap-1.5 sm:items-end max-w-full">
-          {owningRoom && (
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span className="truncate">
-                {isAr
-                  ? `أجهزة هذه الغرفة (${roomInstruments.length}):`
-                  : `Instruments in this Room (${roomInstruments.length}):`}
-              </span>
-            </span>
-          )}
-          <div
-            ref={switcherStripRef}
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 max-w-full"
-          >
-            {roomInstruments.map((inst) => {
-              const isCurrent = inst.id === instrument.id;
-              return (
-                <button
-                  key={inst.id}
-                  onClick={() => onSelectInstrument(inst.id)}
-                  className={`adaptive-hover-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${
-                    isCurrent
-                      ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25'
-                      : 'bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {getSwitcherLabel(inst)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
-      {/* 2. THREE HIGH-CONTRAST PRIMARY TABS */}
+      {/* 2. THREE HIGH-CONTRAST PRIMARY TABS: (1) Overview & Principle -> (2) 3D & Components -> (3) Faults & Impact */}
       <div
         data-tour="inst-tabs"
-        className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] mb-8 max-w-2xl mx-auto sm:mx-0"
+        className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] mb-7 max-w-2xl mx-auto sm:mx-0"
       >
         <button
+          type="button"
           onClick={() => setActiveTab('anatomy')}
-          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
+          className={`py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition cursor-pointer ${
             activeTab === 'anatomy'
               ? 'bg-white dark:bg-[#1E293B] text-teal-600 dark:text-teal-400 shadow-sm border border-teal-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Cpu className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-400" />
-          <span>{isAr ? 'المكونات ومبدأ العمل' : 'Components & Materials'}</span>
+          <FlaskConical className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-400" />
+          <span className="leading-tight text-center">{isAr ? 'التعريف ومبدأ العمل' : 'Overview & Principle'}</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('troubleshooting')}
-          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
-            activeTab === 'troubleshooting'
-              ? 'bg-white dark:bg-[#1E293B] text-amber-600 dark:text-amber-400 shadow-sm border border-amber-500/30'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Wrench className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <span>{isAr ? 'الأعطال وتأثيرها على النتائج' : 'Troubleshooting Matrix'}</span>
-        </button>
-
-        <button
+          type="button"
           onClick={() => setActiveTab('3d_model')}
-          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
+          className={`py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition cursor-pointer ${
             activeTab === '3d_model'
               ? 'bg-white dark:bg-[#1E293B] text-teal-600 dark:text-teal-400 shadow-sm border border-teal-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Box className="w-4 h-4 shrink-0 text-teal-600 dark:text-teal-400" />
-          <span>
-            {hasInteractive3DModel(instrument.id)
-              ? isAr
-                ? 'المجسم 3D التفاعلي'
-                : 'Interactive 3D View'
-              : isAr
-                ? 'المجسم الهندسي 3D'
-                : '3D Isometric Blueprint'}
-          </span>
+          <span className="leading-tight text-center">{isAr ? 'المجسم 3D والمكونات' : '3D & Components'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('troubleshooting')}
+          className={`py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition cursor-pointer ${
+            activeTab === 'troubleshooting'
+              ? 'bg-white dark:bg-[#1E293B] text-amber-600 dark:text-amber-400 shadow-sm border border-amber-500/30'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Wrench className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span className="leading-tight text-center">{isAr ? 'الأعطال وتأثيرها على النتائج' : 'Faults & Impact'}</span>
         </button>
       </div>
 
@@ -972,7 +1198,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
           TAB 1: COMPONENTS & ENGINEERING MATERIALS ANATOMY (FULL WIDTH)
           ======================================================== */}
       {activeTab === 'anatomy' && (
-        <div className="w-full space-y-8">
+        <div key={instrument.id} className="w-full space-y-8 clinical-stagger-item">
           
           {/* 0. PRECISE SCIENTIFIC DEFINITION & CORE APPLICATIONS (Lazy-loaded) */}
           <Suspense
@@ -1054,255 +1280,323 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
               </ViewportDeferredPanel>
             </div>
           </div>
+        </div>
+      )}
 
-          {/* B. Component Selection Grid across full width */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                {isAr ? 'أجزاء ومكونات الجهاز التفاعلية (انقر لتشريح القطعة وموادها):' : 'Interactive Modules (Click to Inspect):'}
-              </span>
-              <span className="tech-spec-tag shiny-spec-badge font-mono">
-                <NumberTicker value={componentsList.length} /> {isAr ? 'وحدات تفصيلية' : 'Modules'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-              {componentsList.map((comp, compIdx) => {
-                const isSelected = comp.id === selectedComponent?.id;
-                return (
-                  <button
-                    key={comp.id}
-                    onClick={() => setSelectedCompId(comp.id)}
-                    style={{ '--stagger-index': compIdx } as React.CSSProperties}
-                    className={`adaptive-hover-card clinical-stagger-item p-3.5 rounded-2xl text-start transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
-                      isSelected
-                        ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25 ring-2 ring-teal-500/50'
-                        : 'bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-300 hover:border-teal-500/40'
-                    }`}
-                  >
-                    <div>
-                      <h4 className={`text-xs sm:text-sm font-bold leading-snug break-words ${isSelected ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
-                        {isAr ? comp.nameAr : comp.nameEn}
-                      </h4>
-                      <p className={`text-[11px] leading-relaxed break-words mt-1 ${isSelected ? 'text-teal-100' : 'text-slate-500 dark:text-slate-400'}`}>
-                        {isAr ? comp.subtitleAr : comp.subtitleEn}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[10px] font-mono opacity-80">
-                      <span>{comp.id.toUpperCase()}</span>
-                      <Arrow className="w-3.5 h-3.5" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+      {/* ========================================================
+          TAB 2: 3D MODEL & INSTRUMENT COMPONENTS (3D Viewer above, Components ALWAYS rendered outside WebGL boundary)
+          ======================================================== */}
+      {activeTab === '3d_model' && (
+        <div className="w-full space-y-6">
+          {/* (A) Interactive 3D Viewer (or Isometric SVG Blueprint fallback) */}
+          <div
+            className={`w-full rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg relative bg-[#F4F7F9] dark:bg-[#090D16] ${
+              hasInteractive3DModel(instrument.id)
+                ? 'h-[540px] sm:h-[600px] lg:h-[72dvh] lg:min-h-[580px]'
+                : 'min-h-[580px] lg:h-[72dvh]'
+            }`}
+          >
+            <Suspense fallback={<Modal3DSkeleton isAr={isAr} />}>
+              {hasInteractive3DModel(instrument.id) ? (
+                <InteractiveInstrument3DViewer
+                  key={instrument.id}
+                  instrumentId={instrument.id}
+                  instrumentNameAr={instrument.nameAr}
+                  instrumentNameEn={instrument.nameEn}
+                  isArabic={isAr}
+                  isDarkMode={isDarkMode}
+                  onEnterStructuralView={() => {
+                    document.getElementById('module-deep-anatomy-card')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
+                  }}
+                />
+              ) : (
+                <IsometricInstrumentViewer
+                  key={instrument.id}
+                  instrument={instrument}
+                  allInstruments={allInstruments}
+                  theme={theme}
+                  isArabic={isAr}
+                  isDarkMode={isDarkMode}
+                  onEnterStructuralView={() => {
+                    document.getElementById('module-deep-anatomy-card')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
+                  }}
+                  onSelectInstrument={onSelectInstrument}
+                  onOpenAdmin={() => {}}
+                />
+              )}
+            </Suspense>
           </div>
 
-          {/* C. Component Deep Anatomy & Materials Detail Card (Full Width) */}
-          <div id="module-deep-anatomy-card" className="w-full space-y-6 scroll-mt-24">
-            {selectedComponent && (
-              <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-xl space-y-6">
-                
-                {/* Header */}
-                <div className="border-b border-slate-100 dark:border-white/10 pb-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="tech-spec-tag">
-                        {selectedComponent.id.toUpperCase()}
-                      </span>
-                      <span className="text-[11px] text-slate-400">
-                        {isAr ? 'عنصر فيزيائي معتمد' : 'Validated Functional Unit'}
-                      </span>
-                    </div>
-
-                    {/* Quick jump to related troubleshooting button */}
-                    <button
-                      onClick={() => {
-                        setActiveTab('troubleshooting');
-                        // Pre-filter to component
-                        const matched = allAvailableTroubles.find(
-                          (t) =>
-                            t.componentNameAr.includes(selectedComponent.nameAr.slice(0, 4)) ||
-                            t.componentNameEn.toLowerCase().includes(selectedComponent.nameEn.toLowerCase().slice(0, 4))
-                        );
-                        if (matched) setSelectedTroubleId(matched.id);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold transition cursor-pointer self-start sm:self-auto"
-                    >
-                      <Wrench className="w-3.5 h-3.5" />
-                      <span>{isAr ? 'أعطال هذه القطعة في مصفوفة التشخيص ←' : 'Troubleshooting for this module →'}</span>
-                    </button>
-                  </div>
-
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                    {isAr ? selectedComponent.nameAr : selectedComponent.nameEn}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                    {isAr ? selectedComponent.descriptionAr : selectedComponent.descriptionEn}
-                  </p>
+          {/* (B) Instrument Components Grid — OUTSIDE WebGL/Suspense boundary so it renders instantly even if 3D is loading or fails */}
+          <section
+            aria-label={isAr ? 'مكونات الجهاز' : 'Instrument Components'}
+            className="w-full space-y-6 clinical-stagger-item"
+          >
+            <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-7 h-7 rounded-lg bg-teal-500/12 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <Cpu className="w-4 h-4" />
+                  </span>
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+                    {isAr ? 'مكونات الجهاز' : 'Instrument Components'}
+                  </h3>
                 </div>
-
-                {/* 1. مما يتألف كل جزء؟ (INTERNAL SUB-PARTS BREAKDOWN) */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-                      <Layers className="w-4 h-4" />
-                    </div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {isAr ? 'مما يتألف هذا المكون؟ (الأجزاء والميكانيكا الداخلية)' : 'Internal Sub-Assembly Breakdown'}
-                    </h3>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {selectedCentralComponent?.subPartsListAr && selectedCentralComponent.subPartsListAr.length > 0 ? (
-                      selectedCentralComponent.subPartsListAr.map((part, idx) => (
-                        <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs space-y-1">
-                          <span className="font-bold text-slate-900 dark:text-white block">
-                            {isAr ? part.partNameAr : part.partNameEn}
-                          </span>
-                          <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {isAr ? part.descriptionAr : part.descriptionEn}
-                          </p>
-                        </div>
-                      ))
-                    ) : (
-                      <>
-                        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs">
-                          <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
-                            {isAr ? 'غرفة الاحتواء الهيكلية (Module Housing)' : 'Chamber & Structural Body'}
-                          </span>
-                          <span className="text-slate-600 dark:text-slate-400">
-                            {isAr ? 'غلاف معدني معزول ومقاوم للحرارة والرطوبة والانبعاثات الكهرومغناطيسية.' : 'Precision-cast isolated chamber shielded against electromagnetic interference.'}
-                          </span>
-                        </div>
-                        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs">
-                          <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
-                            {isAr ? 'المجسات الإلكترونية والمتحكمات (Sensors & Firmware)' : 'Optoelectronic & Pressure Sensors'}
-                          </span>
-                          <span className="text-slate-600 dark:text-slate-400">
-                            {isAr ? 'حساسات ضغط بيزومترية أو ألياف بصرية ترسل قراءات التدفق والحرارة للمعالج.' : 'Piezoelectric pressure transducers and optical feedback sensors.'}
-                          </span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* 2. المادة المصنوع منها ولماذا اختيرت؟ (MATERIALS SCIENCE RATIONALE) */}
-                <div className="p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-teal-500/5 to-slate-50 dark:to-white/5 border border-sky-500/20 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                      <ShieldCheck className="w-4 h-4" />
-                    </div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {isAr ? 'المواد المصنوع منها ولماذا اختيرت؟ (Materials Science & Rationale)' : 'Engineering Materials & Selection Rationale'}
-                    </h3>
-                  </div>
-
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {isAr
-                      ? 'لا تُستخدم المواد المخبرية عشوائياً؛ كل مادة تخضع لاختبارات توافق كيميائي وميكانيكي صارمة وفق المعايير الدستورية:'
-                      : 'Materials are engineered to satisfy stringent mechanical strength, chemical inertness, and optical transparency standards:'}
-                  </p>
-
-                  <div className="space-y-2.5">
-                    {selectedCentralComponent?.materialsEngineered && selectedCentralComponent.materialsEngineered.length > 0 ? (
-                      <div className="grid grid-cols-1 gap-3">
-                        {selectedCentralComponent.materialsEngineered.map((mat, idx) => (
-                          <div key={idx} className="p-4 rounded-2xl bg-white/80 dark:bg-black/25 border border-sky-500/20 shadow-xs space-y-2 text-xs">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                                <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
-                                  {isAr ? mat.materialNameAr : mat.materialNameEn}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 font-mono text-[10px] font-bold uppercase">
-                                  {mat.category}
-                                </span>
-                                {mat.maxPressureOrTemp && (
-                                  <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-[10px] font-bold">
-                                    {mat.maxPressureOrTemp}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            
-                            <div className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                              <strong className="text-slate-900 dark:text-white font-medium">{isAr ? 'سبب الاختيار الدستوري: ' : 'Pharmacopeial Rationale: '}</strong>
-                              {isAr ? mat.selectionRationaleAr : mat.selectionRationaleEn}
-                            </div>
-
-                            <div className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed pt-1.5 border-t border-slate-100 dark:border-white/5">
-                              <strong className="text-slate-600 dark:text-slate-300 font-medium">{isAr ? 'الخمول والتوافق الكيميائي: ' : 'Chemical Inertness: '}</strong>
-                              {isAr ? mat.chemicalInertnessAr : mat.chemicalInertnessEn}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : materialsSection ? (
-                      (isAr ? materialsSection.bulletPointsAr : materialsSection.bulletPointsEn)?.map((point: string, idx: number) => (
-                        <div key={idx} className="flex items-start gap-2 text-xs">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                          <span className="text-slate-700 dark:text-slate-200 font-medium">{point}</span>
-                        </div>
-                      ))
-                    ) : (
-                      <>
-                        <div className="flex items-start gap-2 text-xs">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                          <span className="text-slate-700 dark:text-slate-200 font-medium">
-                            {isAr
-                              ? 'ستانلس ستيل 316L مصقول كهربائياً (Electropolished 316L): مقاوم للضغوط الهيدروليكية الفائقة (حتى 600 bar) مع خمول تام يمنع امتزاز البروتينات والمركبات الدوائية.'
-                              : 'Electropolished 316L Stainless Steel: Resists 600 bar hydraulic pressure with passivation preventing protein/drug adsorption.'}
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2 text-xs">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                          <span className="text-slate-700 dark:text-slate-200 font-medium">
-                            {isAr
-                              ? 'بوليمر PEEK عالي النقاوة: خامل كيميائياً بنسبة 100% في المدى الكامل (pH 0–14) وخالٍ تماماً من المعادن لمنع تسميم العينات الحيوية.'
-                              : 'High-Purity PEEK: Biocompatible, completely metal-free inert polymer across the entire pH 0–14 spectrum.'}
-                          </span>
-                        </div>
-                        <div className="flex items-start gap-2 text-xs">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                          <span className="text-slate-700 dark:text-slate-200 font-medium">
-                            {isAr
-                              ? 'الكوارتز المصهور فائق النقاوة (Synthetic Fused Quartz): نفاذية ضوئية بنسبة 99% في مجال الأشعة فوق البنفسجية العميقة UV وصولاً إلى 190 nm.'
-                              : 'Synthetic Fused Quartz (Suprasil): 99% optical transmittance down to 190 nm UV without baseline absorbance cutoff.'}
-                          </span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* 3. كيف تتكامل الأجزاء وتعمل معاً؟ (SYSTEM SYNERGY) */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                      <Activity className="w-4 h-4" />
-                    </div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {isAr ? 'كيف تتكامل الأجزاء وتعمل معاً؟ (التكامل الهيدروليكي والفيزيائي)' : 'System Synergy & Operational Flow'}
-                    </h3>
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 rounded-2xl p-4">
-                    {selectedCentralComponent?.systemSynergyAr
-                      ? (isAr ? selectedCentralComponent.systemSynergyAr : selectedCentralComponent.systemSynergyEn)
-                      : (isAr
-                          ? `يستقبل هذا المكون (${selectedComponent.nameAr}) السوائل أو الإشارات من المرحلة السابقة، ويقوم بمعايرتها بدقة متناهية تحت تحكم المعالج الدقيق لضمان تغذية المرحلة اللاحقة بدون أي ارتداد ضغطي أو تشوه في خط الأساس، مما يضمن كفاءة فصل كروماتوغرافي تتوافق مع اشتراطات USP <621>.`
-                          : `This module (${selectedComponent.nameEn}) synchronizes with upstream fluidic/optical modules to condition flow rate, temperature, or wavelength before delivering analytes to downstream detection cells without signal distortion.`)}
-                  </p>
-                </div>
-
+                <span className="tech-spec-tag shiny-spec-badge font-mono shrink-0">
+                  <NumberTicker value={componentsList.length} /> {isAr ? 'وحدات تفصيلية' : 'Modules'}
+                </span>
               </div>
-            )}
-          </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+                {componentsList.map((comp, compIdx) => {
+                  const isSelected = comp.id === selectedComponent?.id;
+                  return (
+                    <button
+                      key={comp.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCompId(comp.id);
+                        window.setTimeout(() => {
+                          document.getElementById('module-deep-anatomy-card')?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                          });
+                        }, 40);
+                      }}
+                      style={{ '--stagger-index': compIdx } as React.CSSProperties}
+                      className={`adaptive-hover-card clinical-stagger-item p-3.5 rounded-2xl text-start transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                        isSelected
+                          ? 'bg-teal-600 text-white shadow-md shadow-teal-600/25 ring-2 ring-teal-500/50'
+                          : 'bg-slate-50/80 dark:bg-[#0E1729] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-300 hover:border-teal-500/40'
+                      }`}
+                    >
+                      <div>
+                        <h4 className={`text-xs sm:text-sm font-bold leading-snug break-words ${isSelected ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                          {isAr ? comp.nameAr : comp.nameEn}
+                        </h4>
+                        <p className={`text-[11px] leading-relaxed break-words mt-1 ${isSelected ? 'text-teal-100' : 'text-slate-500 dark:text-slate-400'}`}>
+                          {isAr ? comp.subtitleAr : comp.subtitleEn}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[10px] font-mono opacity-80">
+                        <span className="truncate">{comp.id.toUpperCase()}</span>
+                        <Arrow className="w-3.5 h-3.5 shrink-0" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* (C) Selected Component Deep Anatomy & Engineering Materials Detail Card */}
+            <div id="module-deep-anatomy-card" className="w-full space-y-6 scroll-mt-24">
+              {selectedComponent && (
+                <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-xl space-y-6">
+                  {/* Header */}
+                  <div className="border-b border-slate-100 dark:border-white/10 pb-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="tech-spec-tag">
+                          {selectedComponent.id.toUpperCase()}
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          {isAr ? 'عنصر فيزيائي معتمد' : 'Validated Functional Unit'}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('troubleshooting');
+                          const matched = allAvailableTroubles.find(
+                            (t) =>
+                              t.componentNameAr.includes(selectedComponent.nameAr.slice(0, 4)) ||
+                              t.componentNameEn.toLowerCase().includes(selectedComponent.nameEn.toLowerCase().slice(0, 4))
+                          );
+                          if (matched) setSelectedTroubleId(matched.id);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold transition cursor-pointer self-start sm:self-auto"
+                      >
+                        <Wrench className="w-3.5 h-3.5" />
+                        <span>{isAr ? 'أعطال هذه القطعة في مصفوفة التشخيص ←' : 'Troubleshooting for this module →'}</span>
+                      </button>
+                    </div>
+
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                      {isAr ? selectedComponent.nameAr : selectedComponent.nameEn}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                      {isAr ? selectedComponent.descriptionAr : selectedComponent.descriptionEn}
+                    </p>
+                  </div>
+
+                  {/* Internal Sub-Assembly Breakdown */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <Layers className="w-4 h-4" />
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        {isAr ? 'مما يتألف هذا المكون؟ (الأجزاء والميكانيكا الداخلية)' : 'Internal Sub-Assembly Breakdown'}
+                      </h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {selectedCentralComponent?.subPartsListAr && selectedCentralComponent.subPartsListAr.length > 0 ? (
+                        selectedCentralComponent.subPartsListAr.map((part, idx) => (
+                          <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs space-y-1">
+                            <span className="font-bold text-slate-900 dark:text-white block">
+                              {isAr ? part.partNameAr : part.partNameEn}
+                            </span>
+                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {isAr ? part.descriptionAr : part.descriptionEn}
+                            </p>
+                          </div>
+                        ))
+                      ) : (
+                        <>
+                          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs">
+                            <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
+                              {isAr ? 'غرفة الاحتواء الهيكلية (Module Housing)' : 'Chamber & Structural Body'}
+                            </span>
+                            <span className="text-slate-600 dark:text-slate-400">
+                              {isAr ? 'غلاف معدني معزول ومقاوم للحرارة والرطوبة والانبعاثات الكهرومغناطيسية.' : 'Precision-cast isolated chamber shielded against electromagnetic interference.'}
+                            </span>
+                          </div>
+                          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs">
+                            <span className="font-bold text-slate-900 dark:text-white block mb-0.5">
+                              {isAr ? 'المجسات الإلكترونية والمتحكمات (Sensors & Firmware)' : 'Optoelectronic & Pressure Sensors'}
+                            </span>
+                            <span className="text-slate-600 dark:text-slate-400">
+                              {isAr ? 'حساسات ضغط بيزومترية أو ألياف بصرية ترسل قراءات التدفق والحرارة للمعالج.' : 'Piezoelectric pressure transducers and optical feedback sensors.'}
+                            </span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Engineering Materials Rationale */}
+                  <div className="p-5 rounded-3xl bg-gradient-to-br from-sky-500/10 via-teal-500/5 to-slate-50 dark:to-white/5 border border-sky-500/20 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                        <ShieldCheck className="w-4 h-4" />
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        {isAr ? 'المواد المصنوع منها ولماذا اختيرت؟ (Materials Science & Rationale)' : 'Engineering Materials & Selection Rationale'}
+                      </h3>
+                    </div>
+
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {isAr
+                        ? 'لا تُستخدم المواد المخبرية عشوائياً؛ كل مادة تخضع لاختبارات توافق كيميائي وميكانيكي صارمة وفق المعايير الدستورية:'
+                        : 'Materials are engineered to satisfy stringent mechanical strength, chemical inertness, and optical transparency standards:'}
+                    </p>
+
+                    <div className="space-y-2.5">
+                      {selectedCentralComponent?.materialsEngineered && selectedCentralComponent.materialsEngineered.length > 0 ? (
+                        <div className="grid grid-cols-1 gap-3">
+                          {selectedCentralComponent.materialsEngineered.map((mat, idx) => (
+                            <div key={idx} className="p-4 rounded-2xl bg-white/80 dark:bg-black/25 border border-sky-500/20 shadow-xs space-y-2 text-xs">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                                  <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
+                                    {isAr ? mat.materialNameAr : mat.materialNameEn}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 font-mono text-[10px] font-bold uppercase">
+                                    {mat.category}
+                                  </span>
+                                  {mat.maxPressureOrTemp && (
+                                    <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-[10px] font-bold">
+                                      {mat.maxPressureOrTemp}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                                <strong className="text-slate-900 dark:text-white font-medium">{isAr ? 'سبب الاختيار الدستوري: ' : 'Pharmacopeial Rationale: '}</strong>
+                                {isAr ? mat.selectionRationaleAr : mat.selectionRationaleEn}
+                              </div>
+
+                              <div className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed pt-1.5 border-t border-slate-100 dark:border-white/5">
+                                <strong className="text-slate-600 dark:text-slate-300 font-medium">{isAr ? 'الخمول والتوافق الكيميائي: ' : 'Chemical Inertness: '}</strong>
+                                {isAr ? mat.chemicalInertnessAr : mat.chemicalInertnessEn}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : materialsSection ? (
+                        (isAr ? materialsSection.bulletPointsAr : materialsSection.bulletPointsEn)?.map((point: string, idx: number) => (
+                          <div key={idx} className="flex items-start gap-2 text-xs">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                            <span className="text-slate-700 dark:text-slate-200 font-medium">{point}</span>
+                          </div>
+                        ))
+                      ) : (
+                        <>
+                          <div className="flex items-start gap-2 text-xs">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                            <span className="text-slate-700 dark:text-slate-200 font-medium">
+                              {isAr
+                                ? 'ستانلس ستيل 316L مصقول كهربائياً (Electropolished 316L): مقاوم للضغوط الهيدروليكية الفائقة (حتى 600 bar) مع خمول تام يمنع امتزاز البروتينات والمركبات الدوائية.'
+                                : 'Electropolished 316L Stainless Steel: Resists 600 bar hydraulic pressure with passivation preventing protein/drug adsorption.'}
+                            </span>
+                          </div>
+                          <div className="flex items-start gap-2 text-xs">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                            <span className="text-slate-700 dark:text-slate-200 font-medium">
+                              {isAr
+                                ? 'بوليمر PEEK عالي النقاوة: خامل كيميائياً بنسبة 100% في المدى الكامل (pH 0–14) وخالٍ تماماً من المعادن لمنع تسميم العينات الحيوية.'
+                                : 'High-Purity PEEK: Biocompatible, completely metal-free inert polymer across the entire pH 0–14 spectrum.'}
+                            </span>
+                          </div>
+                          <div className="flex items-start gap-2 text-xs">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                            <span className="text-slate-700 dark:text-slate-200 font-medium">
+                              {isAr
+                                ? 'الكوارتز المصهور فائق النقاوة (Synthetic Fused Quartz): نفاذية ضوئية بنسبة 99% في مجال الأشعة فوق البنفسجية العميقة UV وصولاً إلى 190 nm.'
+                                : 'Synthetic Fused Quartz (Suprasil): 99% optical transmittance down to 190 nm UV without baseline absorbance cutoff.'}
+                            </span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* System Synergy */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <Activity className="w-4 h-4" />
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        {isAr ? 'كيف تتكامل الأجزاء وتعمل معاً؟ (التكامل الهيدروليكي والفيزيائي)' : 'System Synergy & Operational Flow'}
+                      </h3>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 rounded-2xl p-4">
+                      {selectedCentralComponent?.systemSynergyAr
+                        ? (isAr ? selectedCentralComponent.systemSynergyAr : selectedCentralComponent.systemSynergyEn)
+                        : (isAr
+                            ? `يستقبل هذا المكون (${selectedComponent.nameAr}) السوائل أو الإشارات من المرحلة السابقة، ويقوم بمعايرتها بدقة متناهية تحت تحكم المعالج الدقيق لضمان تغذية المرحلة اللاحقة بدون أي ارتداد ضغطي أو تشوه في خط الأساس، مما يضمن كفاءة فصل كروماتوغرافي تتوافق مع اشتراطات USP <621>.`
+                            : `This module (${selectedComponent.nameEn}) synchronizes with upstream fluidic/optical modules to condition flow rate, temperature, or wavelength before delivering analytes to downstream detection cells without signal distortion.`)}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       )}
 
@@ -1310,7 +1604,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
           TAB 2: INTERACTIVE TROUBLESHOOTING MATRIX (تشخيص الأعطال)
           ======================================================== */}
       {activeTab === 'troubleshooting' && (
-        <div className="space-y-6">
+        <div key={instrument.id} className="space-y-6 clinical-stagger-item">
           
           {/* Header & Category Filters */}
           <div
@@ -1502,42 +1796,162 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
         </div>
       )}
 
+
+
       {/* ========================================================
-          TAB 3: SHARED THREE.JS 3D VIEWER (registered instruments) OR ISOMETRIC 2D SVG BLUEPRINT (fallback)
+          BOTTOM ROOM PREVIOUS / NEXT INSTRUMENT NAVIGATION BAR
           ======================================================== */}
-      {activeTab === '3d_model' && (
-        <div
-          className={`w-full rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg relative bg-[#F4F7F9] dark:bg-[#090D16] ${
-            hasInteractive3DModel(instrument.id)
-              ? 'h-[540px] sm:h-[600px] lg:h-[72dvh] lg:min-h-[580px]'
-              : 'min-h-[580px] lg:h-[72dvh]'
-          }`}
+      {roomInstruments.length > 1 && (prevRoomInstrument || nextRoomInstrument) && (
+        <nav
+          aria-label={isAr ? 'التنقل بين أجهزة الغرفة' : 'Room instrument navigation'}
+          className="mt-8 pt-6 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3"
         >
-          <Suspense fallback={<Modal3DSkeleton isAr={isAr} />}>
-            {hasInteractive3DModel(instrument.id) ? (
-              <InteractiveInstrument3DViewer
-                key={instrument.id}
-                instrumentId={instrument.id}
-                instrumentNameAr={instrument.nameAr}
-                instrumentNameEn={instrument.nameEn}
-                isArabic={isAr}
-                isDarkMode={isDarkMode}
-                onEnterStructuralView={() => setActiveTab('anatomy')}
-              />
-            ) : (
-              <IsometricInstrumentViewer
-                key={instrument.id}
-                instrument={instrument}
-                allInstruments={allInstruments}
-                theme={theme}
-                isArabic={isAr}
-                isDarkMode={isDarkMode}
-                onEnterStructuralView={() => setActiveTab('anatomy')}
-                onSelectInstrument={onSelectInstrument}
-                onOpenAdmin={() => {}}
-              />
-            )}
-          </Suspense>
+          {prevRoomInstrument ? (
+            <button
+              type="button"
+              onClick={() => handleRoomInstrumentSwitch(prevRoomInstrument.id, { scrollTop: true })}
+              className="adaptive-hover-card group flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200/90 dark:border-[#1E293B] hover:border-teal-500/50 dark:hover:border-teal-400/45 shadow-xs text-start transition cursor-pointer"
+            >
+              <span className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                <PrevChevron className="w-4 h-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  {isAr ? 'الجهاز السابق في الغرفة' : 'Previous Instrument in Room'}
+                </span>
+                <span className="block text-sm font-black text-slate-900 dark:text-white truncate mt-0.5">
+                  {getSwitcherLabel(prevRoomInstrument)}
+                </span>
+              </span>
+            </button>
+          ) : (
+            <div className="hidden sm:block" aria-hidden="true" />
+          )}
+
+          {nextRoomInstrument && (
+            <button
+              type="button"
+              onClick={() => handleRoomInstrumentSwitch(nextRoomInstrument.id, { scrollTop: true })}
+              className="adaptive-hover-card group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200/90 dark:border-[#1E293B] hover:border-teal-500/50 dark:hover:border-teal-400/45 shadow-xs text-end transition cursor-pointer"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  {isAr ? 'الجهاز التالي في الغرفة' : 'Next Instrument in Room'}
+                </span>
+                <span className="block text-sm font-black text-slate-900 dark:text-white truncate mt-0.5">
+                  {getSwitcherLabel(nextRoomInstrument)}
+                </span>
+              </span>
+              <span className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                <NextChevron className="w-4 h-4" />
+              </span>
+            </button>
+          )}
+        </nav>
+      )}
+
+      {/* ========================================================
+          ROOM INSTRUMENTS BOTTOM SHEET ("عرض الكل")
+          ======================================================== */}
+      {isRoomSheetOpen && owningRoom && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={roomContextTitle}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 sm:backdrop-blur-xs p-0 sm:p-4"
+          onClick={() => setIsRoomSheetOpen(false)}
+          dir={isAr ? 'rtl' : 'ltr'}
+        >
+          <div
+            className="w-full sm:max-w-md max-h-[82dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#0E1729] border border-teal-500/25 dark:border-teal-400/20 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Mobile drag handle */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+              <span className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
+
+            {/* Sheet Header */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200/80 dark:border-white/10 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-xl bg-teal-500/15 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-black text-slate-900 dark:text-white truncate">
+                    {roomContextTitle}
+                  </h2>
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {isAr
+                      ? `${roomInstruments.length} أجهزة متاحة للتبديل السريع`
+                      : `${roomInstruments.length} instruments available for quick switching`}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsRoomSheetOpen(false)}
+                aria-label={isAr ? 'إغلاق القائمة' : 'Close list'}
+                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 cursor-pointer transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Scrollable Vertical Device List */}
+            <div className="overflow-y-auto overscroll-y-contain p-3 space-y-1.5">
+              {roomInstruments.map((inst, idx) => {
+                const isCurrent = inst.id === instrument.id;
+                const fullName = isAr ? inst.nameAr : inst.nameEn;
+                const shortName = getSwitcherLabel(inst);
+                return (
+                  <button
+                    key={inst.id}
+                    type="button"
+                    aria-current={isCurrent ? 'true' : undefined}
+                    onClick={() => handleRoomInstrumentSwitch(inst.id, { scrollTop: true })}
+                    className={`w-full flex items-center gap-3 p-3 rounded-2xl border text-start transition cursor-pointer ${
+                      isCurrent
+                        ? 'bg-teal-50 dark:bg-teal-500/15 border-teal-500/60 shadow-xs'
+                        : 'bg-slate-50/70 dark:bg-[#131B2E] border-slate-200/80 dark:border-[#1E293B] hover:border-teal-500/40'
+                    }`}
+                  >
+                    <span
+                      className={`w-7 h-7 rounded-lg font-mono tabular-nums text-xs font-black flex items-center justify-center shrink-0 ${
+                        isCurrent
+                          ? 'bg-teal-600 text-white'
+                          : 'bg-white dark:bg-[#0E1729] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={`block text-xs sm:text-sm font-extrabold truncate ${
+                          isCurrent
+                            ? 'text-teal-800 dark:text-teal-200'
+                            : 'text-slate-900 dark:text-white'
+                        }`}
+                      >
+                        {shortName}
+                      </span>
+                      {fullName && fullName !== shortName && (
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {fullName}
+                        </span>
+                      )}
+                    </span>
+                    {isCurrent && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-teal-600 text-white text-[10px] font-bold shrink-0">
+                        <CheckCircle2 className="w-3 h-3" />
+                        <span>{isAr ? 'الحالي' : 'Current'}</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 

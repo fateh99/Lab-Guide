@@ -842,10 +842,6 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instrumentId, retryKey]);
 
-  const badgeTitle = isArabic
-    ? `عارض 3D تفاعلي — ${registryEntry?.labelAr ?? instrumentNameAr}`
-    : `Interactive 3D — ${registryEntry?.labelEn ?? instrumentNameEn}`;
-
   const partName = selectedPart
     ? isArabic
       ? selectedPart.nameAr
@@ -871,19 +867,16 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
       data-3d-parts={partCount}
       data-3d-triangles={triCount}
       data-3d-exploded={explodePercent}
-      className="relative w-full h-full min-h-[480px] overflow-hidden select-none bg-[#F1F5F9] dark:bg-[#0B1220]"
+      className="flex flex-col w-full h-full min-h-[520px] overflow-hidden select-none bg-[#F1F5F9] dark:bg-[#0B1220]"
     >
-      {/* Dedicated empty mount point for the single Three.js WebGL <canvas> */}
-      <div ref={mountRef} className="w-full h-full" />
-
-      {/* Top minimal overlay strip (solid high-contrast, zero backdrop-filter over WebGL) */}
-      <div className="pointer-events-none absolute top-3 inset-x-3 flex items-start justify-between gap-2 z-10">
-        <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-sm">
-          <Box className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
-          <span className="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[180px] sm:max-w-xs">
-            {badgeTitle}
+      {/* 1. COMPACT TOP HEADER BAR (No redundant long instrument title) */}
+      <div className="shrink-0 px-3 py-2 flex items-center justify-between gap-2 bg-white dark:bg-[#131B2E] border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="inline-flex items-center gap-2 min-w-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0E1729] border border-[#E2E8F0] dark:border-[#1E293B] text-xs font-extrabold text-slate-900 dark:text-white shrink-0">
+            <Box className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+            <span>{isArabic ? '3D تفاعلي' : 'Interactive 3D'}</span>
           </span>
-          <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-teal-500/12 text-teal-700 dark:text-teal-300 border border-teal-500/25 shrink-0">
+          <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-teal-500/12 text-teal-700 dark:text-teal-300 border border-teal-500/25 shrink-0 whitespace-nowrap">
             {sourceKind === 'glb'
               ? 'GLB'
               : sourceKind === 'loading'
@@ -897,92 +890,30 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
         <button
           type="button"
           onClick={handleResetView}
-          className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#131B2E] hover:bg-slate-50 dark:hover:bg-[#1E293B] text-slate-700 dark:text-slate-200 border border-[#E2E8F0] dark:border-[#1E293B] text-xs font-bold shadow-sm transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0E1729] hover:bg-slate-100 dark:hover:bg-[#1E293B] text-slate-700 dark:text-slate-200 border border-[#E2E8F0] dark:border-[#1E293B] text-xs font-bold shadow-xs transition cursor-pointer shrink-0"
           title={isArabic ? 'إعادة ضبط المنظور' : 'Reset View'}
         >
           <RotateCcw className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-          <span className="hidden sm:inline">
-            {isArabic ? 'إعادة ضبط المنظور' : 'Reset View'}
+          <span className="text-[11px] sm:text-xs whitespace-nowrap">
+            {isArabic ? 'إعادة الضبط' : 'Reset'}
           </span>
         </button>
       </div>
 
-      {/* Selected sub-assembly bilingual info card */}
-      {selectedPart && (
-        <div
-          role="dialog"
-          aria-live="polite"
-          className="absolute top-14 end-3 z-20 w-[min(320px,calc(100%-1.5rem))] rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-xl p-4 space-y-2.5"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-start gap-2 min-w-0">
-              <span
-                className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0"
-                style={{ backgroundColor: selectedPart.accentHex }}
-              />
-              <div className="min-w-0">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                  {partName}
-                </h4>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">
-                  {isArabic ? selectedPart.nameEn : selectedPart.nameAr}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleClearSelection}
-              aria-label={isArabic ? 'إغلاق البطاقة' : 'Close card'}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] transition cursor-pointer shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-            {partRole}
-          </p>
-
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-mono font-semibold text-teal-700 dark:text-teal-300 truncate">
-              {partSpecs}
-            </span>
-            {onEnterStructuralView && (
-              <button
-                type="button"
-                onClick={onEnterStructuralView}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Cpu className="w-3 h-3" />
-                <span>{isArabic ? 'التشريح' : 'Anatomy'}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Subtle tap hint above dock on larger screens */}
-      {!selectedPart && !viewerError && (
-        <div className="pointer-events-none hidden sm:flex absolute bottom-[92px] start-3 z-10 items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] text-[11px] text-slate-600 dark:text-slate-300 font-medium shadow-xs">
-          <Info className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-          <span>
-            {isArabic
-              ? 'اسحب للتدوير • انقر على أي وحدة لمعرفة وظيفتها'
-              : 'Drag to orbit • Tap any module to inspect its function'}
-          </span>
-        </div>
-      )}
-
-      {/* Consolidated Collapsible Bottom Control Dock (zero backdrop-filter) */}
-      <div className="absolute bottom-3 inset-x-3 z-10 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-xl rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-lg overflow-hidden">
-          <div className="px-3.5 py-2 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80">
+      {/* 2. EXPLODED VIEW CONTROL BAR (Above canvas, visible immediately on open) */}
+      <div className="shrink-0 px-3 pt-2.5 pb-2 bg-[#F1F5F9] dark:bg-[#0B1220]">
+        <div className="rounded-2xl bg-white dark:bg-[#111C2D] border border-teal-500/30 dark:border-teal-400/25 shadow-xs overflow-hidden">
+          <div
+            className={`px-3 sm:px-4 py-2 flex items-center justify-between gap-2 ${
+              !isDockCollapsed ? 'border-b border-teal-500/15 dark:border-teal-400/15' : ''
+            }`}
+          >
             <div className="flex items-center gap-2 min-w-0">
               <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+              <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">
                 {isArabic ? 'التفكيك وإعادة التركيب' : 'Exploded View'}
               </span>
-              <span className="text-xs font-mono font-bold text-teal-600 dark:text-teal-400 tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-md bg-teal-500/12 text-[11px] font-mono font-black text-teal-700 dark:text-teal-300 tabular-nums shrink-0 whitespace-nowrap">
                 {explodePercent}%
               </span>
             </div>
@@ -991,7 +922,7 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
               <button
                 type="button"
                 onClick={handleToggleExplode}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 hover:bg-teal-500 text-white transition cursor-pointer"
+                className="px-3 py-1 rounded-lg text-[11px] font-extrabold bg-teal-600 hover:bg-teal-500 text-white shadow-xs transition cursor-pointer whitespace-nowrap"
               >
                 {explodePercent >= 50
                   ? isArabic
@@ -1007,26 +938,29 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
                 aria-label={
                   isDockCollapsed
                     ? isArabic
-                      ? 'إظهار التحكم'
-                      : 'Expand controls'
+                      ? 'إظهار شريط التفكيك'
+                      : 'Expand explode slider'
                     : isArabic
-                      ? 'إخفاء التحكم'
-                      : 'Collapse controls'
+                      ? 'طي شريط التفكيك'
+                      : 'Collapse explode slider'
                 }
-                className="p-1 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] transition cursor-pointer"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] transition cursor-pointer"
               >
                 {isDockCollapsed ? (
-                  <ChevronUp className="w-4 h-4" />
-                ) : (
                   <ChevronDown className="w-4 h-4" />
+                ) : (
+                  <ChevronUp className="w-4 h-4" />
                 )}
               </button>
             </div>
           </div>
 
           {!isDockCollapsed && (
-            <div className="px-3.5 py-3 flex items-center gap-3">
-              <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 w-7 text-center shrink-0">
+            <div className="px-3.5 sm:px-4 py-2.5 flex items-center gap-2.5 sm:gap-3 bg-teal-50/45 dark:bg-[#0E1826]/80">
+              <span
+                dir="ltr"
+                className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums shrink-0 whitespace-nowrap select-none"
+              >
                 0%
               </span>
               <input
@@ -1039,9 +973,12 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
                 aria-label={
                   isArabic ? 'شريط تفكيك المجسم ثلاثي الأبعاد' : 'Exploded view slider'
                 }
-                className="flex-1 h-2 rounded-lg appearance-none bg-slate-200 dark:bg-slate-700 accent-teal-600 cursor-pointer"
+                className="flex-1 min-w-0 h-2 rounded-lg appearance-none bg-slate-200 dark:bg-slate-700 accent-teal-600 cursor-pointer"
               />
-              <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 w-9 text-center shrink-0">
+              <span
+                dir="ltr"
+                className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums shrink-0 whitespace-nowrap select-none"
+              >
                 100%
               </span>
             </div>
@@ -1049,47 +986,119 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
         </div>
       </div>
 
-      {/* Graceful loading indicator while lazy model chunk imports */}
-      {sourceKind === 'loading' && !viewerError && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-md flex items-center gap-2.5">
-            <div className="w-4 h-4 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-              {isArabic ? 'جاري تحميل المجسم 3D...' : 'Loading 3D model...'}
-            </span>
-          </div>
-        </div>
-      )}
+      {/* 3. CLEAN UNOBSTRUCTED THREE.JS CANVAS STAGE */}
+      <div className="relative flex-1 min-h-[340px] w-full overflow-hidden">
+        {/* Dedicated empty mount point for the single Three.js WebGL <canvas> */}
+        <div ref={mountRef} className="w-full h-full" />
 
-      {/* Graceful WebGL / load error fallback */}
-      {viewerError && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#F1F5F9] dark:bg-[#0B1220] p-6 text-center">
-          <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-            {viewerError}
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setViewerError(null);
-                setRetryKey((k) => k + 1);
-              }}
-              className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition cursor-pointer"
-            >
-              {isArabic ? 'إعادة المحاولة' : 'Retry 3D View'}
-            </button>
-            {onEnterStructuralView && (
+        {/* Selected sub-assembly bilingual info card */}
+        {selectedPart && (
+          <div
+            role="dialog"
+            aria-live="polite"
+            className="absolute top-3 end-3 z-20 w-[min(320px,calc(100%-1.5rem))] rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-xl p-4 space-y-2.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2 min-w-0">
+                <span
+                  className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0"
+                  style={{ backgroundColor: selectedPart.accentHex }}
+                />
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    {partName}
+                  </h4>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 block mt-0.5">
+                    {isArabic ? selectedPart.nameEn : selectedPart.nameAr}
+                  </span>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={onEnterStructuralView}
-                className="px-4 py-2 rounded-xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+                onClick={handleClearSelection}
+                aria-label={isArabic ? 'إغلاق البطاقة' : 'Close card'}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E293B] transition cursor-pointer shrink-0"
               >
-                {isArabic ? 'العودة للمخطط الهيكلي' : 'Open Anatomy Map'}
+                <X className="w-4 h-4" />
               </button>
-            )}
+            </div>
+
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+              {partRole}
+            </p>
+
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span className="text-[10px] font-mono font-semibold text-teal-700 dark:text-teal-300 truncate">
+                {partSpecs}
+              </span>
+              {onEnterStructuralView && (
+                <button
+                  type="button"
+                  onClick={onEnterStructuralView}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Cpu className="w-3 h-3" />
+                  <span>{isArabic ? 'التشريح' : 'Anatomy'}</span>
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* Subtle tap hint on larger screens */}
+        {!selectedPart && !viewerError && (
+          <div className="pointer-events-none hidden sm:flex absolute bottom-3 start-3 z-10 items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] text-[11px] text-slate-600 dark:text-slate-300 font-medium shadow-xs">
+            <Info className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+            <span>
+              {isArabic
+                ? 'اسحب للتدوير • انقر على أي وحدة لمعرفة وظيفتها'
+                : 'Drag to orbit • Tap any module to inspect its function'}
+            </span>
+          </div>
+        )}
+
+        {/* Graceful loading indicator while lazy model chunk imports */}
+        {sourceKind === 'loading' && !viewerError && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+            <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-md flex items-center gap-2.5">
+              <div className="w-4 h-4 rounded-full border-2 border-teal-500 border-t-transparent animate-spin" />
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                {isArabic ? 'جاري تحميل المجسم 3D...' : 'Loading 3D model...'}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Graceful WebGL / load error fallback */}
+        {viewerError && (
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#F1F5F9] dark:bg-[#0B1220] p-6 text-center">
+            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              {viewerError}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setViewerError(null);
+                  setRetryKey((k) => k + 1);
+                }}
+                className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition cursor-pointer"
+              >
+                {isArabic ? 'إعادة المحاولة' : 'Retry 3D View'}
+              </button>
+              {onEnterStructuralView && (
+                <button
+                  type="button"
+                  onClick={onEnterStructuralView}
+                  className="px-4 py-2 rounded-xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+                >
+                  {isArabic ? 'العودة للمخطط الهيكلي' : 'Open Anatomy Map'}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
