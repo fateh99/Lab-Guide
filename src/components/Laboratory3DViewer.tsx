@@ -602,7 +602,7 @@ const EQUIP_SHORT_AR_LABELS: Readonly<Record<string, string>> = {
   generic_icp: 'ICP-MS',
   generic_xrf_analyzer: 'ED-XRF',
   generic_nir_food_analyzer: 'FT-NIR',
-  generic_octane_cetane_analyzer: 'أوكتان/سيتان',
+  generic_octane_cetane_analyzer: 'أوكتان / سيتان',
   generic_dumas_analyzer: 'دوماس N₂',
   generic_kjeldahl_system: 'كلدال',
   generic_microwave_digester: 'هضم ميكروويف',

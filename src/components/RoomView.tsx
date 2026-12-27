@@ -27,6 +27,7 @@ import { COMPENDIAL_TESTS_DATA } from '../data/laboratoriesData';
 import { getCentralRoom } from '../data/labDatabase';
 import type { EducationalVideo } from '../types/labDatabaseSchema';
 import { AnimatedNumericString, NumberTicker, SpotlightCard } from './MotionPrimitives';
+import { BidiText, RichScientificText } from './RichScientificText';
 import { getAdaptedRoomInfo, INDUSTRY_OPTIONS, IndustryFilterId } from '../utils/industryRoomAdaptation';
 import { isPlayableInLabCraft } from '../config/labcraftLink';
 
@@ -580,7 +581,7 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
             )}
           </div>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-            {isAr ? adaptedRoom.nameAr : adaptedRoom.nameEn}
+            <BidiText text={isAr ? adaptedRoom.nameAr : adaptedRoom.nameEn} />
           </h1>
           <p className="text-xs sm:text-sm font-mono text-slate-400 dark:text-slate-500 mt-1">
             {isAr ? adaptedRoom.nameEn : adaptedRoom.nameAr}
@@ -634,8 +635,13 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
               </span>
             )}
           </div>
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            {isAr ? adaptedRoom.functionAr : adaptedRoom.functionEn}
+          <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+            <RichScientificText
+              text={isAr ? adaptedRoom.functionAr : adaptedRoom.functionEn}
+              isAr={isAr}
+              maxStandardBadges={3}
+              maxNumericHighlights={4}
+            />
           </p>
         </div>
       </div>
@@ -1093,7 +1099,7 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
                       key={i}
                       className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-300 text-[11px] font-medium"
                     >
-                      {eq}
+                      <BidiText text={eq} />
                     </span>
                   ))}
                 </div>

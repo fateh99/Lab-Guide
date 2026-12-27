@@ -1150,7 +1150,7 @@ export const FaultCurveSimulator: React.FC<FaultCurveSimulatorProps> = React.mem
         tailing: 2.68,
         sn: 195,
         plates: 4150,
-        ar: 'تشوه المنحني وتدني الكفاءة (Fail)',
+        ar: 'تشوه المنحنى وتدني الكفاءة (Fail)',
         en: 'Waveform Distortion & Efficiency Fail',
       },
       pressure_ripple: {
@@ -1496,11 +1496,11 @@ export const FaultCurveSimulator: React.FC<FaultCurveSimulatorProps> = React.mem
           <div className="flex items-center gap-2 mb-1">
             <Activity className={`w-3.5 h-3.5 ${isFaultActive ? 'text-amber-500' : 'text-emerald-500'}`} />
             <span className="tech-spec-tag font-mono">
-              {isAr ? 'محاكي الإشارة التفاعلي • اسحب على المنحني للقراءة' : 'INTERACTIVE SIGNAL SIMULATOR • TOUCH TO SCRUB'}
+              {isAr ? 'محاكي الإشارة التفاعلي • اسحب على المنحنى للقراءة' : 'INTERACTIVE SIGNAL SIMULATOR • TOUCH TO SCRUB'}
             </span>
           </div>
           <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            {isAr ? 'محاكاة تأثير العطل وقراءة المنحني اللحظية' : 'Simulated Analytical Curve & Crosshair Probe'}
+            {isAr ? 'محاكاة تأثير العطل وقراءة المنحنى اللحظي' : 'Simulated Analytical Curve & Crosshair Probe'}
           </h4>
         </div>
 
@@ -1775,7 +1775,7 @@ export const FaultCurveSimulator: React.FC<FaultCurveSimulatorProps> = React.mem
           ) : (
             <div className="pointer-events-none absolute top-2 right-2 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700/70 text-[10px] font-mono text-slate-400 flex items-center gap-1.5">
               <Crosshair className="w-3 h-3 text-cyan-400" />
-              <span>{isAr ? 'مرّر إصبعك أو الماوس على المنحني' : 'Hover or slide finger to probe'}</span>
+              <span>{isAr ? 'مرّر إصبعك أو الماوس على المنحنى' : 'Hover or slide finger to probe'}</span>
             </div>
           )}
         </div>

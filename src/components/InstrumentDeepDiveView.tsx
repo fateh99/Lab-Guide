@@ -37,9 +37,10 @@ import { useHorizontalSmoothScroll } from '../hooks/useMotionPrimitives';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { instrumentSupportsFaultCurve } from '../utils/faultCurveSupport';
 import { hasInteractive3DModel } from '../utils/instrument3DRegistry';
+import { BESPOKE_STRUCTURAL_MAP_IDS } from '../utils/schematicArchetype';
 import { LaboratoryRoom } from '../types/laboratoryModels';
 import { Modal3DSkeleton, PanelSkeleton } from './SuspenseFallback';
-import { RichScientificText } from './RichScientificText';
+import { RichScientificText, BidiText } from './RichScientificText';
 
 const EXPLICIT_SAFETY_REGEX =
   /(خطر|سلامة|حروق|حارق|سام|تسمم|انفجار|صدمة|كهربائ|إشعاع|قابل للاشتعال|أبخرة ضارة|تسرب غاز|hazard|safety|toxic|explosion|flammable|corrosive|electric shock|burn|radiation|high voltage|biohazard)/i;
@@ -67,8 +68,9 @@ const ViewportDeferredPanel: React.FC<{
   children: React.ReactNode;
   fallback: React.ReactNode;
   minHeightClass?: string;
+  activeClassName?: string;
   rootMargin?: string;
-}> = ({ children, fallback, minHeightClass = 'min-h-[140px]', rootMargin = '280px' }) => {
+}> = ({ children, fallback, minHeightClass = 'min-h-[140px]', activeClassName, rootMargin = '280px' }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const [shouldRender, setShouldRender] = useState<boolean>(
     () => typeof IntersectionObserver === 'undefined'
@@ -92,7 +94,7 @@ const ViewportDeferredPanel: React.FC<{
   }, [shouldRender, rootMargin]);
 
   return (
-    <div ref={hostRef} className={shouldRender ? undefined : minHeightClass}>
+    <div ref={hostRef} className={shouldRender ? activeClassName : minHeightClass}>
       {shouldRender ? children : fallback}
     </div>
   );
@@ -135,11 +137,8 @@ const IcpStructuralMap = lazy(() =>
 const BalanceStructuralMap = lazy(() =>
   import('./BalanceStructuralMap').then((m) => ({ default: m.BalanceStructuralMap }))
 );
-const PhysicalTestingStructuralMap = lazy(() =>
-  import('./PhysicalTestingStructuralMap').then((m) => ({ default: m.PhysicalTestingStructuralMap }))
-);
-const SamplePrepStructuralMap = lazy(() =>
-  import('./SamplePrepStructuralMap').then((m) => ({ default: m.SamplePrepStructuralMap }))
+const SchematicArchetypeViewer = lazy(() =>
+  import('./SchematicArchetypeViewer').then((m) => ({ default: m.SchematicArchetypeViewer }))
 );
 
 const SHORT_SWITCHER_LABELS: Record<string, { ar: string; en: string }> = {
@@ -737,38 +736,8 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
     ) {
       return <BalanceStructuralMap key={instrument.id} {...commonProps} />;
     }
-    if (
-      instrument.id === 'generic_dissolution' ||
-      instrument.id === 'generic_hardness' ||
-      instrument.id === 'generic_viscometer' ||
-      instrument.id === 'generic_particle_size' ||
-      instrument.id === 'generic_disintegration' ||
-      instrument.id === 'generic_friability' ||
-      instrument.id === 'generic_density_refractometer' ||
-      instrument.id === 'generic_melting_point' ||
-      instrument.id === 'generic_weight_variation_balance' ||
-      instrument.id === 'generic_media_degasser' ||
-      instrument.id === 'generic_polarimeter' ||
-      instrument.id === 'generic_tapped_density_sieve' ||
-      instrument.id === 'generic_vacuum_leak_tester' ||
-      instrument.id === 'generic_water_activity_meter' ||
-      instrument.id === 'generic_capillary_viscometer' ||
-      instrument.id === 'generic_osmometer' ||
-      instrument.id === 'generic_powder_flow_tester' ||
-      instrument.id === 'generic_helium_pycnometer' ||
-      instrument.id === 'generic_subvisible_particle_counter' ||
-      instrument.id === 'generic_torque_seal_tester' ||
-      instrument.id === 'generic_pour_cloud_point' ||
-      instrument.id === 'generic_rvp_vapor_pressure' ||
-      instrument.id === 'generic_jar_tester' ||
-      instrument.id === 'generic_texture_analyzer' ||
-      instrument.id === 'generic_headspace_gas_analyzer'
-    ) {
-      return <PhysicalTestingStructuralMap key={instrument.id} {...commonProps} />;
-    }
-
-    // Sample preparation, reagent preparation, and auxiliary lab instruments
-    return <SamplePrepStructuralMap key={instrument.id} {...commonProps} />;
+    // All other 112 instruments use the interactive Hybrid SVG+HTML Archetype Schematic Engine
+    return <SchematicArchetypeViewer key={instrument.id} {...commonProps} />;
   };
 
   // Owning room is already resolved by App.tsx without re-importing LABORATORIES_DATA
@@ -1052,7 +1021,9 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                       >
                         {idx + 1}
                       </span>
-                      <span>{getSwitcherLabel(inst)}</span>
+                      <span>
+                        <BidiText text={getSwitcherLabel(inst)} />
+                      </span>
                     </button>
                   );
                 })}
@@ -1256,16 +1227,23 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                 </h3>
               </div>
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                {isAr ? 'تحريك وتكبير (Zoom & Pan) ونقر مباشر على الأجزاء' : 'Interactive Zoom & Pan with Direct Component Inspect'}
+                {BESPOKE_STRUCTURAL_MAP_IDS.has(instrument.id)
+                  ? isAr
+                    ? 'تحريك وتكبير (Zoom & Pan) ونقر مباشر على الأجزاء'
+                    : 'Interactive Zoom & Pan with Direct Component Inspect'
+                  : isAr
+                  ? 'انقر على أي مرحلة لاستعراض وظيفتها ومواصفاتها'
+                  : 'Tap any stage to inspect its role & specs'}
               </span>
             </div>
 
             <div
               data-tour="inst-structural-map"
-              className="w-full h-[520px] sm:h-[600px] lg:h-[660px] rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] shadow-xl relative bg-[#F4F7F9] dark:bg-[#090D16] bg-blueprint-grid"
+              className="w-full h-[560px] sm:h-[600px] lg:h-[660px] rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] shadow-xl relative bg-[#F4F7F9] dark:bg-[#090D16] bg-blueprint-grid"
             >
               <ViewportDeferredPanel
                 minHeightClass="w-full h-full"
+                activeClassName="w-full h-full"
                 fallback={
                   <PanelSkeleton
                     label={isAr ? 'جاري تحميل المخطط الهيكلي التفاعلي...' : 'LOADING STRUCTURAL BLUEPRINT...'}
@@ -1434,7 +1412,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     </div>
 
                     <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                      {isAr ? selectedComponent.nameAr : selectedComponent.nameEn}
+                      <BidiText text={isAr ? selectedComponent.nameAr : selectedComponent.nameEn} />
                     </h2>
                     <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-2 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
                       <RichScientificText
@@ -1462,7 +1440,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                         selectedCentralComponent.subPartsListAr.map((part, idx) => (
                           <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs space-y-1">
                             <span className="font-bold text-slate-900 dark:text-white block">
-                              {isAr ? part.partNameAr : part.partNameEn}
+                              <BidiText text={isAr ? part.partNameAr : part.partNameEn} />
                             </span>
                             <p className={`text-slate-700 dark:text-slate-300 ${isAr ? 'leading-6' : 'leading-relaxed'}`}>
                               <RichScientificText
@@ -1523,17 +1501,17 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                                 <div className="flex items-center gap-2">
                                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                                   <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
-                                    {isAr ? mat.materialNameAr : mat.materialNameEn}
+                                    <BidiText text={isAr ? mat.materialNameAr : mat.materialNameEn} />
                                   </span>
                                 </div>
-                                <div className="flex items-center gap-1.5">
-                                  <span className="px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 font-mono text-[10px] font-bold uppercase">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <bdi dir="ltr" className="px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 font-mono text-[10px] font-bold uppercase [unicode-bidi:isolate]">
                                     {mat.category}
-                                  </span>
+                                  </bdi>
                                   {mat.maxPressureOrTemp && (
-                                    <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-[10px] font-bold">
+                                    <bdi dir="ltr" className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-[10px] font-bold tabular-nums [unicode-bidi:isolate]">
                                       {mat.maxPressureOrTemp}
-                                    </span>
+                                    </bdi>
                                   )}
                                 </div>
                               </div>
@@ -1687,24 +1665,42 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                 </h3>
               </div>
 
-              {/* Dynamic Symptom Category Chips */}
-              <div
-                ref={troubleFilterStripRef}
-                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"
-              >
-                {availableTroubleCategories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => setTroubleFilter(cat.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
-                      troubleFilter === cat.id
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'bg-slate-100 dark:bg-white/5 border border-[#E2E8F0] dark:border-[#1E293B] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {isAr ? cat.ar : cat.en}
-                  </button>
-                ))}
+              {/* Dynamic Symptom Category Chips with Scroll Edge Fade */}
+              <div className="relative min-w-0 max-w-full">
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-0 bottom-0 start-0 w-5 z-10 ${
+                    isAr
+                      ? 'bg-gradient-to-l from-white via-white/80 to-transparent dark:from-[#131B2E] dark:via-[#131B2E]/80 dark:to-transparent'
+                      : 'bg-gradient-to-r from-white via-white/80 to-transparent dark:from-[#131B2E] dark:via-[#131B2E]/80 dark:to-transparent'
+                  }`}
+                />
+                <div
+                  ref={troubleFilterStripRef}
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-1 pe-7"
+                >
+                  {availableTroubleCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      onClick={() => setTroubleFilter(cat.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                        troubleFilter === cat.id
+                          ? 'bg-amber-600 text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-white/5 border border-[#E2E8F0] dark:border-[#1E293B] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <BidiText text={isAr ? cat.ar : cat.en} />
+                    </button>
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-0 bottom-0 end-0 w-8 z-10 ${
+                    isAr
+                      ? 'bg-gradient-to-r from-white via-white/85 to-transparent dark:from-[#131B2E] dark:via-[#131B2E]/85 dark:to-transparent'
+                      : 'bg-gradient-to-l from-white via-white/85 to-transparent dark:from-[#131B2E] dark:via-[#131B2E]/85 dark:to-transparent'
+                  }`}
+                />
               </div>
             </div>
 
@@ -1773,7 +1769,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     <AlertTriangle className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-mono">1. ROOT CAUSE</span>
+                    <bdi dir="ltr" className="text-[10px] text-slate-400 block font-mono [unicode-bidi:isolate]">1. ROOT CAUSE</bdi>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                       {isAr ? 'السبب العلمي الدقيق وراء العطل' : 'Scientific & Physical Root Cause'}
                     </h4>
@@ -1813,7 +1809,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     <Activity className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-mono">2. SYSTEM IMPACT</span>
+                    <bdi dir="ltr" className="text-[10px] text-slate-400 block font-mono [unicode-bidi:isolate]">2. SYSTEM IMPACT</bdi>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                       {isAr ? 'كيف يؤثر العطل على أداء الجهاز الميكانيكي؟' : 'Impact on Instrument Mechanics'}
                     </h4>
@@ -1841,7 +1837,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     <Eye className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400 block font-mono font-bold">3. ANALYTICAL RESULT SYMPTOM</span>
+                    <bdi dir="ltr" className="text-[10px] text-amber-600 dark:text-amber-400 block font-mono font-bold [unicode-bidi:isolate]">3. ANALYTICAL RESULT SYMPTOM</bdi>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                       {isAr ? 'كيف يظهر الخطأ في النتيجة النهائية للتحليل؟' : 'Chromatogram & Assay Symptoms'}
                     </h4>
@@ -1869,9 +1865,9 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                     <FileCheck className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-teal-600 dark:text-teal-400 block font-mono font-bold">4. CORRECTIVE ACTION SOP</span>
+                    <bdi dir="ltr" className="text-[10px] text-teal-600 dark:text-teal-400 block font-mono font-bold [unicode-bidi:isolate]">4. CORRECTIVE ACTION SOP</bdi>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {isAr ? 'بروتوكول وطريقة الإصلاح المعتمدة (SOP)' : 'Standard Maintenance & Corrective SOP'}
+                      <BidiText text={isAr ? 'بروتوكول وطريقة الإصلاح المعتمدة (SOP)' : 'Standard Maintenance & Corrective SOP'} />
                     </h4>
                   </div>
                 </div>

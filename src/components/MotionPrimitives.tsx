@@ -199,26 +199,62 @@ export const NumberTicker: React.FC<NumberTickerProps> = React.memo(({
    3. ANIMATED STRING NUMBER EXTRACTOR (for strings like "20 – 25 °C" or "LOD: 0.01 µg/mL")
    Counts the first numeric figure cleanly while preserving units and text.
    ========================================================================= */
+const LTR_NUMERIC_CHUNK_REGEX =
+  /((?:[±≤≥<>~+\-]?\s*\d+(?:[.,]\d+)?(?:\s*(?:[–\-]|±)\s*[+\-]?\d+(?:[.,]\d+)?)?\s*(?:°C|MΩ·cm|µS\/cm|mS\/cm|mL\/min|µL\/min|L\/min|µg\/mL|ng\/mL|mg\/L|EU\/mL|kPa|MPa|mbar|Pa|bar|psi|rpm|kHz|Hz|kDa|Da|ppb|ppm|nm|µm|mm|cm|mL|µL|%|RH|(?:\b[mLVW]\b))(?:\s*(?:RH|RSD|Abs))?)|(?:[A-Za-z][A-Za-z0-9/<>\s&.,+\-]{0,18}\d+(?:[.,]\d+)?\s*(?:%|°C|bar|mL\/min|µg\/mL|µL|Pa)))/g;
+
 export const AnimatedNumericString: React.FC<{
   text: string;
   className?: string;
 }> = React.memo(({ text, className = '' }) => {
-  const match = text.match(/(-?\d+(?:\.\d+)?)/);
-  if (!match || match.index === undefined) {
-    return <span className={className}>{text}</span>;
+  const hasArabic = /[\u0600-\u06FF]/.test(text);
+
+  // Pure LTR strings (e.g. "190 to 1100 nm", "400 - 600 bar") isolate completely as a single <bdi dir="ltr">
+  if (!hasArabic) {
+    const match = text.match(/(-?\d+(?:\.\d+)?)/);
+    if (!match || match.index === undefined) {
+      return (
+        <bdi dir="ltr" className={`tabular-nums [unicode-bidi:isolate] ${className}`}>
+          {text}
+        </bdi>
+      );
+    }
+    const rawNum = match[1];
+    const numericVal = parseFloat(rawNum);
+    const decimals = rawNum.includes('.') ? rawNum.split('.')[1].length : 0;
+    const before = text.slice(0, match.index);
+    const after = text.slice(match.index + rawNum.length);
+    return (
+      <bdi dir="ltr" className={`tabular-nums [unicode-bidi:isolate] ${className}`}>
+        {before}
+        <NumberTicker value={numericVal} decimals={decimals} durationMs={520} />
+        {after}
+      </bdi>
+    );
   }
 
-  const rawNum = match[1];
-  const numericVal = parseFloat(rawNum);
-  const decimals = rawNum.includes('.') ? rawNum.split('.')[1].length : 0;
-  const before = text.slice(0, match.index);
-  const after = text.slice(match.index + rawNum.length);
+  // Mixed Arabic + LTR numeric/unit strings: isolate every numeric/unit chunk with <bdi dir="ltr">
+  const parts: React.ReactNode[] = [];
+  const regex = new RegExp(LTR_NUMERIC_CHUNK_REGEX.source, 'g');
+  let lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(text)) !== null) {
+    if (m.index > lastIndex) {
+      parts.push(text.slice(lastIndex, m.index));
+    }
+    parts.push(
+      <bdi key={m.index} dir="ltr" className="tabular-nums [unicode-bidi:isolate] whitespace-nowrap">
+        {m[0]}
+      </bdi>
+    );
+    lastIndex = m.index + m[0].length;
+  }
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
 
   return (
-    <span className={`tabular-nums ${className}`}>
-      {before}
-      <NumberTicker value={numericVal} decimals={decimals} durationMs={520} />
-      {after}
+    <span dir="rtl" className={`tabular-nums ${className}`}>
+      {parts}
     </span>
   );
 });

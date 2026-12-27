@@ -1027,15 +1027,18 @@ export const InteractiveInstrument3DViewer: React.FC<InteractiveInstrument3DView
               {partRole}
             </p>
 
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-              <span className="text-[10px] font-mono font-semibold text-teal-700 dark:text-teal-300 truncate">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+              <bdi
+                dir="ltr"
+                className="text-[10px] font-mono font-semibold text-teal-700 dark:text-teal-300 leading-snug break-words min-w-0 tabular-nums [unicode-bidi:isolate]"
+              >
                 {partSpecs}
-              </span>
+              </bdi>
               {onEnterStructuralView && (
                 <button
                   type="button"
                   onClick={onEnterStructuralView}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline whitespace-nowrap shrink-0 ms-auto cursor-pointer"
                 >
                   <Cpu className="w-3 h-3" />
                   <span>{isArabic ? 'التشريح' : 'Anatomy'}</span>

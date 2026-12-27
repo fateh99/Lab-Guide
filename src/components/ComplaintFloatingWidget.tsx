@@ -574,11 +574,11 @@ export const ComplaintFloatingWidget: React.FC<ComplaintFloatingWidgetProps> = (
           }
           className={`adaptive-hover-btn group fixed ${
             context.is3DModalOpen
-              ? 'bottom-5 end-4 min-[769px]:bottom-20 min-[769px]:start-5 min-[769px]:end-auto'
-              : 'bottom-5 end-4 min-[769px]:bottom-6 min-[769px]:end-6'
-          } z-[55] w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-600 hover:bg-amber-500 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 border-2 border-white dark:border-[#090D16] shadow-xl flex items-center justify-center transition-transform duration-150 min-[769px]:hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 cursor-pointer`}
+              ? 'bottom-[max(14px,env(safe-area-inset-bottom))] end-3 min-[769px]:bottom-20 min-[769px]:start-5 min-[769px]:end-auto'
+              : 'bottom-[max(14px,env(safe-area-inset-bottom))] end-3 min-[769px]:bottom-6 min-[769px]:end-6'
+          } z-[55] w-11 h-11 sm:w-12 sm:h-12 min-[769px]:w-14 min-[769px]:h-14 rounded-full bg-amber-600/95 hover:bg-amber-500 dark:bg-amber-500/95 dark:hover:bg-amber-400 text-white dark:text-slate-950 border-2 border-white dark:border-[#090D16] shadow-lg flex items-center justify-center transition-transform duration-150 min-[769px]:hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 cursor-pointer`}
         >
-          <MessageSquareWarning className="w-6 h-6 shrink-0" />
+          <MessageSquareWarning className="w-5 h-5 min-[769px]:w-6 min-[769px]:h-6 shrink-0" />
 
           {/* Count badge is strictly visible to authenticated Admin only */}
           {isAdmin && complaintsHistory.length > 0 && (

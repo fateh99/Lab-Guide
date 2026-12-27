@@ -17,6 +17,7 @@ import {
 import { evaluateEquation, getInstrumentEquations } from '../data/analyticalEquationsData';
 import { playLabSuccessChord } from '../utils/labAudio';
 import { triggerLabConfetti } from '../utils/confettiBurst';
+import { BidiText, RichScientificText } from './RichScientificText';
 
 interface AnalyticalEquationSuiteProps {
   instrument: Instrument;
@@ -286,19 +287,28 @@ export const AnalyticalEquationSuite: React.FC<AnalyticalEquationSuiteProps> = (
               <Sigma className="w-4 h-4" />
             </span>
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-              {isAr
-                ? '📐 القوانين والمعادلات التحليلية (Core Equations)'
-                : '📐 Analytical & Compendial Equations (Core Formulas)'}
+              <BidiText
+                text={
+                  isAr
+                    ? '📐 القوانين والمعادلات التحليلية (Core Equations)'
+                    : '📐 Analytical & Compendial Equations (Core Formulas)'
+                }
+              />
             </h2>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            {isAr ? activeEq.summaryAr : activeEq.summaryEn}
+          <p className={`text-xs text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+            <RichScientificText
+              text={isAr ? activeEq.summaryAr : activeEq.summaryEn}
+              isAr={isAr}
+              maxStandardBadges={2}
+              maxNumericHighlights={3}
+            />
           </p>
         </div>
 
-        <span className="tech-spec-tag font-mono self-start sm:self-center shrink-0">
+        <bdi dir="ltr" className="tech-spec-tag font-mono self-start sm:self-center shrink-0 [unicode-bidi:isolate]">
           {activeEq.compendialRef}
-        </span>
+        </bdi>
       </div>
 
       {/* Optional Multi-Equation Switcher (e.g., HPLC: Rs / N / Tf, UV-Vis: Beer-Lambert / %T) */}
@@ -331,7 +341,7 @@ export const AnalyticalEquationSuite: React.FC<AnalyticalEquationSuiteProps> = (
         <div className="lg:col-span-7 space-y-4 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-              {isAr ? activeEq.titleAr : activeEq.titleEn}
+              <BidiText text={isAr ? activeEq.titleAr : activeEq.titleEn} />
             </h3>
             <span className="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 shrink-0">
               {isAr ? 'انقر أي رمز لشرحه' : 'Tap symbol to inspect'}
@@ -401,16 +411,21 @@ export const AnalyticalEquationSuite: React.FC<AnalyticalEquationSuiteProps> = (
                       {activeVar.sub && <sub className="text-[10px] font-sans not-italic">{activeVar.sub}</sub>}
                     </span>
                     <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                      {isAr ? activeVar.nameAr : activeVar.nameEn}
+                      <BidiText text={isAr ? activeVar.nameAr : activeVar.nameEn} />
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-500 dark:text-slate-400">
+                  <bdi dir="ltr" className="text-[11px] font-mono px-2 py-0.5 rounded bg-white dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-500 dark:text-slate-400 [unicode-bidi:isolate]">
                     {isAr ? `الوحدة: ${activeVar.unit}` : `Unit: ${activeVar.unit}`}
-                  </span>
+                  </bdi>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isAr ? activeVar.scientificMeaningAr : activeVar.scientificMeaningEn}
+                <p className={`text-xs text-slate-700 dark:text-slate-300 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                  <RichScientificText
+                    text={isAr ? activeVar.scientificMeaningAr : activeVar.scientificMeaningEn}
+                    isAr={isAr}
+                    maxStandardBadges={2}
+                    maxNumericHighlights={3}
+                  />
                 </p>
 
                 <div className="flex items-start gap-1.5 pt-1.5 border-t border-[#E2E8F0] dark:border-[#1E293B] text-[11px] text-teal-700 dark:text-teal-300">
@@ -419,7 +434,12 @@ export const AnalyticalEquationSuite: React.FC<AnalyticalEquationSuiteProps> = (
                     <strong className="font-semibold">
                       {isAr ? 'التأثير على النتيجة: ' : 'Analytical Impact: '}
                     </strong>
-                    {isAr ? activeVar.impactOnResultAr : activeVar.impactOnResultEn}
+                    <RichScientificText
+                      text={isAr ? activeVar.impactOnResultAr : activeVar.impactOnResultEn}
+                      isAr={isAr}
+                      maxStandardBadges={1}
+                      maxNumericHighlights={3}
+                    />
                   </span>
                 </div>
               </div>
@@ -437,7 +457,7 @@ export const AnalyticalEquationSuite: React.FC<AnalyticalEquationSuiteProps> = (
               <div className="flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                  {isAr ? 'حاسبة التحقق الفوري (System Suitability)' : 'Live Suitability Calculator'}
+                  <BidiText text={isAr ? 'حاسبة التحقق الفوري (System Suitability)' : 'Live Suitability Calculator'} />
                 </h3>
               </div>
               <button
@@ -454,7 +474,7 @@ export const AnalyticalEquationSuite: React.FC<AnalyticalEquationSuiteProps> = (
             {/* Real-time Metric Readout Card */}
             <div className="p-3.5 rounded-2xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] space-y-2">
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
-                {isAr ? activeEq.calculator.resultLabelAr : activeEq.calculator.resultLabelEn}
+                <BidiText text={isAr ? activeEq.calculator.resultLabelAr : activeEq.calculator.resultLabelEn} />
               </span>
               <div className="flex items-baseline gap-2" dir="ltr">
                 <span
@@ -554,13 +574,17 @@ export const AnalyticalEquationSuite: React.FC<AnalyticalEquationSuiteProps> = (
               <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             )}
             <span className="font-semibold leading-relaxed">
-              {isPass
-                ? isAr
-                  ? activeEq.calculator.passRule.passTextAr
-                  : activeEq.calculator.passRule.passTextEn
-                : isAr
-                ? activeEq.calculator.passRule.failTextAr
-                : activeEq.calculator.passRule.failTextEn}
+              <BidiText
+                text={
+                  isPass
+                    ? isAr
+                      ? activeEq.calculator.passRule.passTextAr
+                      : activeEq.calculator.passRule.passTextEn
+                    : isAr
+                    ? activeEq.calculator.passRule.failTextAr
+                    : activeEq.calculator.passRule.failTextEn
+                }
+              />
             </span>
           </div>
         </div>

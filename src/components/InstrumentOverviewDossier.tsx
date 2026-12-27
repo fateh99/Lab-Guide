@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Instrument } from '../types/models';
 import { AnimatedNumericString, NumberTicker, SpotlightCard } from './MotionPrimitives';
-import { RichScientificText } from './RichScientificText';
+import { RichScientificText, BidiText } from './RichScientificText';
 import type {
   ApplicationItem,
   InstrumentProfileData,
@@ -126,10 +126,10 @@ const INSTRUMENT_PROFILES_DATABASE: Record<string, InstrumentProfileData> = {
         titleAr: 'رصد الملوثات العضوية الثابتة في المياه والتربة (POPs)',
         titleEn: 'Polycyclic Aromatic Hydrocarbons & Pesticide Residues',
         descriptionAr:
-          'تحديد بقايا المبيدات الحشرية والمركبات الفينولية العطرية متعددة الحلقات في مياه الشرب والمخلفات الصناعية وفق معايير منظمة الصحة العالمية EPA/WHO.',
+          'تحديد بقايا المبيدات الحشرية والهيدروكربونات العطرية متعددة الحلقات (PAHs) في مياه الشرب والمخلفات الصناعية وفق معايير EPA وWHO.',
         descriptionEn:
-          'Screening polar herbicides, carbamates, and hazardous aromatic effluent pollutants in municipal drinking water and wastewater effluents.',
-        standardCode: 'EPA Method 8330 / ISO 11369',
+          'Screening polar herbicides, carbamates, and polycyclic aromatic hydrocarbons (PAHs) in municipal drinking water and wastewater effluents.',
+        standardCode: 'EPA Method 8310 / ISO 11369',
       },
     ],
     operationalCapabilities: [
@@ -2318,21 +2318,21 @@ export const InstrumentOverviewDossier: React.FC<InstrumentOverviewDossierProps>
                 >
                   <div>
                     {/* Header: Sector & Standard Code */}
-                    <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 mb-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-base">{app.icon}</span>
-                        <span className="text-[11px] font-bold text-teal-600 dark:text-teal-400 break-words">
-                          {isAr ? app.sectorAr : app.sectorEn}
+                        <span className="text-base shrink-0">{app.icon}</span>
+                        <span className="text-[11px] font-bold text-teal-600 dark:text-teal-400 break-words leading-snug">
+                          <BidiText text={isAr ? app.sectorAr : app.sectorEn} />
                         </span>
                       </div>
-                      <span dir="ltr" className="tech-spec-tag font-mono text-[9px] shrink-0 [unicode-bidi:isolate]">
+                      <bdi dir="ltr" className="tech-spec-tag font-mono text-[9px] shrink-0 max-w-full [unicode-bidi:isolate]">
                         {app.standardCode}
-                      </span>
+                      </bdi>
                     </div>
 
                     {/* Title */}
                     <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1.5 leading-snug">
-                      {isAr ? app.titleAr : app.titleEn}
+                      <BidiText text={isAr ? app.titleAr : app.titleEn} />
                     </h4>
 
                     {/* Description */}

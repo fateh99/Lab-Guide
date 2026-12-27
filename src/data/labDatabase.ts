@@ -73,7 +73,7 @@ export const GOLD_STANDARD_HPLC: InstrumentRecord = {
         {
           partNameAr: 'مانع تسريب الضغط العالي (High-Pressure Piston Lip Seal)',
           partNameEn: 'Spring-Energized High-Pressure Piston Seal',
-          descriptionAr: 'حلقة شفة من بوليمر UHMW-PE مدعمة بزنبرك إيتانولي غير قابل للصدأ لتحمل الاحتكاك المستمر والضغط دون تسريب.',
+          descriptionAr: 'حلقة شفة من بوليمر UHMW-PE مدعمة بزنبرك حلزوني مائل من سبيكة إلجيلوي (Elgiloy) مقاوم للصدأ لتحمل الاحتكاك المستمر والضغط دون تسريب.',
           descriptionEn: 'UHMW-PE lip seal energized with a canted-coil Elgiloy spring sustaining dynamic reciprocation at 400 bar.',
         },
         {

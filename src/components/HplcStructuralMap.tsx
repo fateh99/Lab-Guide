@@ -553,8 +553,14 @@ export const HplcStructuralMap: React.FC<Props> = ({
                 stroke={hoveredComponentId === 'mobile_phase' ? '#38bdf8' : '#94a3b8'}
                 strokeWidth="2"
               />
-              <text x="120" y="85" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="bold">
-                {isArabic ? 'رف المذيبات (Solvent Tray)' : 'Solvent Tray'}
+              <text x="120" y="85" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
+                {isArabic ? (
+                  <>
+                    رف المذيبات (<tspan direction="ltr" unicodeBidi="isolate">Solvent Tray</tspan>)
+                  </>
+                ) : (
+                  'Solvent Tray'
+                )}
               </text>
 
               {/* Bottle A (H2O + 0.1% FA) */}
@@ -616,7 +622,7 @@ export const HplcStructuralMap: React.FC<Props> = ({
               <text x="220" y="266" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="bold" fontFamily="monospace">
                 -92.4 kPa
               </text>
-              <text x="220" y="295" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="10" fontWeight="bold">
+              <text x="220" y="295" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="9.5" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
                 {isArabic ? 'مزيل الغازات بالتفريغ' : 'Vacuum Degasser'}
               </text>
               {/* Internal micro-chambers */}
@@ -666,8 +672,14 @@ export const HplcStructuralMap: React.FC<Props> = ({
                 1.000 mL/min
               </text>
 
-              <text x="315" y="437" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="10" fontWeight="bold">
-                {isArabic ? 'مضخة HPLC الرباعية' : 'HPLC Pump'}
+              <text x="315" y="437" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="9.5" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
+                {isArabic ? (
+                  <>
+                    مضخة <tspan direction="ltr" unicodeBidi="isolate">HPLC</tspan> الرباعية
+                  </>
+                ) : (
+                  'HPLC Pump'
+                )}
               </text>
             </g>
 
@@ -697,8 +709,14 @@ export const HplcStructuralMap: React.FC<Props> = ({
               <path d="M 430 370 L 440 380 L 430 390" fill="none" stroke="#d97706" strokeWidth="2" />
               <path d="M 445 370 L 455 380 L 445 390" fill="none" stroke="#d97706" strokeWidth="2" />
               <path d="M 460 370 L 470 380 L 460 390" fill="none" stroke="#d97706" strokeWidth="2" />
-              <text x="450" y="420" textAnchor="middle" fill="#d97706" fontSize="9" fontWeight="bold">
-                {isArabic ? 'غرفة الخلط 100µL' : 'Mixer 100µL'}
+              <text x="450" y="420" textAnchor="middle" fill="#d97706" fontSize="9" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
+                {isArabic ? (
+                  <>
+                    غرفة الخلط <tspan direction="ltr" unicodeBidi="isolate">100 µL</tspan>
+                  </>
+                ) : (
+                  'Mixer 100 µL'
+                )}
               </text>
             </g>
 
@@ -754,8 +772,14 @@ export const HplcStructuralMap: React.FC<Props> = ({
               {/* Calibrated 20µL Sample Loop Arc */}
               <path d="M 567 260 C 585 272, 585 284, 567 284" fill="none" stroke="#d97706" strokeWidth="2.5" />
 
-              <text x="547" y="342" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="10" fontWeight="bold">
-                {isArabic ? 'صمام الحقن السداسي ALS' : '6-Port Valve / ALS'}
+              <text x="547" y="344" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="9.2" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
+                {isArabic ? (
+                  <>
+                    صمام الحقن (<tspan direction="ltr" unicodeBidi="isolate">ALS</tspan>)
+                  </>
+                ) : (
+                  '6-Port Valve / ALS'
+                )}
               </text>
             </g>
 
@@ -851,8 +875,14 @@ export const HplcStructuralMap: React.FC<Props> = ({
                 </text>
               </g>
 
-              <text x="672" y="575" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="10" fontWeight="bold">
-                {isArabic ? 'فرن العمود (TCC)' : 'Column Oven (TCC)'}
+              <text x="672" y="575" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="10" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
+                {isArabic ? (
+                  <>
+                    فرن العمود (<tspan direction="ltr" unicodeBidi="isolate">TCC</tspan>)
+                  </>
+                ) : (
+                  'Column Oven (TCC)'
+                )}
               </text>
             </g>
 
@@ -926,8 +956,14 @@ export const HplcStructuralMap: React.FC<Props> = ({
                 λ = 254 nm · 8 µL Cell
               </text>
 
-              <text x="835" y="345" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="10" fontWeight="bold">
-                {isArabic ? 'كاشف الامتصاص UV/PDA' : 'UV-Vis / PDA Detector'}
+              <text x="835" y="345" textAnchor="middle" fill={isDarkMode ? '#e2e8f0' : '#1e293b'} fontSize="9.5" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
+                {isArabic ? (
+                  <>
+                    كاشف الامتصاص <tspan direction="ltr" unicodeBidi="isolate">UV/PDA</tspan>
+                  </>
+                ) : (
+                  'UV-Vis / PDA Detector'
+                )}
               </text>
             </g>
 
@@ -959,10 +995,10 @@ export const HplcStructuralMap: React.FC<Props> = ({
               <rect x="888" y="525" width="64" height="55" rx="6" fill="#94a3b8" opacity="0.35" />
               {/* Vapor filter exhaust trap */}
               <rect x="913" y="450" width="14" height="20" rx="2" fill="#334155" />
-              <text x="920" y="442" textAnchor="middle" fill="#ef4444" fontSize="8" fontWeight="bold">
+              <text x="920" y="442" textAnchor="middle" fill="#ef4444" fontSize="8" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
                 {isArabic ? 'مصيدة الأبخرة' : 'Vapor Trap'}
               </text>
-              <text x="920" y="515" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="bold">
+              <text x="920" y="515" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
                 {isArabic ? 'حاوية الفضلات' : 'WASTE'}
               </text>
             </g>
@@ -1008,8 +1044,14 @@ export const HplcStructuralMap: React.FC<Props> = ({
               <rect x="955" y="240" width="20" height="15" fill="#475569" />
               <rect x="940" y="255" width="50" height="6" rx="2" fill="#334155" />
 
-              <text x="965" y="222" textAnchor="middle" fill="#8b5cf6" fontSize="10.5" fontWeight="bold">
-                {isArabic ? 'محطة معالجة البيانات CDS' : 'CDS Workstation'}
+              <text x="965" y="222" textAnchor="middle" fill="#8b5cf6" fontSize="9.8" fontWeight="bold" direction={isArabic ? 'rtl' : 'ltr'} unicodeBidi="isolate">
+                {isArabic ? (
+                  <>
+                    محطة معالجة البيانات (<tspan direction="ltr" unicodeBidi="isolate">CDS</tspan>)
+                  </>
+                ) : (
+                  'CDS Workstation'
+                )}
               </text>
             </g>
           </svg>

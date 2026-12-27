@@ -13,6 +13,7 @@ import {
   FileCheck,
 } from 'lucide-react';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
+import { BidiText } from './RichScientificText';
 
 export interface SectorItem {
   id: string;
@@ -163,14 +164,14 @@ export const MacroHubView: React.FC<MacroHubViewProps> = React.memo(({
 
                 {/* Title */}
                 <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                  {isAr ? sector.titleAr : sector.titleEn}
+                  <BidiText text={isAr ? sector.titleAr : sector.titleEn} />
                 </h2>
-                <span className="block text-xs font-mono text-slate-400 dark:text-slate-500 mb-2">
+                <bdi dir="ltr" className="block text-xs font-mono text-slate-400 dark:text-slate-500 mb-2 [unicode-bidi:isolate] text-start">
                   {isAr ? sector.titleEn : sector.titleAr}
-                </span>
+                </bdi>
 
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-                  {isAr ? sector.taglineAr : sector.taglineEn}
+                <p className={`text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                  <BidiText text={isAr ? sector.taglineAr : sector.taglineEn} />
                 </p>
 
                 {/* Equipment Highlights Tags */}
@@ -180,12 +181,13 @@ export const MacroHubView: React.FC<MacroHubViewProps> = React.memo(({
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {sector.equipmentSample.map((eq, i) => (
-                      <span
+                      <bdi
                         key={i}
-                        className="tech-spec-tag font-mono text-[10px]"
+                        dir="ltr"
+                        className="tech-spec-tag font-mono text-[10px] [unicode-bidi:isolate]"
                       >
                         {eq}
-                      </span>
+                      </bdi>
                     ))}
                   </div>
                 </div>
@@ -193,7 +195,14 @@ export const MacroHubView: React.FC<MacroHubViewProps> = React.memo(({
                 {/* Standards pill list */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B] text-[11px]">
                   <FileCheck className="w-3.5 h-3.5 text-teal-500 shrink-0" />
-                  <span className="font-mono text-slate-600 dark:text-slate-400 text-[11px]">{sector.standards.join(' • ')}</span>
+                  {sector.standards.map((std, i) => (
+                    <React.Fragment key={std}>
+                      {i > 0 && <span className="text-slate-400">•</span>}
+                      <bdi dir="ltr" className="font-mono text-slate-600 dark:text-slate-400 text-[11px] [unicode-bidi:isolate]">
+                        {std}
+                      </bdi>
+                    </React.Fragment>
+                  ))}
                 </div>
               </div>
 
