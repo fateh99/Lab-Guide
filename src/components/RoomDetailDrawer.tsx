@@ -22,6 +22,7 @@ import { Instrument } from '../types/models';
 import { COMPENDIAL_TESTS_DATA } from '../data/laboratoriesData';
 import { AdaptiveSidebarSheet } from './AdaptiveSidebarSheet';
 import { isPlayableInLabCraft } from '../config/labcraftLink';
+import { BidiText } from './RichScientificText';
 
 interface Props {
   room: LaboratoryRoom | null;
@@ -94,11 +95,11 @@ export const RoomDetailDrawer: React.FC<Props> = ({
                 <Thermometer className="w-3.5 h-3.5 text-amber-500" />
                 <span>{isArabic ? 'الحرارة والرطوبة' : 'Temp & Humidity'}</span>
               </div>
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {room.environmentalCriteriaAr.temperature}
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                <BidiText text={room.environmentalCriteriaAr.temperature} />
               </div>
-              <div className="text-[11px] text-slate-500">
-                {room.environmentalCriteriaAr.humidity}
+              <div className="text-[11px] text-slate-500 tabular-nums">
+                <BidiText text={room.environmentalCriteriaAr.humidity} />
               </div>
             </div>
 
@@ -107,11 +108,11 @@ export const RoomDetailDrawer: React.FC<Props> = ({
                 <Wind className="w-3.5 h-3.5 text-sky-500" />
                 <span>{isArabic ? 'تبادل الهواء' : 'Air Exchange'}</span>
               </div>
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {room.environmentalCriteriaAr.airExchangeRate}
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                <BidiText text={room.environmentalCriteriaAr.airExchangeRate} />
               </div>
               <div className="text-[11px] text-slate-500 break-words">
-                {room.environmentalCriteriaAr.cleanlinessClass || (isArabic ? 'تهوية مضبوطة' : 'Controlled')}
+                <BidiText text={room.environmentalCriteriaAr.cleanlinessClass || (isArabic ? 'تهوية مضبوطة' : 'Controlled')} />
               </div>
             </div>
           </div>
@@ -259,7 +260,7 @@ export const RoomDetailDrawer: React.FC<Props> = ({
                   className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-700/40"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
-                  <span>{eq}</span>
+                  <span className="tabular-nums"><BidiText text={eq} /></span>
                 </li>
               ))}
             </ul>

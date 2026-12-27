@@ -62,7 +62,8 @@ export interface EducationalVideo {
   id: string;
   titleAr: string;
   titleEn: string;
-  youtubeId: string;
+  youtubeId?: string;
+  youtubeVideoId?: string;
   duration: string;
   testTagAr: string;
   testTagEn: string;

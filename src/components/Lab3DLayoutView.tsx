@@ -767,8 +767,8 @@ export const Lab3DLayoutView: React.FC<Lab3DLayoutViewProps> = React.memo(({
                             : `${selected3DRoom.pressureDifferentialPa} Pa`}
                         </span>
                       )}
-                      <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
-                        {selected3DRoom.environmentalCriteriaAr.temperature}
+                      <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+                        <AnimatedNumericString text={selected3DRoom.environmentalCriteriaAr.temperature} />
                       </span>
                       <span className="text-[11px] text-slate-400">
                         · {isAr ? 'اسحب للأعلى للتفاصيل' : 'Swipe up for details'}
@@ -853,8 +853,8 @@ export const Lab3DLayoutView: React.FC<Lab3DLayoutViewProps> = React.memo(({
                       <span className="text-[10px] font-mono text-slate-400 block">
                         {isAr ? 'الحرارة والرطوبة' : 'Temp / RH'}
                       </span>
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                        {selected3DRoom.environmentalCriteriaAr.temperature}
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+                        <AnimatedNumericString text={selected3DRoom.environmentalCriteriaAr.temperature} />
                       </span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">

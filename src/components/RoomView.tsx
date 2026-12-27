@@ -45,7 +45,8 @@ interface RoomViewProps {
 interface RoomVideoInfo {
   titleAr: string;
   titleEn: string;
-  youtubeId: string;
+  youtubeId?: string;
+  youtubeVideoId?: string;
   duration: string;
   descriptionAr: string;
   descriptionEn: string;
@@ -53,12 +54,31 @@ interface RoomVideoInfo {
   testTagEn: string;
 }
 
+const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+
+function extractValidYouTubeId(
+  video?: { youtubeVideoId?: string; youtubeId?: string } | null
+): string | null {
+  const raw = (video?.youtubeVideoId || video?.youtubeId || '').trim();
+  if (!raw) return null;
+  if (YOUTUBE_ID_PATTERN.test(raw)) return raw;
+  try {
+    const url = new URL(raw);
+    const v = url.searchParams.get('v')?.trim();
+    if (v && YOUTUBE_ID_PATTERN.test(v)) return v;
+    const tail = url.pathname.split('/').filter(Boolean).pop()?.trim();
+    if (tail && YOUTUBE_ID_PATTERN.test(tail)) return tail;
+  } catch {
+    // Non-URL invalid ID
+  }
+  return null;
+}
+
 const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
   room_sample_receiving: [
     {
       titleAr: 'سلسلة الحيازة واستلام العينات الدوائية عبر نظام LIMS',
       titleEn: 'Sample Chain of Custody, LIMS Logging & Retained Samples',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '05:40',
       descriptionAr: 'تطبيق عملي لفحص الأختام وسلسلة التبريد (2–8 °C)، التكويد بالباركود، وأرشفة العينات المرجعية وفق cGMP.',
       descriptionEn: 'Practical workflow for tamper-seal inspection, cold-chain audit (2–8 °C), barcode registration, and retained sample custody.',
@@ -70,7 +90,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'إدارة المواد القياسية المرجعية USP <11> وسلامة البيانات ALCOA+',
       titleEn: 'Reference Standards Control (USP <11>) & 21 CFR Part 11 Data Integrity',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '06:20',
       descriptionAr: 'طريقة حفظ المعايير الأولية في Desiccators وتتبع شهادات CoA وبروتوكولات المراجعة في أنظمة LIMS و CDS.',
       descriptionEn: 'Managing primary reference standards inside desiccators, CoA traceability, and ALCOA+ audit trails in LIMS & CDS.',
@@ -82,7 +101,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'الموازين التحليلية الدقيقة ومعايير الوزن الدستورية USP <41>',
       titleEn: 'Analytical Balance Calibration & USP <41> Weighing Accuracy',
-      youtubeId: '7q8hL_y9MvU',
       duration: '06:10',
       descriptionAr: 'معايرة نقطة الصفر، تأثير الطاولات الرخامية ومنع التيارات الهوائية المباشرة فوق الميزان لتحديد Minimum Weight.',
       descriptionEn: 'Zero-point calibration, anti-vibration marble isolation, draft-free airflow, and minimum weight per USP <41>.',
@@ -94,7 +112,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'طرق استخلاص العينات والترشيح عبر الطور الصلب (SPE)',
       titleEn: 'Solid Phase Extraction (SPE) & Fume Hood Wet Chemistry Prep',
-      youtubeId: 'EOmH2V3tK8w',
       duration: '07:20',
       descriptionAr: 'خطوات تفعيل العمود داخل ساحبات الأبخرة ذات السحب السالب واستخلاص المركبات الهدف وتجهيز الأطوار المتحركة.',
       descriptionEn: 'Conditioning, sample loading, and elution inside negative-pressure fume hoods for chromatographic cleanup.',
@@ -104,7 +121,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'المبخر الدوراني (Rotary Evaporator) لتركيز وتجفيف المذيبات',
       titleEn: 'Rotary Evaporation & Controlled Vacuum Distillation',
-      youtubeId: 'c8WcWpX2L4o',
       duration: '04:50',
       descriptionAr: 'التحكم في ضغط التفريغ ودرجة حرارة الحمام المائي لمنع الغليان الفجائي واستخلاص المادة الفعالة بنقاوة تامة.',
       descriptionEn: 'Vacuum pressure and water bath temperature optimization to prevent bumping and recover concentrated analytes.',
@@ -116,7 +132,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'تعيين الرطوبة بتقنية كارل فيشر (USP <921>) والمعايرات الجهدية (USP <541>)',
       titleEn: 'Karl Fischer Moisture & Automated Potentiometric Titration',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '07:15',
       descriptionAr: 'تشغيل خلية كارل فيشر الكولومترية والحجمية، فرن الاستخلاص الحراري، ومعايرة أقطاب pH و USP <645> عند 25 °C.',
       descriptionEn: 'Running Karl Fischer coulometric/volumetric cells, KF headspace oven, and USP <791>/<645> calibration at 25 °C.',
@@ -128,7 +143,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'مبدأ عمل وتشغيل جهاز الكروماتوغرافيا السائلة عالية الأداء (HPLC)',
       titleEn: 'HPLC Principle, Solvent Flow & Isocratic/Gradient Separation',
-      youtubeId: 'S_8qM8Qc9E4',
       duration: '08:45',
       descriptionAr: 'شرح تطبيقي لحركة الطور المتحرك عبر المضخة الترددية، الحقن الآلي، وفصل المركبات على عمود C18 ورصدها بكاشف DAD.',
       descriptionEn: 'Practical demonstration of mobile phase delivery, autosampler injection, C18 column separation, and DAD UV detection.',
@@ -138,7 +152,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'كروماتوغرافيا الغاز (GC-FID) لفحص المذيبات المتبقية',
       titleEn: 'Gas Chromatography (GC-FID) Residual Solvents Analysis',
-      youtubeId: '08YWhLTjlfo',
       duration: '06:30',
       descriptionAr: 'آلية حقن حيز الرأس (Headspace) وتغذية غاز الهيليوم والهيدروجين لفصل المذيبات المتطايرة في عمود شعري.',
       descriptionEn: 'Static headspace injection with ultra-pure carrier gases and capillary separation for volatile solvents.',
@@ -150,7 +163,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'مطيافية الأشعة تحت الحمراء FTIR لتأكيد الهوية الجزيئية',
       titleEn: 'FTIR ATR Spectroscopy for Molecular Fingerprinting',
-      youtubeId: '1BuhL9K723c',
       duration: '05:15',
       descriptionAr: 'وضع بلورة الألماز ATR، قياس طيف الامتصاص الجزيئي، ومطابقة بصمة الإصبع 4000-400 cm⁻¹ مع المرجع الدستوري.',
       descriptionEn: 'ATR diamond crystal placement, molecular absorption measurement, and spectral library correlation.',
@@ -162,7 +174,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'تعيين المتبقي عند الاشتعال USP <281> وتقدير النيتروجين بطريقة كلدال ودوماس',
       titleEn: 'Residue on Ignition (Muffle Furnace 1000°C), Kjeldahl & Dumas Assays',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '06:50',
       descriptionAr: 'بروتوكول الترميد الكبريتي في فرن Muffle Furnace والهضم الحمضي داخل ساحبة كلدال والتحليل الآلي بطريقة دوماس.',
       descriptionEn: 'Sulfated ash muffle ignition protocol, acid-scrubbed Kjeldahl digestion, and automated Dumas nitrogen combustion.',
@@ -174,7 +185,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'غرف اختبارات الثبات والتخزين الدستوري ICH Q1A',
       titleEn: 'ICH Q1A Climatic Stability Chambers & Accelerated Testing',
-      youtubeId: 'k1L2b_e4p5M',
       duration: '08:00',
       descriptionAr: 'ضبط شروط الثبات المسرّع (40°C / 75% RH) والثبات طويل الأمد (25°C / 60% RH) لتعيين مدة صلاحية المنتجات.',
       descriptionEn: 'Accelerated and real-time climatic stability storage protocols determining shelf-life and degradation pathways.',
@@ -186,7 +196,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'التخزين الكيميائي الآمن بضغط سالب والتحقق من غسيل الزجاجيات',
       titleEn: 'Negative-Pressure Segregated Storage & Acid Glassware Washing',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '05:55',
       descriptionAr: 'تصنيف الأحماض والقواعد والمذيبات المشتعلة والسموم، وتشغيل غسالة الزجاجيات الآلية تحت ضغط سالب -15 Pa.',
       descriptionEn: 'NFPA/OSHA chemical cabinet segregation, automatic washer validation, and -15 Pa negative-pressure vapor containment.',
@@ -198,7 +207,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'استلام عينات الأشكال الصيدلانية واللوجستيات الفيزيائية',
       titleEn: 'Physical QC Sample Receiving, Chain of Custody & Archiving',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '05:10',
       descriptionAr: 'توثيق شروط الحرارة والرطوبة والتحقق من الموازين التحليلية قبل بدء فحوصات المضغوطات والأشكال الصيدلانية.',
       descriptionEn: 'Environmental thermohygrometer verification, analytical weighing prep, and batch registration prior to physical QC.',
@@ -210,7 +218,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'فحوصات الصلابة (USP <1217>)، الهشاشة (USP <1216>)، والتفكك (USP <701>)',
       titleEn: 'Solid Dosage Hardness, Roche Friability, Disintegration & Weight Variation',
-      youtubeId: 'k1L2b_e4p5M',
       duration: '06:45',
       descriptionAr: 'تطبيق عملي لفحوصات المقاومة الميكانيكية وتجانس الكتلة USP <905> على طاولات معزولة الاهتزاز.',
       descriptionEn: 'Compendial solid oral dosage form testing on anti-vibration benches following USP <1217>, <1216>, <701>, and <905>.',
@@ -222,7 +229,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'اختبارات الانحلال الدوائي USP <711> ونزع الغازات الحجمي للأوساط',
       titleEn: 'USP <711> Dissolution Apparatus 1/2 & USP <1092> Media Degassing',
-      youtubeId: 'S_8qM8Qc9E4',
       duration: '07:30',
       descriptionAr: 'إعداد وسط الانحلال عند 37.0 °C ونزع الهواء المذاب لتجنب التصاق الفقاعات بالأقراص ورسم منحنيات f2.',
       descriptionEn: 'Preparing degassed dissolution media per USP <1092> and executing Apparatus 1 basket and Apparatus 2 paddle release curves.',
@@ -234,7 +240,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'قياسات اللزوجة الدورانية، الكثافة، الاستقطاب الضوئي، ونقطة الانصهار',
       titleEn: 'Rheology, Oscillating U-Tube Density, Polarimetry & Video Melting Point',
-      youtubeId: '1BuhL9K723c',
       duration: '06:15',
       descriptionAr: 'تحديد الاستقطاب النوعي [α] وفق USP <781> ومعامل الانكسار والانسياب غير النيوتوني والتحول الطوري.',
       descriptionEn: 'Measuring optical rotation (USP <781>), refractive index, Brookfield viscosity, and capillary melting points.',
@@ -246,7 +251,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'توزيع حجم الجسيمات بالليزر (USP <429>) ومؤشر كار للانسيابية (USP <616>)',
       titleEn: 'Laser Diffraction Particle Sizing & Tapped Density / Sieve Flowability',
-      youtubeId: '7q8hL_y9MvU',
       duration: '05:50',
       descriptionAr: 'تعيين قيم Dv10/Dv50/Dv90 وحساب معامل هاوسنر ومؤشر كار لضمان انسيابية المساحيق أثناء الكبس.',
       descriptionEn: 'Evaluating Dv50 distribution and powder compressibility (Carr Index & Hausner Ratio) under dust-extracted canopies.',
@@ -258,7 +262,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'اختبار سلامة العبوات بالتفريغ وصبغة الميثيلين (USP <1207> / ASTM D3078)',
       titleEn: 'Vacuum Bubble Emission & Blue Dye Blister Container Closure Integrity',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '04:40',
       descriptionAr: 'الكشف غير المتلف عن التسريبات الميكرونية في البليسترات والقوارير تحت تفريغ مضبوط -50 kPa.',
       descriptionEn: 'Detecting micron-scale pinholes in pharmaceutical blister packs and vials using controlled vacuum chambers.',
@@ -270,7 +273,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'الفرز المخبري، نظام LIS للباركود، وتثقيل العينات السريرية (Pre-Analytical QC)',
       titleEn: 'Clinical Sample Triage, Dual-LIS Accessioning & Refrigerated Centrifugation',
-      youtubeId: 'EOmH2V3tK8w',
       duration: '05:25',
       descriptionAr: 'استلام عينات EDTA والسترات والسيروم، الفصل بالطرد المركزي المبرد، وضبط سلسلة التبريد 2–8 °C.',
       descriptionEn: 'Pre-analytical barcoded sample sorting (EDTA/Citrate/SST), refrigerated serum separation, and ISO 15189 chain of custody.',
@@ -282,7 +284,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'مواصفات غرفة العمليات الجراحية عقيمة التدفق (+15 Pa) ومراقبة غازات الدم الفورية',
       titleEn: 'Sterile Operating Theater (+15 Pa Laminar HEPA) & Intraoperative STAT Monitoring',
-      youtubeId: '08YWhLTjlfo',
       duration: '06:30',
       descriptionAr: 'تجهيز طاولة العمليات ومصابيح الإضاءة عديمة الظل وأنظمة التخدير ومراقبة غازات الدم والحرارة أثناء الجراحة.',
       descriptionEn: 'Positive-pressure (+15 Pa HEPA) surgical theater engineering, shadowless LED dome lighting, anesthesia workstation, and STAT ABG monitoring.',
@@ -294,7 +295,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'مبدأ محلل الدم الخماسي CBC (التدفق الخلوي الليزري) وأجهزة التخثر البصرية PT/INR',
       titleEn: '5-Part Differential CBC Hematology & Optical Clot Coagulation Analyzers',
-      youtubeId: 'k1L2b_e4p5M',
       duration: '07:10',
       descriptionAr: 'فصل الخلايا البيضاء بالليزر والممانعة الكهربائية (Coulter) وقياس زمن البروثرومبين (INR) بدقة سريرية.',
       descriptionEn: 'Laser flow cytometry + electrical impedance WBC/RBC/PLT counting paired with 671 nm optical fibrin clot detection.',
@@ -306,7 +306,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'محللات الكيمياء السريرية الأوتوماتيكية والمناعة بالتألق الكيميائي CLIA',
       titleEn: 'Automated Clinical Chemistry Photometry & Chemiluminescence (CLIA) Immunoassay',
-      youtubeId: 'S_8qM8Qc9E4',
       duration: '07:45',
       descriptionAr: 'حساب الفعاليات الأنزيمية (ALT/AST) بالفوتومتري الحركي وقياس الهرمونات والواسمات بالخرز المغناطيسي وتفاعل الأكريدينيوم.',
       descriptionEn: 'High-throughput kinetic enzymatic clinical chemistry alongside paramagnetic microparticle CLIA hormone & troponin assays.',
@@ -318,7 +317,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'تحليل غازات الدم الشرياني pH / pCO₂ / pO₂ والشوارد المباشرة بالإلكترود ISE',
       titleEn: 'Arterial Blood Gas (ABG), Co-Oximetry & Direct ISE Electrolyte Testing',
-      youtubeId: '08YWhLTjlfo',
       duration: '05:15',
       descriptionAr: 'تطبيق معادلة هندرسون-هاسلبالخ للتحقق من توازن الحمض-قاعدة، اللاكتات، والهيموغلوبين عند بوابة الطوارئ.',
       descriptionEn: 'STAT capillary/arterial syringe analysis using Severinghaus CO₂, Clark O₂, and direct ISE sensors.',
@@ -330,7 +328,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'سير العمل أحادي الاتجاه لغرف PCR واستخلاص الأحماض النووية وتضخيم Real-Time qPCR',
       titleEn: 'Unidirectional Airlock Workflow (+15/-15 Pa): Magnetic Extraction & Real-Time qPCR',
-      youtubeId: '1BuhL9K723c',
       duration: '08:20',
       descriptionAr: 'تطبيق الضبط الهندسي لغرفة الضغط الموجب (+15 Pa) للتحضير وغرفة الضغط السالب (-15 Pa) للتضخيم وحساب كفاءة التضاعف Ct.',
       descriptionEn: 'Strict unidirectional contamination control across airlock doors: automated magnetic bead DNA/RNA lysis and 96-well fluorescence qPCR.',
@@ -342,7 +339,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'استلام العينات الميكروبيولوجية وفحص العبوات عبر نافذة التمرير UV-C Pass-Box',
       titleEn: 'Microbiology Sample Receiving, Integrity Audit & UV-C Pass-Box Transfer',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '05:20',
       descriptionAr: 'فحص سلامة أغطية العينات، التكويد بالباركود، وتمرير العينات المعقمة عبر نافذة تمرير مزودة بقفل هوائي وأشعة 254 nm.',
       descriptionEn: 'Verifying container closure integrity, tamper seals, barcode logging, and sanitized transfer through interlocked UV-C pass-boxes.',
@@ -354,7 +350,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'إدارة ملفات الـ ISO وسجلات قراءات المستعمرات والأرشفة الدستورية ALCOA+',
       titleEn: 'Microbiology QA Documentation, ISO 17025 Binders & ALCOA+ Data Integrity',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '05:45',
       descriptionAr: 'توثيق خرائط التلوث البيئي (EM Trend Analysis) وسجلات اختبار الأوساط وتدقيق بيانات OOS الميكروبية.',
       descriptionEn: 'Managing environmental monitoring trend charts, media GPT records, and OOS microbial investigation SOPs.',
@@ -366,7 +361,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'تحضير الأوساط الزرعية وضبط الـ pH (±0.2 عند 25 °C) والحضن الحراري في الحاضنة الدوارة',
       titleEn: 'Culture Media Hydration, pH Verification & Agar Tempering (45–50 °C)',
-      youtubeId: 'EOmH2V3tK8w',
       duration: '06:15',
       descriptionAr: 'وزن البودرة الجافة بدقة، إذابتها بالتحريك الحراري، ضبط الـ pH، وإبقاء الآجار منصهراً في الحمام المائي قبل التعقيم.',
       descriptionEn: 'Gravimetric dehydration media weighing, heated magnetic stirring, post-cooling pH verification, and water bath tempering.',
@@ -378,7 +372,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'بروتوكول التعقيم بالبخار (121 °C) وإزالة البيروجينات بالحرارة الجافة (250 °C) وفحص المؤشر الحيوي',
       titleEn: 'Clean Media vs. Kill Autoclaving (121 °C), Dry-Heat Depyrogenation (250 °C) & BI Testing',
-      youtubeId: 'k1L2b_e4p5M',
       duration: '07:10',
       descriptionAr: 'شرح الفصل الإلزامي بين أوتوكلاف الأوساط النظيفة وأوتوكلاف إعدام النفايات الجرثومية، وفحص Bowie-Dick و Geobacillus stearothermophilus.',
       descriptionEn: 'Mandatory physical segregation of Clean Media vs Biohazard Kill autoclaves alongside Bowie-Dick air-removal and spore BI checks.',
@@ -390,7 +383,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'الحضن المزدوج الدستوري (30-35 °C للبكتيريا و 20-25 °C للفطور) والعد الدقيق للمستعمرات CFU',
       titleEn: 'Segregated Dual Incubation (30–35 °C / 20–25 °C) & Validated CFU Colony Counting',
-      youtubeId: '7q8hL_y9MvU',
       duration: '06:00',
       descriptionAr: 'منع التلوث المتبادل داخل الحاضنات المصنفة وتطبيق قواعد العد الإحصائي الدستورية (25–250 CFU للبكتيريا، 8–80 للخمائر).',
       descriptionEn: 'Separate thermal zones for bacterial/fungal recovery and countable plate range determination (25–250 CFU).',
@@ -402,7 +394,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'غسيل الأدوات الزجاجية في ضغط سالب (-5 Pa) وتحريرها من بقايا المنظفات السامة للميكروبات',
       titleEn: 'Negative-Pressure (-5 Pa) Glassware Washing & Acid/Detergent Residue Rinsing',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '04:55',
       descriptionAr: 'غسل القوارير بدرجة حرارة عالية وشطفها بالماء المنقى PW لإزالة أي مثبطات كيميائية قد تقتل الجراثيم أثناء الفحص.',
       descriptionEn: 'High-temperature detergent cycles and final PW/WFI rinsing to eliminate inhibitory chemical residues.',
@@ -414,7 +405,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'صب أطباق الآجار تحت تدفق هوائي صفائحي ISO 5 واختبار خصوبة الأوساط GPT',
       titleEn: 'Grade A (ISO 5) Laminar Flow Agar Pouring & Growth Promotion Testing (GPT)',
-      youtubeId: 'S_8qM8Qc9E4',
       duration: '05:50',
       descriptionAr: 'توزيع الأوساط المعقمة داخل كبينة LAF تحت ضغط +15 Pa وإجراء اختبارات التحدي بسلالات ATCC (50–200% استرداد).',
       descriptionEn: 'Aseptic petri dish pouring inside a +15 Pa cleanroom Grade A hood followed by ATCC reference strain GPT challenge.',
@@ -426,7 +416,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'الترشيح الغشائي لمياه PW و WFI (USP <1231>) وفحص السموم البكتيرية LAL (USP <85>)',
       titleEn: 'Pharmaceutical Water Membrane Filtration (R2A) & Kinetic Chromogenic LAL Endotoxin Assay',
-      youtubeId: '08YWhLTjlfo',
       duration: '08:15',
       descriptionAr: 'مقارنة حدود الشرب vs PW vs WFI والكشف المبكر عن Pseudomonas aeruginosa و Burkholderia cepacia وسموم LPS.',
       descriptionEn: 'Membrane filtration bioburden testing (10 CFU/100 mL WFI) and sub-0.25 EU/mL endotoxin quantification via USP <85>.',
@@ -438,7 +427,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'فحوصات الحدود الميكروبية للأدوية غير العقيمة USP <61>/<62> وتحييد المواد الحافظة',
       titleEn: 'Microbial Enumeration (TAMC/TYMC) & Specified Microorganisms USP <61>/<62>',
-      youtubeId: '1BuhL9K723c',
       duration: '07:25',
       descriptionAr: 'تطبيق التحضير بالترشيح الغشائي وصب الأطباق والبحث النوعي عن E. coli و Salmonella و S. aureus و C. albicans.',
       descriptionEn: 'Neutralizer validation, membrane filtration bioburden counts, and absence of specified pathogens.',
@@ -450,7 +438,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'بروتوكول المنطقة السوداء (+15 Pa) ونزع ملابس الشارع والانتقال الأولي عبر Step-Over Bench',
       titleEn: 'Black Gowning Airlock (+15 Pa): De-Gowning, Sanitization & Step-Over Protocol',
-      youtubeId: 'V_u6rM2W0K0',
       duration: '04:40',
       descriptionAr: 'المرحلة الأولى من سلسلة غرف التبديل العقيمة: حفظ الأمتعة، غسل وتعقيم اليدين، والعبور إلى المنطقة الرمادية.',
       descriptionEn: 'Stage 1 EU GMP Annex 1 personnel gowning flow: street garment lockup, aseptic handwashing, and airlock entry.',
@@ -462,7 +449,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'ارتداء البدلة العقيمة (Tyvek) والقفازات المزدوجة في المنطقة الرمادية (+30 Pa)',
       titleEn: 'Grey Zone (+30 Pa) Aseptic Tyvek Suiting, Hood, Goggles & Double-Gloving',
-      youtubeId: 'k1L2b_e4p5M',
       duration: '05:35',
       descriptionAr: 'ارتداء البذلة المعقمة بالضغط بدون ملامسة السطح الخارجي وفحص سلامة الارتداء بالمرآة قبل دخول المنطقة البيضاء.',
       descriptionEn: 'No-touch sterile coverall donning, boot covers, double sterile gloves, and mirror audit before entering Grade A/B.',
@@ -474,7 +460,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
     {
       titleAr: 'اختبار العقامة الدستوري USP <71> بالنظام المغلق (Steritest) في المنطقة البيضاء (+45 Pa)',
       titleEn: 'White Zone (+45 Pa / Grade A LAF) Closed-System Steritest® Sterility Assay USP <71>',
-      youtubeId: 'S_8qM8Qc9E4',
       duration: '08:40',
       descriptionAr: 'أعلى نقطة ضغط (+45 Pa) لتنفيذ اختبار العقامة على الحقن واللقاحات في عبوات FTM و TSB على مدى 14 يوماً.',
       descriptionEn: 'Highest cleanroom overpressure (+45 Pa) executing closed-canister Steritest filtration with 14-day TSB/FTM incubation.',
@@ -488,7 +473,6 @@ const ROOM_VIDEOS_MAP: Record<string, RoomVideoInfo[]> = {
 const DEFAULT_FALLBACK_VIDEO: RoomVideoInfo = {
   titleAr: 'الممارسات المخبرية الجيدة والرقابة النوعية التحليلية (GLP)',
   titleEn: 'Good Laboratory Practices (GLP) & Quality Control Protocols',
-  youtubeId: 'V_u6rM2W0K0',
   duration: '05:40',
   descriptionAr: 'المعايير المعتمدة لإدارة العينات، توثيق البيانات التحليلية، ومعايرة الأجهزة وفق متطلبات ISO/IEC 17025.',
   descriptionEn: 'Accredited workflows for sample custody, data integrity, and instrument qualification under ISO/IEC 17025.',
@@ -533,16 +517,22 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
     [centralRoom, room.id]
   );
 
-  // Videos list for this room from central database or fallback
-  const roomVideos = useMemo(
-    () =>
+  // Videos list for this room — strictly filtered to entries with a real, non-empty YouTube ID
+  const roomVideos = useMemo(() => {
+    const source =
       centralRoom?.educationalVideos && centralRoom.educationalVideos.length > 0
         ? centralRoom.educationalVideos
-        : ROOM_VIDEOS_MAP[room.id] || [DEFAULT_FALLBACK_VIDEO],
-    [centralRoom, room.id]
-  );
+        : ROOM_VIDEOS_MAP[room.id] || [DEFAULT_FALLBACK_VIDEO];
+    return source
+      .map((video) => {
+        const validYouTubeId = extractValidYouTubeId(video);
+        return validYouTubeId ? { ...video, validYouTubeId } : null;
+      })
+      .filter(Boolean) as Array<RoomVideoInfo & { validYouTubeId: string }>;
+  }, [centralRoom, room.id]);
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
-  const currentVideo = roomVideos[activeVideoIndex] || roomVideos[0];
+  const safeVideoIndex = roomVideos.length === 0 ? 0 : Math.min(activeVideoIndex, roomVideos.length - 1);
+  const currentVideo = roomVideos[safeVideoIndex] || null;
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
 
   return (
@@ -675,21 +665,21 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
               <tbody className="divide-y divide-slate-100 dark:divide-white/5 font-mono text-[11px]">
                 <tr>
                   <td className="p-2.5 font-bold text-slate-800 dark:text-slate-200">Potable Water (مياه الشرب)</td>
-                  <td className="p-2.5">≤ 500 CFU/mL (Heterotrophic)</td>
+                  <td className="p-2.5"><bdi dir="ltr" className="tabular-nums [unicode-bidi:isolate]">≤ 500 CFU/mL</bdi> (Heterotrophic)</td>
                   <td className="p-2.5 text-slate-400">{isAr ? 'غير محدد للحقن' : 'Not regulated'}</td>
                   <td className="p-2.5">{isAr ? 'أولية فقط (تغذية)' : 'Feedwater only'}</td>
                 </tr>
                 <tr>
                   <td className="p-2.5 font-bold text-cyan-700 dark:text-cyan-300">Purified Water (PW)</td>
-                  <td className="p-2.5">≤ 100 CFU/mL (R2A 5–7d)</td>
+                  <td className="p-2.5"><bdi dir="ltr" className="tabular-nums [unicode-bidi:isolate]">≤ 100 CFU/mL</bdi> (R2A 5–7d)</td>
                   <td className="p-2.5 text-slate-400">{isAr ? 'غير مطلوب للحبوب/الشرابات' : 'N/A (Non-parenteral)'}</td>
-                  <td className="p-2.5">≤ 1.3 µS/cm @25°C · TOC ≤ 500 ppb</td>
+                  <td className="p-2.5"><bdi dir="ltr" className="tabular-nums [unicode-bidi:isolate]">≤ 1.3 µS/cm @25°C · TOC ≤ 500 ppb</bdi></td>
                 </tr>
                 <tr className="bg-emerald-50/60 dark:bg-emerald-950/20">
                   <td className="p-2.5 font-black text-emerald-700 dark:text-emerald-300">Water for Injection (WFI)</td>
-                  <td className="p-2.5 font-bold">≤ 10 CFU / 100 mL</td>
-                  <td className="p-2.5 font-black text-rose-600 dark:text-rose-400">&lt; 0.25 EU/mL</td>
-                  <td className="p-2.5">≤ 1.3 µS/cm @25°C · TOC ≤ 500 ppb</td>
+                  <td className="p-2.5 font-bold"><bdi dir="ltr" className="tabular-nums [unicode-bidi:isolate]">≤ 10 CFU / 100 mL</bdi></td>
+                  <td className="p-2.5 font-black text-rose-600 dark:text-rose-400"><bdi dir="ltr" className="tabular-nums [unicode-bidi:isolate]">&lt; 0.25 EU/mL</bdi></td>
+                  <td className="p-2.5"><bdi dir="ltr" className="tabular-nums [unicode-bidi:isolate]">≤ 1.3 µS/cm @25°C · TOC ≤ 500 ppb</bdi></td>
                 </tr>
               </tbody>
             </table>
@@ -940,8 +930,8 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
                         </span>
                       </div>
 
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {desc}
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed tabular-nums">
+                        <RichScientificText text={desc} isAr={isAr} maxStandardBadges={2} maxNumericHighlights={3} />
                       </p>
 
                       {criteria && (
@@ -949,15 +939,15 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
                           <span className="font-bold text-teal-700 dark:text-teal-300 block text-[11px] mb-0.5">
                             {isAr ? 'معايير القبول الدستورية (Acceptance Criteria):' : 'Pharmacopeial Acceptance Criteria:'}
                           </span>
-                          <span className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
-                            {criteria}
+                          <span className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed tabular-nums">
+                            <RichScientificText text={criteria} isAr={isAr} maxStandardBadges={2} maxNumericHighlights={3} />
                           </span>
                         </div>
                       )}
 
                       <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="text-slate-500 font-mono text-[11px]">
-                          {isAr ? `نوع العينة: ${test.sampleTypeAr}` : `Sample: ${test.sampleTypeEn}`}
+                        <span className="text-slate-500 font-mono text-[11px] tabular-nums">
+                          <BidiText text={isAr ? `نوع العينة: ${test.sampleTypeAr}` : `Sample: ${test.sampleTypeEn}`} />
                         </span>
 
                         {instId && (
@@ -982,130 +972,146 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
           </div>
         </div>
 
-        {/* RIGHT / BOTTOM: EDUCATIONAL VIDEO PLAYER & SOP DEMOS (5 COLS) */}
+        {/* RIGHT / BOTTOM: OPTIONAL LITE YOUTUBE PLAYER + ALWAYS-VISIBLE AUXILIARY EQUIPMENT (5 COLS) */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="sticky top-20">
-            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-sm space-y-4">
-              
-              {/* Player Header */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-                    <Video className="w-4 h-4" />
+          <div className="sticky top-20 space-y-4">
+            {/* Render Educational Demo Player ONLY when a real, valid YouTube ID exists */}
+            {currentVideo && (
+              <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-sm space-y-4">
+                {/* Player Header */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                      <Video className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                        {isAr ? 'المشغل التعليمي التوضيحي' : 'Educational Demo Player'}
+                      </h3>
+                      <span className="text-[11px] text-slate-400">
+                        {isAr ? 'فيديوهات تطبيقية للمختبر' : 'Practical Lab SOP Demos'}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {isAr ? 'المشغل التعليمي التوضيحي' : 'Educational Demo Player'}
-                    </h3>
-                    <span className="text-[11px] text-slate-400">
-                      {isAr ? 'فيديوهات تطبيقية للمختبر' : 'Practical Lab SOP Demos'}
-                    </span>
-                  </div>
+
+                  <span className="tech-spec-tag font-mono text-[10px]">
+                    <bdi dir="ltr" className="tabular-nums">{currentVideo.duration}</bdi>
+                  </span>
                 </div>
 
-                <span className="tech-spec-tag font-mono text-[10px]">
-                  {currentVideo.duration}
-                </span>
-              </div>
-
-              {/* Video Embed Frame / Clean Placeholder */}
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#E2E8F0] dark:border-[#1E293B] shadow-inner group">
-                {isPlayingVideo ? (
-                  <iframe
-                    className="w-full h-full"
-                    src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&rel=0`}
-                    title={isAr ? currentVideo.titleAr : currentVideo.titleEn}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : (
-                  <div
-                    onClick={() => setIsPlayingVideo(true)}
-                    className="w-full h-full relative flex flex-col items-center justify-center text-center p-4 cursor-pointer select-none bg-gradient-to-t from-black/80 via-black/40 to-black/20"
-                  >
-                    {/* Background preview poster */}
-                    <img
-                      src={`https://img.youtube.com/vi/${currentVideo.youtubeId}/hqdefault.jpg`}
-                      alt={isAr ? currentVideo.titleAr : currentVideo.titleEn}
-                      className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-75 group-hover:scale-105 transition-all duration-300"
-                      onError={(e) => {
-                        // Fallback gradient if thumbnail blocked
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
+                {/* Lite YouTube Embed — iframe mounts strictly after user click */}
+                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-[#E2E8F0] dark:border-[#1E293B] shadow-inner group">
+                  {isPlayingVideo ? (
+                    <iframe
+                      className="w-full h-full"
+                      src={`https://www.youtube-nocookie.com/embed/${currentVideo.validYouTubeId}?autoplay=1&rel=0`}
+                      title={isAr ? currentVideo.titleAr : currentVideo.titleEn}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
                     />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setIsPlayingVideo(true)}
+                      aria-label={isAr ? `تشغيل الفيديو: ${currentVideo.titleAr}` : `Play video: ${currentVideo.titleEn}`}
+                      className="w-full h-full relative flex flex-col items-center justify-center text-center p-4 cursor-pointer select-none bg-gradient-to-t from-black/80 via-black/40 to-black/20"
+                    >
+                      <img
+                        src={`https://img.youtube.com/vi/${currentVideo.validYouTubeId}/hqdefault.jpg`}
+                        alt={isAr ? currentVideo.titleAr : currentVideo.titleEn}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover opacity-65 group-hover:opacity-80 group-hover:scale-105 transition-all duration-300"
+                        onError={(e) => {
+                          (e.target as HTMLElement).style.display = 'none';
+                        }}
+                      />
 
-                    {/* Big Clinical Play Button */}
-                    <div className="relative z-10 w-14 h-14 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-xl shadow-teal-600/40 group-hover:scale-110 transition-transform">
-                      <Play className="w-6 h-6 fill-white ml-0.5" />
-                    </div>
+                      <div className="relative z-10 w-14 h-14 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-xl shadow-teal-600/40 group-hover:scale-110 transition-transform">
+                        <Play className="w-6 h-6 fill-white ms-0.5" />
+                      </div>
 
-                    <div className="relative z-10 mt-3 max-w-xs">
-                      <span className="tech-spec-tag font-mono text-[10px] backdrop-blur-md">
-                        {isAr ? currentVideo.testTagAr : currentVideo.testTagEn}
-                      </span>
+                      <div className="relative z-10 mt-3 max-w-xs">
+                        <span className="tech-spec-tag font-mono text-[10px]">
+                          <BidiText text={isAr ? currentVideo.testTagAr : currentVideo.testTagEn} />
+                        </span>
+                      </div>
+                    </button>
+                  )}
+                </div>
+
+                {/* Video Title & Explanation */}
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                    <BidiText text={isAr ? currentVideo.titleAr : currentVideo.titleEn} />
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5 tabular-nums">
+                    <RichScientificText
+                      text={isAr ? currentVideo.descriptionAr : currentVideo.descriptionEn}
+                      isAr={isAr}
+                      maxStandardBadges={2}
+                      maxNumericHighlights={3}
+                    />
+                  </p>
+                </div>
+
+                {/* Video Selector Tabs (when multiple real videos exist) */}
+                {roomVideos.length > 1 && (
+                  <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] space-y-2">
+                    <span className="text-[11px] font-bold text-slate-400 block">
+                      {isAr ? 'فيديوهات توضيحية أخرى لهذه الغرفة:' : 'Other Available Room Demos:'}
+                    </span>
+                    <div className="space-y-1.5">
+                      {roomVideos.map((vid, idx) => {
+                        const isSelected = idx === safeVideoIndex;
+                        return (
+                          <button
+                            key={vid.validYouTubeId + '-' + idx}
+                            type="button"
+                            onClick={() => {
+                              setActiveVideoIndex(idx);
+                              setIsPlayingVideo(false);
+                            }}
+                            className={`w-full p-2.5 rounded-xl text-xs text-start font-medium flex items-center justify-between gap-2 transition cursor-pointer border ${
+                              isSelected
+                                ? 'bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400 font-bold border-teal-500/30'
+                                : 'bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 border-transparent'
+                            }`}
+                          >
+                            <span className="break-words leading-tight flex-1">
+                              <BidiText text={isAr ? vid.titleAr : vid.titleEn} />
+                            </span>
+                            <span className="text-[10px] font-mono shrink-0">
+                              <bdi dir="ltr" className="tabular-nums">{vid.duration}</bdi>
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
               </div>
+            )}
 
-              {/* Video Title & Explanation */}
-              <div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                  {isAr ? currentVideo.titleAr : currentVideo.titleEn}
-                </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-1.5">
-                  {isAr ? currentVideo.descriptionAr : currentVideo.descriptionEn}
-                </p>
-              </div>
-
-              {/* Video Selector Tabs (if room has multiple videos) */}
-              {roomVideos.length > 1 && (
-                <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] space-y-2">
-                  <span className="text-[11px] font-bold text-slate-400 block">
-                    {isAr ? 'فيديوهات توضيحية أخرى لهذه الغرفة:' : 'Other Available Room Demos:'}
-                  </span>
-                  <div className="space-y-1.5">
-                    {roomVideos.map((vid: any, idx: number) => {
-                      const isSelected = idx === activeVideoIndex;
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => {
-                            setActiveVideoIndex(idx);
-                            setIsPlayingVideo(false);
-                          }}
-                          className={`w-full p-2.5 rounded-xl text-xs text-start font-medium flex items-center justify-between gap-2 transition cursor-pointer border ${
-                            isSelected
-                              ? 'bg-teal-50 dark:bg-teal-500/10 text-teal-600 dark:text-teal-400 font-bold border-teal-500/30'
-                              : 'bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 border-transparent'
-                          }`}
-                        >
-                          <span className="break-words leading-tight flex-1">{isAr ? vid.titleAr : vid.titleEn}</span>
-                          <span className="text-[10px] font-mono shrink-0">{vid.duration}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+            {/* Auxiliary Lab Equipment — ALWAYS visible */}
+            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#131B2E] border border-[#E2E8F0] dark:border-[#1E293B] shadow-sm">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-7 h-7 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                  <Layers className="w-4 h-4" />
                 </div>
-              )}
-
-              {/* Installed Equipment checklist */}
-              <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B]">
-                <span className="text-[11px] font-bold text-slate-400 block mb-2">
-                  {isAr ? 'التجهيزات الملحقة والمقاعد المخبرية:' : 'Auxiliary Lab Equipment:'}
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  {isAr ? 'التجهيزات الملحقة والمقاعد المخبرية' : 'Auxiliary Lab Equipment'}
                 </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {(isAr ? room.keyEquipmentsListAr : room.keyEquipmentsListEn).map((eq, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-300 text-[11px] font-medium"
-                    >
-                      <BidiText text={eq} />
-                    </span>
-                  ))}
-                </div>
               </div>
-
+              <div className="flex flex-wrap gap-1.5">
+                {(isAr ? room.keyEquipmentsListAr : room.keyEquipmentsListEn).map((eq, i) => (
+                  <span
+                    key={i}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#1E293B]/90 border border-[#E2E8F0] dark:border-[#2A374F] text-slate-700 dark:text-slate-200 text-[11px] font-medium tabular-nums leading-relaxed"
+                  >
+                    <BidiText text={eq} />
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
