@@ -35,7 +35,7 @@ export const GENERIC_PHARMA_REFRIGERATOR_DATA: Instrument = {
     'Deviation & Door-Ajar Response: Confirm audio-visual alarms trigger immediately at < 2.5 °C or > 7.5 °C and document Mean Kinetic Temperature (MKT) excursions.',
   ],
   workflowStepsAr: [
-    'التخطيط الحراري ذو 9 نقاط والتبريد المسبق: التحقق من تجانس الحرارة على كافة الأرفف قبل اعتماد الثلاجة لاستقبال عينات الحجر وفق USP <1079>.',
+    'التخطيط الحراري ذو 9 نقاط والتبريد المسبق: التحقق من تجانس الحرارة على كافة الأرفف قبل اعتماد الثلاجة لاستقبال عينات التحفظ (Quarantine) وفق USP <1079>.',
     'فحص قراءة الجلايكول وسجل الأدنى/الأعلى اليومي: مراجعة حرارة قارورة الجلايكول المرجعية وتسجيل القيم الدنيا والعليا قبل فتح الباب.',
     'الفرز السريع للعينات المكودة: وضع العينات في صوانٍ مثقبة وتقليص زمن فتح الباب لأقل من 20 ثانية للحفاظ على استقرار التبريد.',
     'ضمان دوران الهواء حول العينات: ترك مسافة أمان 3 سم عن مجرى الهواء الخلفي وعدم تكديس العلب لمنع تشكل نقاط دافئة أو متجمدة.',
@@ -166,15 +166,15 @@ export const GENERIC_PHARMA_REFRIGERATOR_DATA: Instrument = {
     {
       id: 'fridge_stainless_wire_shelves',
       nameEn: 'Adjustable Perforated 304L Quarantine Shelves & Spill Trays',
-      nameAr: 'الأرفف المثقبة من الفولاذ 304L وأدراج عزل عينات الحجر',
+      nameAr: 'الأرفف المثقبة من الفولاذ 304L وأدراج عزل عينات التحفظ (Quarantine)',
       subtitleEn: 'Permits vertical laminar cooling flow while isolating leaked vials',
-      subtitleAr: 'تسمح بمرور الهواء البارد عمودياً وتفصل عينات الحجر عن المفرج عنها',
+      subtitleAr: 'تسمح بمرور الهواء البارد عمودياً وتفصل عينات التحفظ (Quarantine) عن المفرج عنها',
       roleType: 'optional_config',
       visualKey: 'column_oven',
       descriptionEn:
         'Height-adjustable perforated AISI 304 stainless steel shelves and pull-out quarantine wire baskets preventing bottle tipping and ensuring uninterrupted top-to-bottom air exchange.',
       descriptionAr:
-        'أرفف مثقبة قابلة لتعديل الارتفاع مع سلال سلكية مصنفة للحجر الصحي تفصل بين العينات المعلّقة والتي تم فحصها مع حواف مانعة لتسرب السوائل.',
+        'أرفف مثقبة قابلة لتعديل الارتفاع مع سلال سلكية مصنفة للتحفظ الدوائي (Quarantine) تفصل بين العينات المعلّقة والتي تم فحصها مع حواف مانعة لتسرب السوائل.',
       informationSections: [
         {
           id: 'materials',

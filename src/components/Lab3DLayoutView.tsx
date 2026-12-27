@@ -21,6 +21,7 @@ import {
   Play,
 } from 'lucide-react';
 import { Laboratory, LaboratoryRoom } from '../types/laboratoryModels';
+import { BackToTopButton } from './BackToTopButton';
 import { Instrument } from '../types/models';
 import { isPlayableInLabCraft } from '../config/labcraftLink';
 import { AnimatedNumericString, NumberTicker, SpotlightCard } from './MotionPrimitives';
@@ -646,6 +647,7 @@ export const Lab3DLayoutView: React.FC<Lab3DLayoutViewProps> = React.memo(({
           })}
         </section>
 
+        <BackToTopButton isAr={isAr} compactBottom />
       </div>
 
       {/* =========================================================================

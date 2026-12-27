@@ -237,11 +237,12 @@ export const ARCHETYPE_META: Record<SchematicArchetype, ArchetypeMeta> = {
  * qPCR -> optical fluorescence, conventional PCR -> thermal, Karl Fischer -> electrochemical, etc.).
  */
 const EXPLICIT_ARCHETYPE_BY_ID: Record<string, SchematicArchetype> = {
-  // --- OPTICAL (19) ---
+  // --- OPTICAL (20) ---
   generic_density_refractometer: 'optical',
   generic_polarimeter: 'optical',
   generic_particle_size: 'optical',
   generic_subvisible_particle_counter: 'optical',
+  generic_airborne_particle_counter: 'optical',
   generic_turbidity_meter: 'optical',
   generic_photometric_titrator: 'optical',
   generic_photostability_chamber: 'optical',
@@ -258,7 +259,7 @@ const EXPLICIT_ARCHETYPE_BY_ID: Record<string, SchematicArchetype> = {
   generic_qpcr_cycler: 'optical',
   generic_dls_zeta_analyzer: 'optical',
 
-  // --- FLUIDIC (22) ---
+  // --- FLUIDIC (23) ---
   generic_dissolution: 'fluidic',
   generic_media_degasser: 'fluidic',
   generic_rotary_evaporator: 'fluidic',
@@ -281,8 +282,9 @@ const EXPLICIT_ARCHETYPE_BY_ID: Record<string, SchematicArchetype> = {
   generic_vacuum_desiccator: 'fluidic',
   generic_gas_generator: 'fluidic',
   generic_vhp_biodecontamination_unit: 'fluidic',
+  generic_helium_pycnometer: 'fluidic',
 
-  // --- THERMAL (23) ---
+  // --- THERMAL (25) ---
   generic_melting_point: 'thermal',
   generic_thermostatic_water_bath: 'thermal',
   generic_ich_climatic_chamber: 'thermal',
@@ -306,6 +308,8 @@ const EXPLICIT_ARCHETYPE_BY_ID: Record<string, SchematicArchetype> = {
   generic_pour_cloud_point: 'thermal',
   generic_rancimat_stability: 'thermal',
   generic_dsc_thermal_analyzer: 'thermal',
+  generic_rvp_vapor_pressure: 'thermal',
+  generic_bod_respirometer: 'thermal',
 
   // --- ELECTROCHEMICAL (11) ---
   generic_ph_meter: 'electrochemical',
@@ -320,7 +324,7 @@ const EXPLICIT_ARCHETYPE_BY_ID: Record<string, SchematicArchetype> = {
   generic_antistatic_ionizer: 'electrochemical',
   generic_headspace_gas_analyzer: 'electrochemical',
 
-  // --- MECHANICAL (22) ---
+  // --- MECHANICAL (19) ---
   generic_hardness: 'mechanical',
   generic_viscometer: 'mechanical',
   generic_disintegration: 'mechanical',
@@ -339,16 +343,12 @@ const EXPLICIT_ARCHETYPE_BY_ID: Record<string, SchematicArchetype> = {
   generic_stomacher_homogenizer: 'mechanical',
   generic_jar_tester: 'mechanical',
   generic_texture_analyzer: 'mechanical',
-  generic_bod_respirometer: 'mechanical',
-  generic_helium_pycnometer: 'mechanical',
-  generic_rvp_vapor_pressure: 'mechanical',
   generic_microbial_air_sampler: 'mechanical',
 
-  // --- PIPELINE (15) ---
+  // --- PIPELINE (14) ---
   generic_gc_ms: 'pipeline',
   generic_lc_ms_ms: 'pipeline',
   generic_xrf_analyzer: 'pipeline',
-  generic_airborne_particle_counter: 'pipeline',
   generic_cbc_hematology: 'pipeline',
   generic_clia_elisa_analyzer: 'pipeline',
   generic_clinical_chemistry: 'pipeline',

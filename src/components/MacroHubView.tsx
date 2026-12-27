@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { BidiText } from './RichScientificText';
+import { BackToTopButton } from './BackToTopButton';
 
 export interface SectorItem {
   id: string;
@@ -215,6 +216,8 @@ export const MacroHubView: React.FC<MacroHubViewProps> = React.memo(({
           );
         })}
       </div>
+
+      <BackToTopButton isAr={isAr} />
     </div>
   );
 });

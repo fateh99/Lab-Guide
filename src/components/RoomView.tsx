@@ -22,6 +22,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { LaboratoryRoom } from '../types/laboratoryModels';
+import { BackToTopButton } from './BackToTopButton';
 import { Instrument } from '../types/models';
 import { COMPENDIAL_TESTS_DATA } from '../data/laboratoriesData';
 import { getCentralRoom } from '../data/labDatabase';
@@ -1110,6 +1111,8 @@ export const RoomView: React.FC<RoomViewProps> = React.memo(({
         </div>
 
       </div>
+
+      <BackToTopButton isAr={isAr} />
     </div>
   );
 });

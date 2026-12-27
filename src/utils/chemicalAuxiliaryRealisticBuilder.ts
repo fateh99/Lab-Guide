@@ -203,7 +203,7 @@ export function buildRealisticPharmaRefrigerator(accentColor: string): ChemicalA
   interactiveMeshes.push({
     mesh: shelvesGroup,
     nameEn: '304L Perforated Quarantine Shelves & Sample Trays',
-    nameAr: 'الأرفف المثقبة 304L وأدراج عينات الحجر الصحي',
+    nameAr: 'الأرفف المثقبة 304L وأدراج عزل عينات التحفظ (Quarantine)',
     componentId: 'fridge_stainless_wire_shelves',
   });
 

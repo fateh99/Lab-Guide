@@ -37,10 +37,11 @@ import { useHorizontalSmoothScroll } from '../hooks/useMotionPrimitives';
 import { NumberTicker, SpotlightCard } from './MotionPrimitives';
 import { instrumentSupportsFaultCurve } from '../utils/faultCurveSupport';
 import { hasInteractive3DModel } from '../utils/instrument3DRegistry';
-import { BESPOKE_STRUCTURAL_MAP_IDS } from '../utils/schematicArchetype';
+import { BESPOKE_STRUCTURAL_MAP_IDS, classifySchematicArchetype } from '../utils/schematicArchetype';
 import { LaboratoryRoom } from '../types/laboratoryModels';
 import { Modal3DSkeleton, PanelSkeleton } from './SuspenseFallback';
 import { RichScientificText, BidiText } from './RichScientificText';
+import { BackToTopButton, scrollPageToTop } from './BackToTopButton';
 
 const EXPLICIT_SAFETY_REGEX =
   /(خطر|سلامة|حروق|حارق|سام|تسمم|انفجار|صدمة|كهربائ|إشعاع|قابل للاشتعال|أبخرة ضارة|تسرب غاز|hazard|safety|toxic|explosion|flammable|corrosive|electric shock|burn|radiation|high voltage|biohazard)/i;
@@ -790,12 +791,7 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
   }, [owningRoom, isAr]);
 
   const scrollToPageTop = () => {
-    const scrollParent = rootContainerRef.current?.closest('main');
-    if (scrollParent && typeof scrollParent.scrollTo === 'function') {
-      scrollParent.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    scrollPageToTop(rootContainerRef.current);
   };
 
   const handleRoomInstrumentSwitch = (targetId: string, options?: { scrollTop?: boolean }) => {
@@ -1609,31 +1605,106 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
                   </div>
 
                   {/* System Synergy */}
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                        <Activity className="w-4 h-4" />
-                      </div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                        {isAr ? 'كيف تتكامل الأجزاء وتعمل معاً؟ (التكامل الهيدروليكي والفيزيائي)' : 'System Synergy & Operational Flow'}
-                      </h3>
-                    </div>
+                  {(() => {
+                    const isChromatography =
+                      instrument.id === 'generic_hplc' ||
+                      instrument.id === 'generic_uhplc' ||
+                      instrument.id === 'generic_ic' ||
+                      instrument.id === 'generic_gc';
+                    const isHyphenatedChrom =
+                      isChromatography ||
+                      instrument.id === 'generic_lc_ms_ms' ||
+                      instrument.id === 'generic_gc_ms';
+                    const arch = classifySchematicArchetype(instrument);
+                    const roomLabelAr = owningRoom?.nameAr ? ` داخل ${owningRoom.nameAr}` : '';
+                    const roomLabelEn = owningRoom?.nameEn ? ` within ${owningRoom.nameEn}` : '';
 
-                    <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 border-s-4 border-s-teal-600/50 dark:border-s-teal-400/50 rounded-2xl p-4 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
-                      <RichScientificText
-                        text={
-                          selectedCentralComponent?.systemSynergyAr
-                            ? (isAr ? selectedCentralComponent.systemSynergyAr : selectedCentralComponent.systemSynergyEn)
-                            : (isAr
-                                ? `يستقبل هذا المكون (${selectedComponent.nameAr}) السوائل أو الإشارات من المرحلة السابقة، ويقوم بمعايرتها بدقة متناهية تحت تحكم المعالج الدقيق لضمان تغذية المرحلة اللاحقة بدون أي ارتداد ضغطي أو تشوه في خط الأساس، مما يضمن كفاءة فصل كروماتوغرافي تتوافق مع اشتراطات USP <621>.`
-                                : `This module (${selectedComponent.nameEn}) synchronizes with upstream fluidic/optical modules to condition flow rate, temperature, or wavelength before delivering analytes to downstream detection cells without signal distortion.`)
-                        }
-                        isAr={isAr}
-                        maxStandardBadges={3}
-                        maxNumericHighlights={4}
-                      />
-                    </p>
-                  </div>
+                    const headingText = isChromatography
+                      ? isAr
+                        ? 'كيف تتكامل الأجزاء وتعمل معاً؟ (التكامل الهيدروليكي والتحليلي)'
+                        : 'System Synergy (Hydraulic & Analytical Flow)'
+                      : isAr
+                      ? 'كيف يتكامل هذا المكوّن مع باقي أجزاء الجهاز؟'
+                      : 'System Integration & Operational Flow';
+
+                    const fallbackSynergyAr = (() => {
+                      const comp = selectedComponent.nameAr;
+                      if (isChromatography) {
+                        return `يعمل هذا المكوّن (${comp}) بالتكامل مع المراحل السابقة واللاحقة في مسار الكروماتوغرافيا لضبط التدفق والضغط واستقرار خط الأساس دون ارتداد ضغطي أو تشوّه في القمم، بما يدعم كفاءة الفصل وفق متطلبات USP <621>.`;
+                      }
+                      if (isHyphenatedChrom) {
+                        return `يتكامل هذا المكوّن (${comp}) بين مرحلة الفصل التحليلي ونظام الكشف الكتلي لتأمين نقل متوازن للعينة وإشارة مستقرة عالية الحساسية${roomLabelAr}.`;
+                      }
+                      switch (arch) {
+                        case 'thermal':
+                          return `يعمل هذا المكوّن (${comp}) ضمن منظومة الجهاز${roomLabelAr} بالتكامل مع وحدات التبريد أو التسخين ومستشعرات الحرارة والإنذار للحفاظ على تجانس الظروف الحرارية واستقرار التشغيل وفق المعايير المعتمدة للجهاز.`;
+                        case 'optical':
+                          return `يتكامل هذا المكوّن (${comp}) مع المسار البصري وحجرة العينة ووحدة الكشف${roomLabelAr} لضمان استقرار الإشارة الضوئية ودقة القياس وقابلية تكرار القراءات.`;
+                        case 'electrochemical':
+                          return `يعمل هذا المكوّن (${comp}) بالتنسيق مع المجسات وخلية القياس ووحدة المعايرة ومعالجة الإشارة${roomLabelAr} لضمان ثبات الجهد أو الناقلية وتعويض أثر الحرارة بدقة.`;
+                        case 'mechanical':
+                          return `يتكامل هذا المكوّن (${comp}) مع آلية الحركة أو التحميل وحساسات المراقبة ووحدة التحكم${roomLabelAr} لضمان أداء ميكانيكي متوازن ونتائج اختبار قابلة للتكرار.`;
+                        case 'pipeline':
+                          return `يتكامل هذا المكوّن (${comp}) ضمن سلسلة التحليل متعددة المراحل${roomLabelAr} لضمان انتقال منظّم للعينة والبيانات بين وحدات التحضير والقياس وإصدار النتائج بدقة.`;
+                        default:
+                          return `يعمل هذا المكوّن (${comp}) بالتنسيق مع باقي وحدات الجهاز وأنظمة التحكم والحماية${roomLabelAr} لضمان استقرار التشغيل وتكامل مسار العمل المخبري بأمان وكفاءة.`;
+                      }
+                    })();
+
+                    const fallbackSynergyEn = (() => {
+                      const comp = selectedComponent.nameEn;
+                      if (isChromatography) {
+                        return `This module (${comp}) coordinates with upstream and downstream chromatographic stages to stabilize flow, pressure, and baseline behavior without backpressure spikes or peak distortion, supporting separation efficiency under USP <621>.`;
+                      }
+                      if (isHyphenatedChrom) {
+                        return `This module (${comp}) bridges chromatographic separation and mass detection to ensure stable sample transfer and high-sensitivity signal acquisition${roomLabelEn}.`;
+                      }
+                      switch (arch) {
+                        case 'thermal':
+                          return `This module (${comp}) operates in coordination with thermal conditioning units, sensors, and alarm controls${roomLabelEn} to maintain temperature uniformity and stable operation.`;
+                        case 'optical':
+                          return `This module (${comp}) aligns with the optical path, sample compartment, and detector electronics${roomLabelEn} to deliver stable light transmission and reproducible readings.`;
+                        case 'electrochemical':
+                          return `This module (${comp}) coordinates with probes, the measurement cell, calibration routines, and signal conditioning${roomLabelEn} to maintain reliable readings with thermal compensation.`;
+                        case 'mechanical':
+                          return `This module (${comp}) works alongside drive or loading assemblies, monitoring sensors, and the controller${roomLabelEn} to preserve smooth mechanical performance and repeatable results.`;
+                        case 'pipeline':
+                          return `This module (${comp}) integrates across multi-stage analytical processing${roomLabelEn} to ensure coordinated sample handling, measurement, and accurate data output.`;
+                        default:
+                          return `This module (${comp}) coordinates with connected functional units, control loops, and safety interlocks${roomLabelEn} to support safe, reliable laboratory workflow integration.`;
+                      }
+                    })();
+
+                    return (
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                            <Activity className="w-4 h-4" />
+                          </div>
+                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                            {headingText}
+                          </h3>
+                        </div>
+
+                        <p className={`text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 border-s-4 border-s-teal-600/50 dark:border-s-teal-400/50 rounded-2xl p-4 ${isAr ? 'leading-7' : 'leading-relaxed'}`}>
+                          <RichScientificText
+                            text={
+                              selectedCentralComponent?.systemSynergyAr
+                                ? isAr
+                                  ? selectedCentralComponent.systemSynergyAr
+                                  : selectedCentralComponent.systemSynergyEn
+                                : isAr
+                                ? fallbackSynergyAr
+                                : fallbackSynergyEn
+                            }
+                            isAr={isAr}
+                            maxStandardBadges={3}
+                            maxNumericHighlights={4}
+                          />
+                        </p>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
             </div>
@@ -1891,56 +1962,9 @@ export const InstrumentDeepDiveView: React.FC<InstrumentDeepDiveViewProps> = Rea
 
 
       {/* ========================================================
-          BOTTOM ROOM PREVIOUS / NEXT INSTRUMENT NAVIGATION BAR
+          BOTTOM BACK TO TOP FOOTER (ALL TABS)
           ======================================================== */}
-      {roomInstruments.length > 1 && (prevRoomInstrument || nextRoomInstrument) && (
-        <nav
-          aria-label={isAr ? 'التنقل بين أجهزة الغرفة' : 'Room instrument navigation'}
-          className="mt-8 pt-6 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3"
-        >
-          {prevRoomInstrument ? (
-            <button
-              type="button"
-              onClick={() => handleRoomInstrumentSwitch(prevRoomInstrument.id, { scrollTop: true })}
-              className="adaptive-hover-card group flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200/90 dark:border-[#1E293B] hover:border-teal-500/50 dark:hover:border-teal-400/45 shadow-xs text-start transition cursor-pointer"
-            >
-              <span className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                <PrevChevron className="w-4 h-4" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  {isAr ? 'الجهاز السابق في الغرفة' : 'Previous Instrument in Room'}
-                </span>
-                <span className="block text-sm font-black text-slate-900 dark:text-white truncate mt-0.5">
-                  {getSwitcherLabel(prevRoomInstrument)}
-                </span>
-              </span>
-            </button>
-          ) : (
-            <div className="hidden sm:block" aria-hidden="true" />
-          )}
-
-          {nextRoomInstrument && (
-            <button
-              type="button"
-              onClick={() => handleRoomInstrumentSwitch(nextRoomInstrument.id, { scrollTop: true })}
-              className="adaptive-hover-card group flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200/90 dark:border-[#1E293B] hover:border-teal-500/50 dark:hover:border-teal-400/45 shadow-xs text-end transition cursor-pointer"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  {isAr ? 'الجهاز التالي في الغرفة' : 'Next Instrument in Room'}
-                </span>
-                <span className="block text-sm font-black text-slate-900 dark:text-white truncate mt-0.5">
-                  {getSwitcherLabel(nextRoomInstrument)}
-                </span>
-              </span>
-              <span className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                <NextChevron className="w-4 h-4" />
-              </span>
-            </button>
-          )}
-        </nav>
-      )}
+      <BackToTopButton isAr={isAr} />
 
       {/* ========================================================
           ROOM INSTRUMENTS BOTTOM SHEET ("عرض الكل")
