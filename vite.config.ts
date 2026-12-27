@@ -13,19 +13,15 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         injectRegister: false,
         includeAssets: [
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
           'manifest.webmanifest',
         ],
         manifest: false,
         workbox: {
-          // Precache ONLY the lightweight core shell & icons so first load stays instant
+          // Precache ONLY the lightweight core boot shell & icons (including rolldown-runtime) so first load is instant and complete
           globPatterns: [
             'index.html',
             'assets/index-*.{js,css}',
+            'assets/rolldown-runtime-*.js',
             'assets/ui-vendor-*.js',
             'assets/icons-vendor-*.js',
             'icon.svg',
@@ -36,19 +32,25 @@ export default defineConfig(() => {
           clientsClaim: true,
           skipWaiting: true,
           navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/assets\//, /^\/api\//, /\.[a-zA-Z0-9]+$/],
           runtimeCaching: [
             {
-              // Cache lazy production room/instrument/simulator chunks on demand as the user explores
+              // Hashed Vite chunks are immutable; cache on demand excluding large WASM/Draco decoders
               urlPattern: ({url, request}) =>
                 url.origin === self.location.origin &&
                 url.pathname.startsWith('/assets/') &&
+                !url.pathname.includes('draco_decoder') &&
+                !url.pathname.endsWith('.wasm') &&
                 (request.destination === 'script' || request.destination === 'style'),
-              handler: 'StaleWhileRevalidate',
+              handler: 'CacheFirst',
               options: {
                 cacheName: 'lab-guide-chunks',
                 expiration: {
                   maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [200],
                 },
               },
             },
@@ -105,10 +107,7 @@ export default defineConfig(() => {
             if (id.includes('node_modules/lucide-react')) {
               return 'icons-vendor';
             }
-            if (
-              id.includes('node_modules/react') ||
-              id.includes('node_modules/react-dom')
-            ) {
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
               return 'ui-vendor';
             }
           },

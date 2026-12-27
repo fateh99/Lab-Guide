@@ -99,8 +99,76 @@
       <div id="instant-splash" aria-label="Loading Lab Guide">
         <div class="splash-ring"></div>
         <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;">LAB GUIDE</span>
+        <div id="splash-recovery" style="display:none;max-width:300px;margin-top:10px;text-align:center;padding:0 16px;">
+          <p style="font-size:12px;line-height:1.6;margin:0 0 10px;opacity:0.85;">
+            يستغرق التحميل وقتاً أطول من المعتاد.<br />
+            <span style="opacity:0.8;">Loading is taking longer than expected.</span>
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+            <button
+              type="button"
+              id="splash-retry-btn"
+              style="padding:7px 14px;border-radius:10px;border:0;background:#0D9488;color:#fff;font-size:12px;font-weight:700;cursor:pointer;"
+            >
+              إعادة المحاولة / Retry
+            </button>
+            <button
+              type="button"
+              id="splash-reset-btn"
+              style="padding:7px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:inherit;font-size:11px;font-weight:600;cursor:pointer;"
+            >
+              مسح الكاش / Reset Cache
+            </button>
+          </div>
+        </div>
       </div>
     </div>
+    <script>
+      (function () {
+        var shown = false;
+        function showRecovery() {
+          if (shown) return;
+          var splash = document.getElementById('instant-splash');
+          var panel = document.getElementById('splash-recovery');
+          if (!splash || !panel) return;
+          shown = true;
+          panel.style.display = 'block';
+          var retryBtn = document.getElementById('splash-retry-btn');
+          var resetBtn = document.getElementById('splash-reset-btn');
+          if (retryBtn) {
+            retryBtn.onclick = function () { window.location.reload(); };
+          }
+          if (resetBtn) {
+            resetBtn.onclick = function () {
+              try {
+                if ('serviceWorker' in navigator && navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+                  navigator.serviceWorker.getRegistrations().then(function (regs) {
+                    regs.forEach(function (r) { try { r.unregister(); } catch (_) {} });
+                  }).catch(function () {});
+                }
+                if ('caches' in window && window.caches && window.caches.keys) {
+                  window.caches.keys().then(function (keys) {
+                    keys.forEach(function (k) { try { window.caches.delete(k); } catch (_) {} });
+                  }).catch(function () {});
+                }
+              } catch (_) {}
+              window.setTimeout(function () { window.location.reload(); }, 180);
+            };
+          }
+        }
+        var timer = window.setTimeout(showRecovery, 7000);
+        window.addEventListener('error', function (ev) {
+          var splash = document.getElementById('instant-splash');
+          if (!splash) { window.clearTimeout(timer); return; }
+          var msg = (ev && (ev.message || (ev.target && ev.target.src))) || '';
+          if (String(msg).indexOf('ResizeObserver') !== -1) return;
+          showRecovery();
+        }, true);
+        window.addEventListener('unhandledrejection', function () {
+          if (document.getElementById('instant-splash')) showRecovery();
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
